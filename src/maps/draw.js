@@ -1,17 +1,26 @@
-import { W, H } from "../model/scenario.js";
+import { W, H, LEGACY_W, LEGACY_H } from "../model/scenario.js";
 import { DEFAULT_MAP_ID, getMapById } from "./registry.js";
 import { getOnlineMapById } from "../onlineMaps/registry.js";
 import { CUSTOM_MAP_ID, TERRAIN_TYPES, normalizeCustomMap } from "../model/customMap.js";
+
+export const MAP_GRID_SIZE = 40 * W / LEGACY_W;
+
+const SCALE_X = W / LEGACY_W;
+const SCALE_Y = H / LEGACY_H;
+
+function fillScaledRect(ctx, x, y, width, height) {
+  ctx.fillRect(x * SCALE_X, y * SCALE_Y, width * SCALE_X, height * SCALE_Y);
+}
 
 function drawGrid(ctx, color) {
   ctx.strokeStyle = color;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = 40; x < W; x += 40) {
+  for (let x = MAP_GRID_SIZE; x < W; x += MAP_GRID_SIZE) {
     ctx.moveTo(x + 0.5, 0);
     ctx.lineTo(x + 0.5, H);
   }
-  for (let y = 40; y < H; y += 40) {
+  for (let y = MAP_GRID_SIZE; y < H; y += MAP_GRID_SIZE) {
     ctx.moveTo(0, y + 0.5);
     ctx.lineTo(W, y + 0.5);
   }
@@ -28,15 +37,15 @@ function drawGuanduPlain(ctx, map) {
   ctx.fillStyle = map.colors[0];
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = map.colors[2];
-  ctx.fillRect(40, 70, 180, 70);
-  ctx.fillRect(460, 220, 180, 70);
-  ctx.fillRect(460, 70, 180, 70);
-  ctx.fillRect(40, 220, 180, 70);
+  fillScaledRect(ctx, 40, 70, 180, 70);
+  fillScaledRect(ctx, 460, 220, 180, 70);
+  fillScaledRect(ctx, 460, 70, 180, 70);
+  fillScaledRect(ctx, 40, 220, 180, 70);
   ctx.fillStyle = map.colors[4];
-  ctx.fillRect(328, 0, 24, H);
+  fillScaledRect(ctx, 328, 0, 24, LEGACY_H);
   ctx.fillStyle = map.colors[3];
-  ctx.fillRect(40, 304, 180, 8);
-  ctx.fillRect(460, 48, 180, 8);
+  fillScaledRect(ctx, 40, 304, 180, 8);
+  fillScaledRect(ctx, 460, 48, 180, 8);
   drawGrid(ctx, map.colors[1]);
 }
 
@@ -44,14 +53,14 @@ function drawChiBiRiver(ctx, map) {
   ctx.fillStyle = map.colors[0];
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = map.colors[2];
-  ctx.fillRect(0, 130, W, 100);
+  fillScaledRect(ctx, 0, 130, LEGACY_W, 100);
   ctx.fillStyle = map.colors[3];
-  ctx.fillRect(0, 122, W, 8);
-  ctx.fillRect(0, 230, W, 8);
+  fillScaledRect(ctx, 0, 122, LEGACY_W, 8);
+  fillScaledRect(ctx, 0, 230, LEGACY_W, 8);
   ctx.fillStyle = map.colors[4];
-  ctx.fillRect(120, 160, 60, 12);
-  ctx.fillRect(500, 190, 60, 12);
-  ctx.fillRect(300, 205, 80, 12);
+  fillScaledRect(ctx, 120, 160, 60, 12);
+  fillScaledRect(ctx, 500, 190, 60, 12);
+  fillScaledRect(ctx, 300, 205, 80, 12);
   drawGrid(ctx, map.colors[1]);
 }
 

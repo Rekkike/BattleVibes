@@ -76,17 +76,17 @@ describe("preset layout geometry", () => {
     const rearEdge = riPos.y - riT.h / 2; // top edge of the enemy block = its rear
 
     it("maneuvers cavalry behind the enemy infantry line", () => {
-      const clOut = posAtPhase(sc, "cl", 2);
-      const crOut = posAtPhase(sc, "cr", 2);
+      const clOut = posAtPhase(sc, "cl", 3);
+      const crOut = posAtPhase(sc, "cr", 3);
       expect(clOut.y < riPos.y - 40).toBe(true);
       expect(crOut.y < riPos.y - 40).toBe(true);
     });
 
     it("charges cavalry into the enemy rear", () => {
-      const clOut = posAtPhase(sc, "cl", 2);
-      const crOut = posAtPhase(sc, "cr", 2);
-      const clEnd = posAtPhase(sc, "cl", 3);
-      const crEnd = posAtPhase(sc, "cr", 3);
+      const clOut = posAtPhase(sc, "cl", 3);
+      const crOut = posAtPhase(sc, "cr", 3);
+      const clEnd = posAtPhase(sc, "cl", 4);
+      const crEnd = posAtPhase(sc, "cr", 4);
       expect(clEnd.y > clOut.y && crEnd.y > crOut.y).toBe(true);
       expect(Math.abs(clEnd.y - rearEdge) < 25).toBe(true);
       expect(Math.abs(crEnd.y - rearEdge) < 25).toBe(true);
@@ -94,10 +94,10 @@ describe("preset layout geometry", () => {
     });
 
     it("starts the charge arrows behind the enemy and points them into the rear", () => {
-      const a5 = sc.phases[3].arrows.find((a) => a.id === "a5");
-      const a6 = sc.phases[3].arrows.find((a) => a.id === "a6");
-      expect(a5.y1 < rearEdge && a6.y1 < rearEdge).toBe(true);
-      expect(a5.y2 > a5.y1 && a6.y2 > a6.y1).toBe(true);
+      const leftCharge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-cl");
+      const rightCharge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-cr");
+      expect(leftCharge.y1 < rearEdge && rightCharge.y1 < rearEdge).toBe(true);
+      expect(leftCharge.y2 > leftCharge.y1 && rightCharge.y2 > rightCharge.y1).toBe(true);
     });
   });
 });

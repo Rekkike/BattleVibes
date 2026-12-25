@@ -10,13 +10,13 @@ function expectOrdinaryOwnUnit(entry) {
   const next = appendRosterUnitToScenario(base, entry, unit.id);
   expect(next.units).toHaveLength(base.units.length + 1);
   expect(next.units[next.units.length - 1]).toEqual(unit);
-  expect(next.phases[0].units[unit.id]).toEqual({ x: 368, y: 280 });
+  expect(next.phases[0].units[unit.id]).toEqual({ x: 916, y: 500 });
   expect(next.phases[0].arrows).toBe(base.phases[0].arrows);
   for (let i = 1; i < base.phases.length; i++) {
     expect(next.phases[i]).toBe(base.phases[i]);
   }
-  expect(posAtPhase(next, unit.id, 2)).toEqual({ x: 368, y: 280 });
-  expect(unitPos(next, unit.id, 1.5)).toEqual({ x: 368, y: 280 });
+  expect(posAtPhase(next, unit.id, 2)).toEqual({ x: 916, y: 500 });
+  expect(unitPos(next, unit.id, 1.5)).toEqual({ x: 916, y: 500 });
   expect(UNIT_TYPES[unit.type]).toBeDefined();
   const geometry = arrowGeom({
     x1: 0,
@@ -27,8 +27,8 @@ function expectOrdinaryOwnUnit(entry) {
     fromUnit: unit.id,
     toUnit: null,
   }, next, 1.5);
-  expect(geometry.x1).toBe(368);
-  expect(geometry.y1).toBe(280);
+  expect(geometry.x1).toBe(916);
+  expect(geometry.y1).toBe(500);
   expect(base).toEqual(makeHammerAnvil());
 }
 

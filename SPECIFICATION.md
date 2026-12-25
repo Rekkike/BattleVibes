@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v2.7.0 (interface review)
+Current version: v3.0.0 (battlefield enlargement)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -57,3 +57,4 @@ Every released pass updates this section: the current version line at the top, a
 | v2.5.0 | 2026-12-25 | Map authoring tool | Added a distinct authoring mode for bounded rectangle terrain in five original-palette styles: Water, Field, Road, Forest, and Hill. Users can create, move, resize, restyle, and delete shapes through the authoring panel. The optional customMap scenario field drives a selectable Custom map background beneath the existing grid, survives JSON save and load, and renders through the unchanged GIF and PNG paths without altering scenarios that have no authored map. |
 | v2.6.0 | 2026-12-25 | Doctrine expansion | Added Feigned Retreat, Oblique Order, Ambush, and Fire Attack to both per-game doctrine libraries using only existing units, phases, arrows, and palette colors. The seven-unit Feigned Retreat and Ambush layouts use four phases, the seven-unit Oblique Order uses three phases, and the six-unit Fire Attack uses three phases. Every new layout passes continuous and sampled geometry validation, loads only on explicit user action, and exports directly through the existing exporter while the original four doctrines remain unchanged. |
 | v2.7.0 | 2026-12-25 | Interface review | Reorganized the side panels into Scenario, Forces, and Doctrines tabs while keeping every existing feature mounted and reachable. Added a near-fullscreen map focus mode with playback controls alongside the canvas, automatic focus exit for map authoring, a narrower default side column, and an accessible playback-range label. Battlefield dimensions, coordinates, scenario behavior, doctrine layouts, rendering, and GIF and PNG output remain unchanged. |
+| v3.0.0 | 2026-12-25 | Battlefield enlargement | Enlarged the battlefield from 680x360 to 1020x540 and deliberately re-baselined every layout pin. Re-authored all three presets and all eight doctrines with 12 units and four or five phases per doctrine, substantial derived maneuver arrows, and continuous plus sampled geometry validation. Rescaled procedural maps, online-map fitting, and custom terrain authoring; added battlefield version 2 to JSON saves and proportional 1.5 scaling for legacy keyframes, arrows, and terrain. The twelve-color palette, unit geometries, online catalog and license metadata, GIF encoder, and GIF specification suite remain unchanged. |
