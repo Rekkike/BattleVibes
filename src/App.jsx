@@ -109,6 +109,47 @@ const btnPrimary = "px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 tex
 const card = "bg-white rounded-2xl shadow-sm border border-slate-200 p-3";
 const inputCls = "px-2 py-1 text-xs border border-slate-300 rounded-md bg-white";
 
+const PANEL_TABS = [
+  { id: "scenario", label: "Scenario" },
+  { id: "forces", label: "Forces" },
+  { id: "doctrines", label: "Doctrines" },
+];
+
+export const initialInterfaceState = { activePanel: "scenario", mapFocused: false };
+
+export function interfaceReducer(state, action) {
+  if (action.type === "select-panel" && PANEL_TABS.some(function (tab) { return tab.id === action.panelId; })) {
+    return { ...state, activePanel: action.panelId };
+  }
+  if (action.type === "toggle-map-focus") {
+    return { ...state, mapFocused: !state.mapFocused };
+  }
+  if (action.type === "enter-author-mode") {
+    return { ...state, mapFocused: false };
+  }
+  return state;
+}
+
+export function mapWorkspaceClass(mapFocused) {
+  return mapFocused
+    ? "fixed inset-0 z-50 overflow-auto bg-slate-100 p-4 md:p-6 flex flex-col gap-4"
+    : "flex flex-col lg:flex-row gap-4 items-start";
+}
+
+export function MapFocusButton({ focused, disabled, onToggle }) {
+  return (
+    <button
+      data-map-focus-toggle
+      aria-pressed={focused}
+      onClick={onToggle}
+      disabled={disabled}
+      className={focused ? btnPrimary : btn}
+    >
+      {focused ? "Exit focus" : "Focus map"}
+    </button>
+  );
+}
+
 export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onLoad, onAddUnit, side = "own", onSideChange = function () {} }) {
   const roster = getLoadedRoster(game.id, selection);
   const faction = getLoadedFaction(game.id, selection);
@@ -457,6 +498,7 @@ export function Animator({ game, onSwitchGame }) {
   const [mode, setMode] = useState("animate");
   const [terrainKind, setTerrainKind] = useState("water");
   const [selectedTerrainId, setSelectedTerrainId] = useState(null);
+  const [interfaceState, dispatchInterface] = useReducer(interfaceReducer, initialInterfaceState);
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -730,6 +772,7 @@ export function Animator({ game, onSwitchGame }) {
 
   const enterAuthorMode = function () {
     setPlaying(false);
+    dispatchInterface({ type: "enter-author-mode" });
     setArrowDrag(null);
     dragRef.current = null;
     if (scenario.customMap) selectCustomMap();
@@ -1059,7 +1102,11 @@ export function Animator({ game, onSwitchGame }) {
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-4 items-start">
+      <div
+        data-map-workspace
+        data-focus-mode={interfaceState.mapFocused ? "active" : "inactive"}
+        className={mapWorkspaceClass(interfaceState.mapFocused)}
+      >
         <div className={card + " w-full lg:flex-1 flex flex-col gap-3"}>
           <canvas
             ref={canvasRef}
@@ -1087,9 +1134,15 @@ export function Animator({ game, onSwitchGame }) {
             >
               Author map
             </button>
+            <MapFocusButton
+              focused={interfaceState.mapFocused}
+              disabled={mode === "author"}
+              onToggle={function () { dispatchInterface({ type: "toggle-map-focus" }); }}
+            />
             <button onClick={onPlay} disabled={mode === "author"} className={btnPrimary + " w-20"}>{playing ? "Pause" : "Play"}</button>
             <input
               type="range"
+              aria-label="Playback position"
               min={0}
               max={Math.max(0, nPh - 1)}
               step={0.005}
@@ -1156,7 +1209,7 @@ export function Animator({ game, onSwitchGame }) {
           )}
         </div>
 
-        <div className="w-full lg:w-96 flex flex-col gap-4">
+        <div className={interfaceState.mapFocused ? "hidden" : "w-full lg:w-80 flex flex-col gap-4"}>
           {mode === "author" ? (
             <MapAuthoringPanel
               customMap={scenario.customMap || null}
@@ -1173,13 +1226,51 @@ export function Animator({ game, onSwitchGame }) {
             />
           ) : (
             <>
-          <DoctrineLibrary
-            game={game}
-            onLoad={loadDoctrine}
-            onExport={exportDoctrine}
-            exporting={!!gif}
-          />
+              <div data-panel-tabs role="tablist" aria-label="Animator panels" className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-white p-1">
+                {PANEL_TABS.map(function (tab) {
+                  const active = interfaceState.activePanel === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      id={"tab-" + tab.id}
+                      type="button"
+                      role="tab"
+                      data-panel-tab={tab.id}
+                      aria-selected={active}
+                      aria-controls={"panel-" + tab.id}
+                      onClick={function () { dispatchInterface({ type: "select-panel", panelId: tab.id }); }}
+                      className={active ? btnPrimary : btn}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
+              <div
+                id="panel-doctrines"
+                data-panel="doctrines"
+                role="tabpanel"
+                aria-labelledby="tab-doctrines"
+                hidden={interfaceState.activePanel !== "doctrines"}
+                className={interfaceState.activePanel === "doctrines" ? "flex flex-col gap-4" : "hidden"}
+              >
+                <DoctrineLibrary
+                  game={game}
+                  onLoad={loadDoctrine}
+                  onExport={exportDoctrine}
+                  exporting={!!gif}
+                />
+              </div>
+
+              <div
+                id="panel-forces"
+                data-panel="forces"
+                role="tabpanel"
+                aria-labelledby="tab-forces"
+                hidden={interfaceState.activePanel !== "forces"}
+                className={interfaceState.activePanel === "forces" ? "flex flex-col gap-4" : "hidden"}
+              >
           <ArmyPanel
             game={game}
             selection={armySelection}
@@ -1196,7 +1287,16 @@ export function Animator({ game, onSwitchGame }) {
             onSideChange={setGenericSide}
             onAddUnit={addGenericUnit}
           />
+              </div>
 
+              <div
+                id="panel-scenario"
+                data-panel="scenario"
+                role="tabpanel"
+                aria-labelledby="tab-scenario"
+                hidden={interfaceState.activePanel !== "scenario"}
+                className={interfaceState.activePanel === "scenario" ? "flex flex-col gap-4" : "hidden"}
+              >
           <div className={card + " flex flex-col gap-2"}>
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</label>
             <input
@@ -1372,6 +1472,7 @@ export function Animator({ game, onSwitchGame }) {
               </div>
             </div>
           </div>
+              </div>
             </>
           )}
         </div>
