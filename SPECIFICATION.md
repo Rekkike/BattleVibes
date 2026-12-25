@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v0.0.1 (seed)
+Current version: v0.1.0 (project bootstrap)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -47,3 +47,4 @@ Every released pass updates this section: the current version line at the top, a
 | Version | Date | Pass | Notes |
 |---------|------|------|-------|
 | v0.0.1 | 2026-12-25 | Founding seed | Seed commit carrying the validated v0 tactic animator, the GIF library, and the validation scripts. |
+| v0.1.0 | 2026-12-25 | Project bootstrap | Vite plus React plus Vitest scaffold on Node 22; the v0 application ported unchanged; the GIF encoder and decoder extracted into tested library modules under src/gif/ with palette quantization unified on the improved buildNearestLut; Vitest suite pinning the specification LZW example, byte-exact roundtrips, the multi-frame container roundtrip, and preset layout geometry; GitHub Actions running the tests on push and deploying to GitHub Pages on main. |
