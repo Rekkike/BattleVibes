@@ -1,4 +1,5 @@
 import { W, H, COL, UNIT_TYPES, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
+import { drawMapBackground } from "./maps/draw.js";
 
 // Scenario drawing on a 2D canvas context.
 
@@ -160,20 +161,7 @@ export function drawUnit(ctx, u, x, y) {
 export function drawScene(ctx, sc, f, opts) {
   opts = opts || {};
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = COL.bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = COL.grid;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 40; x < W; x += 40) {
-    ctx.moveTo(x + 0.5, 0);
-    ctx.lineTo(x + 0.5, H);
-  }
-  for (let y = 40; y < H; y += 40) {
-    ctx.moveTo(0, y + 0.5);
-    ctx.lineTo(W, y + 0.5);
-  }
-  ctx.stroke();
+  drawMapBackground(ctx, opts.gameId, opts.mapId);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COL.ink;
