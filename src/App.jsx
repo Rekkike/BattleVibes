@@ -14,6 +14,10 @@ import { getMapsForGame } from "./maps/registry.js";
 import { initialMapSelection, mapIdForGame, mapSelectionReducer } from "./maps/selection.js";
 import { FACTIONS } from "./armies/registry.js";
 import { initialArmySelection, armySelectionReducer, getLoadedFaction, getLoadedRoster } from "./armies/selection.js";
+import { factionIdForArmyUnit } from "./armies/tints.js";
+import { getOnlineMapsForGame, getOnlineMapById } from "./onlineMaps/registry.js";
+import { initialOnlineMapSelection, onlineMapIdForGame, onlineMapSelectionReducer } from "./onlineMaps/selection.js";
+import { loadOnlineMapImage } from "./onlineMaps/fetch.js";
 
 // ---------------------------------------------------------------------------
 // Legend swatches
@@ -247,6 +251,45 @@ export function DoctrineLibrary({ game, onLoad, onExport, exporting = false }) {
   );
 }
 
+export function OnlineMapSelector({ game, mapId, onChange }) {
+  const maps = getOnlineMapsForGame(game.id);
+  if (maps.length === 0) return null;
+  return (
+    <div className="flex items-center gap-1.5">
+      <label htmlFor="online-map" className="text-xs font-medium text-slate-600">Online map</label>
+      <select
+        id="online-map"
+        value={mapId || ""}
+        onChange={function (e) { onChange(e.target.value); }}
+        className={inputCls}
+      >
+        <option value="">No online map</option>
+        {maps.map(function (map) {
+          return <option key={map.id} value={map.id}>{map.title}</option>;
+        })}
+      </select>
+    </div>
+  );
+}
+
+export function MapAttribution({ map, status }) {
+  if (!map) return null;
+  return (
+    <aside data-map-attribution className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[11px] text-slate-600">
+      <span className="font-medium text-slate-800">{map.title}</span>
+      <span>{map.author}</span>
+      <a href={map.licenseUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline">{map.license}</a>
+      <a href={map.sourcePageUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline">Source file page</a>
+      {status === "loading" && <span data-map-loading>Loading online map...</span>}
+      {status === "error" && (
+        <span role="alert" data-map-error className="font-medium text-red-700">
+          Online map failed to load. Blank parchment is shown.
+        </span>
+      )}
+    </aside>
+  );
+}
+
 export function Animator({ game, onSwitchGame }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
@@ -269,6 +312,9 @@ export function Animator({ game, onSwitchGame }) {
   const [factionChoice, setFactionChoice] = useState("");
   const [armySide, setArmySide] = useState("own");
   const [genericSide, setGenericSide] = useState("own");
+  const [onlineMapSelection, dispatchOnlineMapSelection] = useReducer(onlineMapSelectionReducer, initialOnlineMapSelection);
+  const [onlineImageState, setOnlineImageState] = useState({ status: "idle", mapId: null, image: null });
+  const [unitTints, setUnitTints] = useState({});
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -277,6 +323,12 @@ export function Animator({ game, onSwitchGame }) {
   const idRef = useRef(1);
 
   const mapId = mapIdForGame(mapSelection, game.id);
+  const onlineMapId = onlineMapIdForGame(onlineMapSelection, game.id);
+  const onlineMap = getOnlineMapById(game.id, onlineMapId);
+  const onlineStatus = onlineMap
+    ? (onlineImageState.mapId === onlineMap.id ? onlineImageState.status : "loading")
+    : "idle";
+  const mapImage = onlineMap && onlineStatus === "ready" ? onlineImageState.image : null;
   const nPh = scenario.phases.length;
 
   useEffect(() => {
@@ -290,8 +342,37 @@ export function Animator({ game, onSwitchGame }) {
       curPhase: curPhase,
       gameId: game.id,
       mapId: mapId,
+      onlineMapId: onlineMapId,
+      mapImage: mapImage,
+      unitTints: unitTints,
     });
-  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId]);
+  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId, onlineMapId, mapImage, unitTints]);
+
+  useEffect(() => {
+    if (!onlineMap) {
+      setOnlineImageState({ status: "idle", mapId: null, image: null });
+      return;
+    }
+    let active = true;
+    setOnlineImageState({ status: "loading", mapId: onlineMap.id, image: null });
+    const image = loadOnlineMapImage(onlineMap, Image, {
+      onLoad: function (loadedImage) {
+        if (active) {
+          setOnlineImageState({ status: "ready", mapId: onlineMap.id, image: loadedImage });
+        }
+      },
+      onError: function () {
+        if (active) {
+          setOnlineImageState({ status: "error", mapId: onlineMap.id, image: null });
+        }
+      },
+    });
+    return function () {
+      active = false;
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [onlineMap]);
 
   useEffect(() => {
     if (!playing) return;
@@ -470,10 +551,17 @@ export function Animator({ game, onSwitchGame }) {
     setScenario(function (prev) {
       return appendRosterUnitToScenario(prev, entry, id, side);
     });
+    return id;
   };
 
   const addArmyUnit = function (entry) {
-    addRosterUnit(entry, armySide);
+    const id = addRosterUnit(entry, armySide);
+    const factionId = factionIdForArmyUnit(game.id, armySelection, armySide);
+    if (factionId) {
+      setUnitTints(function (prev) {
+        return { ...prev, [id]: factionId };
+      });
+    }
   };
 
   const addGenericUnit = function (entry) {
@@ -544,6 +632,7 @@ export function Animator({ game, onSwitchGame }) {
   const applyPreset = function (key) {
     const sc = key === "hammer" ? makeHammerAnvil() : key === "double" ? makeDoubleEnvelopment() : makeBlank();
     setScenario(sc);
+    setUnitTints({});
     setPreset(key);
     setCurPhase(0);
     setSelected(null);
@@ -556,6 +645,7 @@ export function Animator({ game, onSwitchGame }) {
     setScenario(function (prev) {
       return replaceScenarioWithDoctrine(prev, entry);
     });
+    setUnitTints({});
     setPreset("custom");
     setCurPhase(0);
     setSelected(null);
@@ -599,7 +689,7 @@ export function Animator({ game, onSwitchGame }) {
     const lut = buildNearestLut(PALETTE);
     const idxFrames = [];
     for (let i = 0; i < total; i++) {
-      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: mapId });
+      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: mapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
       const img = octx.getImageData(0, 0, W, H);
       idxFrames.push(rgbaToIndices(img.data, lut));
       setGif({ stage: "render", done: i + 1, total: total });
@@ -638,7 +728,7 @@ export function Animator({ game, onSwitchGame }) {
     off.width = W;
     off.height = H;
     const octx = off.getContext("2d");
-    drawScene(octx, scenario, f, { editor: false, gameId: game.id, mapId: mapId });
+    drawScene(octx, scenario, f, { editor: false, gameId: game.id, mapId: mapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
     const a = document.createElement("a");
     a.href = off.toDataURL("image/png");
     a.download = (scenario.title || "tactic").replace(/[^a-z0-9\-_]+/gi, "_") + ".png";
@@ -684,6 +774,7 @@ export function Animator({ game, onSwitchGame }) {
         };
       });
       setScenario({ title: sc.title || "Untitled Tactic", units: units, phases: phases });
+      setUnitTints({});
       setPreset("custom");
       setCurPhase(0);
       setSelected(null);
@@ -726,6 +817,7 @@ export function Animator({ game, onSwitchGame }) {
             value={mapId}
             onChange={function (e) {
               dispatchMapSelection({ type: "load-map", gameId: game.id, mapId: e.target.value });
+              dispatchOnlineMapSelection({ type: "clear-online-map", gameId: game.id });
             }}
             className={inputCls}
           >
@@ -734,6 +826,17 @@ export function Animator({ game, onSwitchGame }) {
             })}
           </select>
         </div>
+        <OnlineMapSelector
+          game={game}
+          mapId={onlineMapId}
+          onChange={function (value) {
+            dispatchOnlineMapSelection({
+              type: value ? "load-online-map" : "clear-online-map",
+              gameId: game.id,
+              mapId: value,
+            });
+          }}
+        />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <select value={preset} onChange={function (e) { applyPreset(e.target.value); }} className={inputCls}>
             <option value="hammer">Preset: Hammer and Anvil</option>
@@ -748,6 +851,8 @@ export function Animator({ game, onSwitchGame }) {
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={loadJsonFile} />
         </div>
       </header>
+
+      <MapAttribution map={onlineMap} status={onlineStatus} />
 
       {gif && (
         <div className="flex items-center gap-3 text-xs bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2">

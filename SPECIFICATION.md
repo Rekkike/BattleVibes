@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v2.3.0 (doctrine library)
+Current version: v2.4.0 (historical maps and faction tints)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -53,3 +53,4 @@ Every released pass updates this section: the current version line at the top, a
 | v2.1.0 | 2026-12-25 | Faction armies | Added Cao Wei, Shu Han, and Sun Wu faction rosters built from the five existing unit types, plus a faction-free Custom battle roster. Added per-game army loading and an army panel whose roster additions append ordinary own-blue units without replacing the current scenario. |
 | v2.2.0 | 2026-12-25 | Enemy placement and generic cards | Added optional own or enemy side selection to army and generic-card placement while preserving the original unit palette. Added universal Spear infantry, Axe infantry, Guard infantry, Cavalry, and General cards; the new 64x28 axe and guard blocks use crossed-stroke and outlined-shield patterns within the existing flat palette. |
 | v2.3.0 | 2026-12-25 | Doctrine library | Added browsable four-entry doctrine libraries under both games: Hammer and Anvil, Double Envelopment, Reserve Countercharge, and Crescent Wing. Doctrine loading is explicit and replaces the scenario only on user action, direct GIF export uses the existing exporter, and every layout passes continuous interpolated geometry validation. |
+| v2.4.0 | 2026-12-25 | Historical maps and faction tints | Added a three-entry Wikimedia Commons catalog for Red Cliffs and Guandu with verified CC BY-SA metadata, runtime anonymous-CORS image loading, aspect-preserving backgrounds beneath the existing grid, visible attribution, and blank-parchment failure fallback. Added per-unit Three Kingdoms faction tints using the original palette: Cao Wei blue, Shu Han amber, and Sun Wu gray, while enemy units remain red and default rendering remains unchanged. |

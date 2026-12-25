@@ -1,5 +1,6 @@
 import { W, H, COL, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
 import { unitTypeFor } from "./model/genericCards.js";
+import { tintForUnit } from "./armies/tints.js";
 import { drawMapBackground } from "./maps/draw.js";
 
 // Scenario drawing on a 2D canvas context.
@@ -101,14 +102,14 @@ export function drawStar(ctx, cx, cy, R, color) {
   ctx.fill();
 }
 
-export function drawUnit(ctx, u, x, y) {
+export function drawUnit(ctx, u, x, y, tint) {
   const t = unitTypeFor(u.type);
   const w = t.w;
   const h = t.h;
   const own = u.side === "own";
-  const fill = own ? COL.blue : COL.red;
-  const dark = own ? COL.blueDark : COL.redDark;
-  const light = own ? COL.blueLight : COL.redLight;
+  const fill = own ? (tint ? tint.fill : COL.blue) : COL.red;
+  const dark = own ? (tint ? tint.dark : COL.blueDark) : COL.redDark;
+  const light = own ? (tint ? tint.light : COL.blueLight) : COL.redLight;
   const x0 = x - w / 2;
   const y0 = y - h / 2;
   ctx.fillStyle = fill;
@@ -177,7 +178,10 @@ export function drawUnit(ctx, u, x, y) {
 export function drawScene(ctx, sc, f, opts) {
   opts = opts || {};
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawMapBackground(ctx, opts.gameId, opts.mapId);
+  drawMapBackground(ctx, opts.gameId, opts.mapId, {
+    id: opts.onlineMapId,
+    image: opts.mapImage,
+  });
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COL.ink;
@@ -202,7 +206,7 @@ export function drawScene(ctx, sc, f, opts) {
   for (let i = 0; i < sc.units.length; i++) {
     const u = sc.units[i];
     const p = unitPos(sc, u.id, f);
-    drawUnit(ctx, u, p.x, p.y);
+    drawUnit(ctx, u, p.x, p.y, tintForUnit(opts.gameId, u, opts.unitTints));
   }
   if (opts.editor) {
     const cp = Math.max(0, Math.min(n - 1, opts.curPhase || 0));

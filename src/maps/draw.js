@@ -1,5 +1,6 @@
 import { W, H } from "../model/scenario.js";
 import { DEFAULT_MAP_ID, getMapById } from "./registry.js";
+import { getOnlineMapById } from "../onlineMaps/registry.js";
 
 function drawGrid(ctx, color) {
   ctx.strokeStyle = color;
@@ -59,7 +60,33 @@ const DRAWERS = {
   "chi-bi-river": drawChiBiRiver,
 };
 
-export function drawMapBackground(ctx, gameId, mapId) {
+export function fitImageToBattlefield(image) {
+  const imageWidth = image.naturalWidth || image.width;
+  const imageHeight = image.naturalHeight || image.height;
+  const scale = Math.min(W / imageWidth, H / imageHeight);
+  const width = imageWidth * scale;
+  const height = imageHeight * scale;
+  return {
+    x: (W - width) / 2,
+    y: (H - height) / 2,
+    width: width,
+    height: height,
+  };
+}
+
+export function drawMapBackground(ctx, gameId, mapId, online) {
+  const onlineMap = online && online.id ? getOnlineMapById(gameId, online.id) : null;
+  if (onlineMap) {
+    const parchment = getMapById(gameId, DEFAULT_MAP_ID);
+    ctx.fillStyle = parchment.colors[0];
+    ctx.fillRect(0, 0, W, H);
+    if (online.image) {
+      const fit = fitImageToBattlefield(online.image);
+      ctx.drawImage(online.image, fit.x, fit.y, fit.width, fit.height);
+    }
+    drawGrid(ctx, parchment.colors[1]);
+    return;
+  }
   const map = getMapById(gameId, mapId)
     || getMapById(gameId, DEFAULT_MAP_ID)
     || getMapById("custom-battle", DEFAULT_MAP_ID);
