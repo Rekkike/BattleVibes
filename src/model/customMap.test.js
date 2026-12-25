@@ -25,7 +25,7 @@ describe("custom map authoring model", () => {
   it("pins the shape vocabulary, colors, and geometry limits", () => {
     expect(CUSTOM_MAP_ID).toBe("custom");
     expect(CUSTOM_MAP_VERSION).toBe(1);
-    expect(MIN_TERRAIN_SIZE).toBe(8);
+    expect(MIN_TERRAIN_SIZE).toBe(12);
     expect(TERRAIN_TYPES).toEqual({
       water: { label: "Water", fill: "#dbeafe", stroke: null },
       field: { label: "Field", fill: "#fbbf24", stroke: null },
@@ -49,18 +49,18 @@ describe("custom map authoring model", () => {
     expect(defaultTerrainShape("xt1", "water", 0)).toEqual({
       id: "xt1",
       kind: "water",
-      x: 48,
-      y: 48,
-      width: 160,
-      height: 80,
+      x: 72,
+      y: 72,
+      width: 240,
+      height: 120,
     });
     expect(defaultTerrainShape("xt2", "field", 1)).toEqual({
       id: "xt2",
       kind: "field",
-      x: 64,
-      y: 60,
-      width: 160,
-      height: 80,
+      x: 96,
+      y: 90,
+      width: 240,
+      height: 120,
     });
     expect(defaultTerrainShape("xt3", "unknown", 0)).toBeNull();
   });
@@ -80,18 +80,18 @@ describe("custom map authoring model", () => {
   it("moves a shape and clamps it to the battlefield", () => {
     const base = scenarioWithShape();
     const moved = moveTerrainShape(base, "xt1", 125, 140);
-    expect(moved.customMap.shapes[0]).toMatchObject({ x: 125, y: 140, width: 160, height: 80 });
-    expect(base.customMap.shapes[0]).toMatchObject({ x: 48, y: 48 });
+    expect(moved.customMap.shapes[0]).toMatchObject({ x: 125, y: 140, width: 240, height: 120 });
+    expect(base.customMap.shapes[0]).toMatchObject({ x: 72, y: 72 });
     const clamped = moveTerrainShape(base, "xt1", W + 100, -100);
-    expect(clamped.customMap.shapes[0]).toMatchObject({ x: W - 160, y: 0 });
+    expect(clamped.customMap.shapes[0]).toMatchObject({ x: W - 240, y: 0 });
     expect(moveTerrainShape(base, "missing", 10, 10)).toBe(base);
   });
 
   it("resizes a shape with minimum and battlefield bounds", () => {
     const base = scenarioWithShape();
-    const resized = resizeTerrainShape(base, "xt1", 240, 120);
-    expect(resized.customMap.shapes[0]).toMatchObject({ width: 240, height: 120 });
-    expect(base.customMap.shapes[0]).toMatchObject({ width: 160, height: 80 });
+    const resized = resizeTerrainShape(base, "xt1", 360, 180);
+    expect(resized.customMap.shapes[0]).toMatchObject({ width: 360, height: 180 });
+    expect(base.customMap.shapes[0]).toMatchObject({ width: 240, height: 120 });
     const clamped = resizeTerrainShape(base, "xt1", W + 100, 1);
     expect(clamped.customMap.shapes[0]).toMatchObject({
       x: 0,

@@ -1,3 +1,5 @@
+import { W, H } from "./scenario.js";
+
 export function appendRosterUnitToScenario(scenario, entry, id, side) {
   return appendUnitToScenario(scenario, {
     id: id,
@@ -8,8 +10,8 @@ export function appendRosterUnitToScenario(scenario, entry, id, side) {
 }
 
 export function appendUnitToScenario(scenario, unit) {
-  const y = unit.side === "own" ? 280 : 120;
-  const x = 340 + ((scenario.units.length * 41) % 200) - 100;
+  const y = unit.side === "own" ? H - 40 : 40;
+  const x = 40 + ((scenario.units.length * 73) % (W - 80));
   return {
     ...scenario,
     units: [...scenario.units, unit],

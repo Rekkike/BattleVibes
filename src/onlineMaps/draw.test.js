@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { drawMapBackground, fitImageToBattlefield } from "../maps/draw.js";
+import { drawMapBackground, fitImageToBattlefield, MAP_GRID_SIZE } from "../maps/draw.js";
 import { W, H, COL } from "../model/scenario.js";
 
 function recordingContext() {
@@ -31,10 +31,10 @@ function expectedParchmentBackground() {
     ["set", "lineWidth", 1],
     ["beginPath"],
   ];
-  for (let x = 40; x < W; x += 40) {
+  for (let x = MAP_GRID_SIZE; x < W; x += MAP_GRID_SIZE) {
     expected.push(["moveTo", x + 0.5, 0], ["lineTo", x + 0.5, H]);
   }
-  for (let y = 40; y < H; y += 40) {
+  for (let y = MAP_GRID_SIZE; y < H; y += MAP_GRID_SIZE) {
     expected.push(["moveTo", 0, y + 0.5], ["lineTo", W, y + 0.5]);
   }
   expected.push(["stroke"]);
@@ -44,7 +44,7 @@ function expectedParchmentBackground() {
 describe("online map background rendering", () => {
   it("scales a wide image to fit while preserving aspect ratio and centering it", () => {
     const image = { naturalWidth: 1000, naturalHeight: 500, width: 20, height: 10 };
-    expect(fitImageToBattlefield(image)).toEqual({ x: 0, y: 10, width: 680, height: 340 });
+    expect(fitImageToBattlefield(image)).toEqual({ x: 0, y: 15, width: 1020, height: 510 });
     const recording = recordingContext();
     drawMapBackground(recording.ctx, "three-kingdoms", "guandu-plain", {
       id: "red-cliffs-208",
@@ -53,7 +53,7 @@ describe("online map background rendering", () => {
     const drawIndex = recording.log.findIndex(function (entry) { return entry[0] === "drawImage"; });
     const gridIndex = recording.log.findIndex(function (entry) { return entry[0] === "beginPath"; });
     expect(recording.log.slice(0, 2)).toEqual(expectedParchmentBackground().slice(0, 2));
-    expect(recording.log[drawIndex]).toEqual(["drawImage", image, 0, 10, 680, 340]);
+    expect(recording.log[drawIndex]).toEqual(["drawImage", image, 0, 15, 1020, 510]);
     expect(drawIndex).toBe(2);
     expect(gridIndex).toBeGreaterThan(drawIndex);
     expect(recording.log.filter(function (entry) { return entry[0] === "fillRect"; })).toHaveLength(1);
@@ -61,10 +61,10 @@ describe("online map background rendering", () => {
 
   it("centers a tall image with parchment letterboxing", () => {
     expect(fitImageToBattlefield({ naturalWidth: 500, naturalHeight: 1000 })).toEqual({
-      x: 250,
+      x: 375,
       y: 0,
-      width: 180,
-      height: 360,
+      width: 270,
+      height: 540,
     });
   });
 

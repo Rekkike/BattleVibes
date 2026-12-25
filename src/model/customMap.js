@@ -2,7 +2,7 @@ import { W, H, COL } from "./scenario.js";
 
 export const CUSTOM_MAP_ID = "custom";
 export const CUSTOM_MAP_VERSION = 1;
-export const MIN_TERRAIN_SIZE = 8;
+export const MIN_TERRAIN_SIZE = 12;
 
 export const TERRAIN_TYPES = Object.freeze({
   water: Object.freeze({ label: "Water", fill: COL.blueLight, stroke: null }),
@@ -26,8 +26,8 @@ export function normalizeTerrainShape(shape) {
   const id = String(shape.id || "").trim();
   const kind = String(shape.kind || "");
   if (!id || !TERRAIN_TYPES[kind]) return null;
-  const width = clamp(Math.round(numberOr(shape.width, 80)), MIN_TERRAIN_SIZE, W);
-  const height = clamp(Math.round(numberOr(shape.height, 80)), MIN_TERRAIN_SIZE, H);
+  const width = clamp(Math.round(numberOr(shape.width, 120)), MIN_TERRAIN_SIZE, W);
+  const height = clamp(Math.round(numberOr(shape.height, 120)), MIN_TERRAIN_SIZE, H);
   const x = clamp(Math.round(numberOr(shape.x, 0)), 0, W - width);
   const y = clamp(Math.round(numberOr(shape.y, 0)), 0, H - height);
   return { id: id, kind: kind, x: x, y: y, width: width, height: height };
@@ -51,10 +51,10 @@ export function defaultTerrainShape(id, kind, index) {
   return normalizeTerrainShape({
     id: id,
     kind: kind,
-    x: 48 + step * 16,
-    y: 48 + step * 12,
-    width: 160,
-    height: 80,
+    x: 72 + step * 24,
+    y: 72 + step * 18,
+    width: 240,
+    height: 120,
   });
 }
 

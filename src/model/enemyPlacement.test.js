@@ -26,16 +26,16 @@ function expectOrdinaryEnemyUnit(entry) {
   const next = appendRosterUnitToScenario(base, entry, id, "enemy");
   const added = next.units[next.units.length - 1];
   expect(added).toEqual({ id: id, name: entry.name, type: entry.type, side: "enemy" });
-  expect(next.phases[0].units[id]).toEqual({ x: 368, y: 120 });
-  expect(posAtPhase(next, id, 2)).toEqual({ x: 368, y: 120 });
+  expect(next.phases[0].units[id]).toEqual({ x: 916, y: 40 });
+  expect(posAtPhase(next, id, 2)).toEqual({ x: 916, y: 40 });
   const animated = {
     ...next,
     phases: next.phases.map(function (phase, index) {
       if (index !== 1) return phase;
-      return { ...phase, units: { ...phase.units, [id]: { x: 400, y: 140 } } };
+      return { ...phase, units: { ...phase.units, [id]: { x: 800, y: 120 } } };
     }),
   };
-  expect(unitPos(animated, id, 0.5)).toEqual({ x: 384, y: 130 });
+  expect(unitPos(animated, id, 0.5)).toEqual({ x: 858, y: 80 });
   const geometry = arrowGeom({
     x1: 0,
     y1: 0,
@@ -45,8 +45,8 @@ function expectOrdinaryEnemyUnit(entry) {
     fromUnit: id,
     toUnit: null,
   }, animated, 0.5);
-  expect(geometry.x1).toBe(384);
-  expect(geometry.y1).toBe(130);
+  expect(geometry.x1).toBe(858);
+  expect(geometry.y1).toBe(80);
   const exported = JSON.parse(JSON.stringify(animated));
   expect(exported.units[exported.units.length - 1]).toEqual(added);
   expect(base).toEqual(makeHammerAnvil());

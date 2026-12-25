@@ -3,7 +3,7 @@ import { drawScene } from "../draw.js";
 import { W, H, COL } from "../model/scenario.js";
 import { makeHammerAnvil } from "../model/presets.js";
 import { MAPS_BY_GAME } from "./registry.js";
-import { drawMapBackground } from "./draw.js";
+import { drawMapBackground, MAP_GRID_SIZE } from "./draw.js";
 
 function recordingContext() {
   const log = [];
@@ -41,10 +41,10 @@ function expectedParchmentBackground() {
     ["set", "lineWidth", 1],
     ["beginPath"],
   ];
-  for (let x = 40; x < W; x += 40) {
+  for (let x = MAP_GRID_SIZE; x < W; x += MAP_GRID_SIZE) {
     expected.push(["moveTo", x + 0.5, 0], ["lineTo", x + 0.5, H]);
   }
-  for (let y = 40; y < H; y += 40) {
+  for (let y = MAP_GRID_SIZE; y < H; y += MAP_GRID_SIZE) {
     expected.push(["moveTo", 0, y + 0.5], ["lineTo", W, y + 0.5]);
   }
   expected.push(["stroke"]);
@@ -52,7 +52,7 @@ function expectedParchmentBackground() {
 }
 
 describe("map background rendering", () => {
-  it("keeps the original parchment rendering as the default", () => {
+  it("keeps parchment rendering as the default on the enlarged grid", () => {
     const scenario = makeHammerAnvil();
     const implicit = recordingContext();
     const explicit = recordingContext();
@@ -94,6 +94,22 @@ describe("map background rendering", () => {
     expect(guanduTitle).toBeGreaterThan(0);
     expect(guandu.log.slice(0, guanduTitle)).not.toEqual(parchment.log.slice(0, parchmentTitle));
     expect(guandu.log.slice(guanduTitle)).toEqual(parchment.log.slice(parchmentTitle));
+  });
+
+  it("rescales every procedural feature by 1.5 on both axes", () => {
+    const guandu = recordingContext();
+    drawMapBackground(guandu.ctx, "three-kingdoms", "guandu-plain");
+    expect(guandu.log).toContainEqual(["fillRect", 60, 105, 270, 105]);
+    expect(guandu.log).toContainEqual(["fillRect", 690, 330, 270, 105]);
+    expect(guandu.log).toContainEqual(["fillRect", 492, 0, 36, H]);
+    expect(guandu.log).toContainEqual(["fillRect", 60, 456, 270, 12]);
+    const chiBi = recordingContext();
+    drawMapBackground(chiBi.ctx, "three-kingdoms", "chi-bi-river");
+    expect(chiBi.log).toContainEqual(["fillRect", 0, 195, W, 150]);
+    expect(chiBi.log).toContainEqual(["fillRect", 0, 183, W, 12]);
+    expect(chiBi.log).toContainEqual(["fillRect", 180, 240, 90, 18]);
+    expect(chiBi.log).toContainEqual(["fillRect", 450, 307.5, 120, 18]);
+    expect(MAP_GRID_SIZE).toBe(60);
   });
 
   it("keeps every procedural map rectangle inside the battlefield", () => {

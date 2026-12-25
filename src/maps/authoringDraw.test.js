@@ -135,7 +135,7 @@ describe("authored map background rendering", () => {
     const recording = recordingContext();
     drawScene(recording.ctx, scenario, 0, { gameId: "three-kingdoms", mapId: CUSTOM_MAP_ID });
     const shapeIndex = recording.log.findIndex(function (entry) {
-      return entry[0] === "fillRect" && entry[1] === 48 && entry[2] === 48;
+      return entry[0] === "fillRect" && entry[1] === 72 && entry[2] === 72;
     });
     const gridIndex = recording.log.findIndex(function (entry) { return entry[0] === "beginPath"; });
     const titleIndex = recording.log.findIndex(function (entry) {

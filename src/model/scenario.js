@@ -1,7 +1,21 @@
 import { easeInOut } from "./timeline.js";
 
-export const W = 680;
-export const H = 360;
+export const W = 1020;
+export const H = 540;
+export const BATTLEFIELD_VERSION = 2;
+export const LEGACY_BATTLEFIELD_VERSION = 1;
+export const LEGACY_W = 680;
+export const LEGACY_H = 360;
+export const CURRENT_BATTLEFIELD = Object.freeze({
+  version: BATTLEFIELD_VERSION,
+  width: W,
+  height: H,
+});
+export const LEGACY_BATTLEFIELD = Object.freeze({
+  version: LEGACY_BATTLEFIELD_VERSION,
+  width: LEGACY_W,
+  height: LEGACY_H,
+});
 
 // Fixed flat palette: every color the renderer draws is one of these, so the
 // GIF quantizer maps pixels exactly (nearest match at 5 bits per channel).
