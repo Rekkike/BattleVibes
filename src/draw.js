@@ -1,4 +1,5 @@
-import { W, H, COL, UNIT_TYPES, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
+import { W, H, COL, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
+import { unitTypeFor } from "./model/genericCards.js";
 import { drawMapBackground } from "./maps/draw.js";
 
 // Scenario drawing on a 2D canvas context.
@@ -101,7 +102,7 @@ export function drawStar(ctx, cx, cy, R, color) {
 }
 
 export function drawUnit(ctx, u, x, y) {
-  const t = UNIT_TYPES[u.type] || UNIT_TYPES.infantry;
+  const t = unitTypeFor(u.type);
   const w = t.w;
   const h = t.h;
   const own = u.side === "own";
@@ -144,6 +145,21 @@ export function drawUnit(ctx, u, x, y) {
       ctx.lineTo(cx - 5, y + dir * 6);
     }
     ctx.stroke();
+  } else if (t.pattern === "crossed") {
+    ctx.beginPath();
+    for (let c = 0; c < 3; c++) {
+      const cx = x - 16 + c * 16;
+      ctx.moveTo(cx - 5, y - 6);
+      ctx.lineTo(cx + 5, y + 6);
+      ctx.moveTo(cx + 5, y - 6);
+      ctx.lineTo(cx - 5, y + 6);
+    }
+    ctx.stroke();
+  } else if (t.pattern === "shields") {
+    for (let c = 0; c < 3; c++) {
+      const cx = x - 16 + c * 16;
+      ctx.strokeRect(cx - 5, y - 6, 10, 12);
+    }
   } else if (u.type === "general") {
     drawStar(ctx, x, y, 11, light);
   }
@@ -204,7 +220,7 @@ export function drawScene(ctx, sc, f, opts) {
       for (let i = 0; i < sc.units.length; i++) {
         if (sc.units[i].id === opts.selectedId) {
           const u = sc.units[i];
-          const t = UNIT_TYPES[u.type] || UNIT_TYPES.infantry;
+          const t = unitTypeFor(u.type);
           const p = unitPos(sc, u.id, f);
           ctx.save();
           ctx.setLineDash([4, 3]);

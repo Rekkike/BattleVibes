@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v2.1.0 (faction armies)
+Current version: v2.2.0 (enemy placement and generic cards)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -51,3 +51,4 @@ Every released pass updates this section: the current version line at the top, a
 | v0.2.0 | 2026-12-25 | Game registry and selector | Added the two-entry game registry for Total War: Three Kingdoms and Custom battle, an opening game selector, and an in-app active-game switch that preserves the current scenario; retained the complete v0 animator and export capability under both games with registry, selector, and feature-parity tests. |
 | v2.0.0 | 2026-12-25 | Battle maps | Added per-game procedural battle-map libraries using only the existing twelve-color palette: Blank parchment for Custom battle, and Blank parchment, Guandu Plain, and Chi Bi River for Three Kingdoms. Map loading changes only the background selection, preserves scenario and playback state, and is covered by rendering and GIF byte-roundtrip tests. |
 | v2.1.0 | 2026-12-25 | Faction armies | Added Cao Wei, Shu Han, and Sun Wu faction rosters built from the five existing unit types, plus a faction-free Custom battle roster. Added per-game army loading and an army panel whose roster additions append ordinary own-blue units without replacing the current scenario. |
+| v2.2.0 | 2026-12-25 | Enemy placement and generic cards | Added optional own or enemy side selection to army and generic-card placement while preserving the original unit palette. Added universal Spear infantry, Axe infantry, Guard infantry, Cavalry, and General cards; the new 64x28 axe and guard blocks use crossed-stroke and outlined-shield patterns within the existing flat palette. |
