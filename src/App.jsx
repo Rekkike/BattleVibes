@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useReducer } from "react";
 import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
+import { appendRosterUnitToScenario, appendUnitToScenario } from "./model/placement.js";
 import { mapTtoF, fToT, buildFrameList } from "./model/timeline.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
 import { drawScene } from "./draw.js";
@@ -8,6 +9,8 @@ import { GAMES, getGameById } from "./games/registry.js";
 import { initialSelection, selectionReducer } from "./games/selection.js";
 import { getMapsForGame } from "./maps/registry.js";
 import { initialMapSelection, mapIdForGame, mapSelectionReducer } from "./maps/selection.js";
+import { FACTIONS } from "./armies/registry.js";
+import { initialArmySelection, armySelectionReducer, getLoadedFaction, getLoadedRoster } from "./armies/selection.js";
 
 // ---------------------------------------------------------------------------
 // Legend swatches
@@ -73,6 +76,63 @@ const btnPrimary = "px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 tex
 const card = "bg-white rounded-2xl shadow-sm border border-slate-200 p-3";
 const inputCls = "px-2 py-1 text-xs border border-slate-300 rounded-md bg-white";
 
+export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onLoad, onAddUnit }) {
+  const roster = getLoadedRoster(game.id, selection);
+  const faction = getLoadedFaction(game.id, selection);
+  return (
+    <section data-army-panel className={card + " flex flex-col gap-2"}>
+      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Army</label>
+      {game.id === "three-kingdoms" && (
+        <div className="flex flex-wrap gap-1.5">
+          <select
+            aria-label="Faction"
+            value={factionChoice}
+            onChange={function (e) { onFactionChoice(e.target.value); }}
+            className={inputCls + " flex-1"}
+          >
+            <option value="">Choose faction</option>
+            {FACTIONS.map(function (entry) {
+              return <option key={entry.id} value={entry.id}>{entry.name}</option>;
+            })}
+          </select>
+          <button
+            onClick={function () { onLoad(game.id, factionChoice); }}
+            disabled={!factionChoice}
+            className={btnPrimary}
+          >
+            Load army
+          </button>
+        </div>
+      )}
+      {game.id === "custom-battle" && roster.length === 0 && (
+        <button onClick={function () { onLoad(game.id, null); }} className={btnPrimary}>Load army</button>
+      )}
+      {roster.length > 0 && (
+        <div className="flex flex-col gap-1 border-t border-slate-200 pt-2">
+          <span className="text-xs font-medium text-slate-600">
+            {faction ? faction.name + " roster" : "Custom battle roster"}
+          </span>
+          {roster.map(function (entry) {
+            return (
+              <div key={entry.id} className="flex items-center gap-2 text-xs">
+                <span className="font-medium flex-1 truncate">{entry.name}</span>
+                <span className="text-slate-400">{UNIT_TYPES[entry.type].label}</span>
+                <button
+                  data-army-unit={entry.id}
+                  onClick={function () { onAddUnit(entry); }}
+                  className={btn}
+                >
+                  + Add
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function Animator({ game, onSwitchGame }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
@@ -91,6 +151,8 @@ export function Animator({ game, onSwitchGame }) {
   const [arrowDrag, setArrowDrag] = useState(null);
   const [newUnit, setNewUnit] = useState({ name: "", type: "infantry", side: "own" });
   const [mapSelection, dispatchMapSelection] = useReducer(mapSelectionReducer, initialMapSelection);
+  const [armySelection, dispatchArmySelection] = useReducer(armySelectionReducer, initialArmySelection);
+  const [factionChoice, setFactionChoice] = useState("");
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -271,25 +333,31 @@ export function Animator({ game, onSwitchGame }) {
     });
   };
 
+  const appendUnit = function (name, type, side) {
+    const id = "xu" + idRef.current++;
+    setScenario(function (prev) {
+      return appendUnitToScenario(prev, { id: id, name: name, type: type, side: side });
+    });
+  };
+
   const addUnit = function () {
     const type = newUnit.type;
     const t = UNIT_TYPES[type];
     const name = newUnit.name.trim() || t.label;
-    const id = "xu" + idRef.current++;
     const side = newUnit.side;
-    setScenario(function (prev) {
-      const y = side === "own" ? 280 : 120;
-      const x = 340 + ((prev.units.length * 41) % 200) - 100;
-      return {
-        ...prev,
-        units: [...prev.units, { id: id, name: name, type: type, side: side }],
-        phases: prev.phases.map(function (p, i) {
-          if (i !== 0) return p;
-          return { ...p, units: { ...p.units, [id]: { x: x, y: y } } };
-        }),
-      };
-    });
+    appendUnit(name, type, side);
     setNewUnit({ name: "", type: type, side: side });
+  };
+
+  const addArmyUnit = function (entry) {
+    const id = "xu" + idRef.current++;
+    setScenario(function (prev) {
+      return appendRosterUnitToScenario(prev, entry, id);
+    });
+  };
+
+  const loadArmy = function (gameId, factionId) {
+    dispatchArmySelection({ type: "load-army", gameId: gameId, factionId: factionId });
   };
 
   const deleteUnit = function (id) {
@@ -626,6 +694,15 @@ export function Animator({ game, onSwitchGame }) {
         </div>
 
         <div className="w-full lg:w-96 flex flex-col gap-4">
+          <ArmyPanel
+            game={game}
+            selection={armySelection}
+            factionChoice={factionChoice}
+            onFactionChoice={setFactionChoice}
+            onLoad={loadArmy}
+            onAddUnit={addArmyUnit}
+          />
+
           <div className={card + " flex flex-col gap-2"}>
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</label>
             <input

@@ -37,7 +37,8 @@ function selectedGameId(markup) {
 function withoutGameControls(markup) {
   return markup
     .replace(/<label for="active-game"[\s\S]*?<\/select>/, "")
-    .replace(/<label for="battle-map"[\s\S]*?<\/select>/, "");
+    .replace(/<label for="battle-map"[\s\S]*?<\/select>/, "")
+    .replace(/<section data-army-panel[\s\S]*?<\/section>/, "");
 }
 
 describe("opening game selector", () => {
