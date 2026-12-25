@@ -34,8 +34,10 @@ function selectedGameId(markup) {
   return selected.match(/value="([^"]+)"/)[1];
 }
 
-function withoutGameSelector(markup) {
-  return markup.replace(/<label for="active-game"[\s\S]*?<\/select>/, "");
+function withoutGameControls(markup) {
+  return markup
+    .replace(/<label for="active-game"[\s\S]*?<\/select>/, "")
+    .replace(/<label for="battle-map"[\s\S]*?<\/select>/, "");
 }
 
 describe("opening game selector", () => {
@@ -89,7 +91,7 @@ describe("v0 feature parity", () => {
   });
 
   it("renders the same animator features under both games", () => {
-    expect(withoutGameSelector(markupByGame[1])).toBe(withoutGameSelector(markupByGame[0]));
+    expect(withoutGameControls(markupByGame[1])).toBe(withoutGameControls(markupByGame[0]));
   });
 
   for (let i = 0; i < GAMES.length; i++) {

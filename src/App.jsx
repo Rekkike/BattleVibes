@@ -6,6 +6,8 @@ import { drawScene } from "./draw.js";
 import { encodeGifFrames, buildNearestLut, rgbaToIndices } from "./gif/index.js";
 import { GAMES, getGameById } from "./games/registry.js";
 import { initialSelection, selectionReducer } from "./games/selection.js";
+import { getMapsForGame } from "./maps/registry.js";
+import { initialMapSelection, mapIdForGame, mapSelectionReducer } from "./maps/selection.js";
 
 // ---------------------------------------------------------------------------
 // Legend swatches
@@ -88,6 +90,7 @@ export function Animator({ game, onSwitchGame }) {
   const [gif, setGif] = useState(null);
   const [arrowDrag, setArrowDrag] = useState(null);
   const [newUnit, setNewUnit] = useState({ name: "", type: "infantry", side: "own" });
+  const [mapSelection, dispatchMapSelection] = useReducer(mapSelectionReducer, initialMapSelection);
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -95,6 +98,7 @@ export function Animator({ game, onSwitchGame }) {
   const fileRef = useRef(null);
   const idRef = useRef(1);
 
+  const mapId = mapIdForGame(mapSelection, game.id);
   const nPh = scenario.phases.length;
 
   useEffect(() => {
@@ -106,8 +110,10 @@ export function Animator({ game, onSwitchGame }) {
       selectedId: selected,
       preview: arrowDrag,
       curPhase: curPhase,
+      gameId: game.id,
+      mapId: mapId,
     });
-  }, [scenario, f, playing, selected, arrowDrag, curPhase]);
+  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId]);
 
   useEffect(() => {
     if (!playing) return;
@@ -389,7 +395,7 @@ export function Animator({ game, onSwitchGame }) {
     const lut = buildNearestLut(PALETTE);
     const idxFrames = [];
     for (let i = 0; i < total; i++) {
-      drawScene(octx, scenario, framesF[i], { editor: false });
+      drawScene(octx, scenario, framesF[i], { editor: false, gameId: game.id, mapId: mapId });
       const img = octx.getImageData(0, 0, W, H);
       idxFrames.push(rgbaToIndices(img.data, lut));
       setGif({ stage: "render", done: i + 1, total: total });
@@ -424,7 +430,7 @@ export function Animator({ game, onSwitchGame }) {
     off.width = W;
     off.height = H;
     const octx = off.getContext("2d");
-    drawScene(octx, scenario, f, { editor: false });
+    drawScene(octx, scenario, f, { editor: false, gameId: game.id, mapId: mapId });
     const a = document.createElement("a");
     a.href = off.toDataURL("image/png");
     a.download = (scenario.title || "tactic").replace(/[^a-z0-9\-_]+/gi, "_") + ".png";
@@ -502,6 +508,21 @@ export function Animator({ game, onSwitchGame }) {
           >
             {GAMES.map(function (entry) {
               return <option key={entry.id} value={entry.id}>{entry.name}</option>;
+            })}
+          </select>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor="battle-map" className="text-xs font-medium text-slate-600">Map</label>
+          <select
+            id="battle-map"
+            value={mapId}
+            onChange={function (e) {
+              dispatchMapSelection({ type: "load-map", gameId: game.id, mapId: e.target.value });
+            }}
+            className={inputCls}
+          >
+            {getMapsForGame(game.id).map(function (map) {
+              return <option key={map.id} value={map.id}>{map.name}</option>;
             })}
           </select>
         </div>
