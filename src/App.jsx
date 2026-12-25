@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useReducer } from "react";
 import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
 import { appendRosterUnitToScenario, appendUnitToScenario } from "./model/placement.js";
+import { ALL_UNIT_TYPES, GENERIC_CARDS, unitTypeFor } from "./model/genericCards.js";
 import { mapTtoF, fToT, buildFrameList } from "./model/timeline.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
 import { drawScene } from "./draw.js";
@@ -53,6 +54,30 @@ function Swatch(props) {
         fill: "none",
       });
     });
+  } else if (props.type === "axe") {
+    extra = [0, 1].map(function (i) {
+      const cx = 9 + i * 11;
+      return React.createElement("path", {
+        key: i,
+        d: "M " + (cx - 4) + " 4 L " + (cx + 4) + " 12 M " + (cx + 4) + " 4 L " + (cx - 4) + " 12",
+        stroke: light,
+        strokeWidth: 2,
+        fill: "none",
+      });
+    });
+  } else if (props.type === "guard") {
+    extra = [0, 1].map(function (i) {
+      return React.createElement("rect", {
+        key: i,
+        x: 5 + i * 11,
+        y: 4,
+        width: 8,
+        height: 8,
+        fill: "none",
+        stroke: light,
+        strokeWidth: 1.5,
+      });
+    });
   } else if (props.type === "general") {
     extra = React.createElement("polygon", {
       points: "15,2 16.4,6.1 20.7,6.2 17.3,8.7 18.5,12.9 15,10.4 11.5,12.9 12.7,8.7 9.3,6.2 13.6,6.1",
@@ -76,7 +101,7 @@ const btnPrimary = "px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 tex
 const card = "bg-white rounded-2xl shadow-sm border border-slate-200 p-3";
 const inputCls = "px-2 py-1 text-xs border border-slate-300 rounded-md bg-white";
 
-export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onLoad, onAddUnit }) {
+export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onLoad, onAddUnit, side = "own", onSideChange = function () {} }) {
   const roster = getLoadedRoster(game.id, selection);
   const faction = getLoadedFaction(game.id, selection);
   return (
@@ -109,6 +134,18 @@ export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onL
       )}
       {roster.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-slate-200 pt-2">
+          <div className="flex items-center gap-1.5">
+            <label htmlFor="army-side" className="text-xs text-slate-600">Side</label>
+            <select
+              id="army-side"
+              value={side}
+              onChange={function (e) { onSideChange(e.target.value); }}
+              className={inputCls}
+            >
+              <option value="own">Own (blue)</option>
+              <option value="enemy">Enemy (red)</option>
+            </select>
+          </div>
           <span className="text-xs font-medium text-slate-600">
             {faction ? faction.name + " roster" : "Custom battle roster"}
           </span>
@@ -133,6 +170,44 @@ export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onL
   );
 }
 
+export function GenericCardPanel({ side = "own", onSideChange = function () {}, onAddUnit }) {
+  return (
+    <section data-generic-cards className={card + " flex flex-col gap-2"}>
+      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Generic cards</label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor="generic-side" className="text-xs text-slate-600">Side</label>
+        <select
+          id="generic-side"
+          value={side}
+          onChange={function (e) { onSideChange(e.target.value); }}
+          className={inputCls}
+        >
+          <option value="own">Own (blue)</option>
+          <option value="enemy">Enemy (red)</option>
+        </select>
+      </div>
+      <div className="flex flex-col gap-1 border-t border-slate-200 pt-2">
+        {GENERIC_CARDS.map(function (entry) {
+          return (
+            <div key={entry.id} className="flex items-center gap-2 text-xs">
+              <Swatch type={entry.type} side={side} />
+              <span className="font-medium flex-1 truncate">{entry.name}</span>
+              <span className="text-slate-400">{ALL_UNIT_TYPES[entry.type].label}</span>
+              <button
+                data-generic-card={entry.id}
+                onClick={function () { onAddUnit(entry); }}
+                className={btn}
+              >
+                + Add
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function Animator({ game, onSwitchGame }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
@@ -153,6 +228,8 @@ export function Animator({ game, onSwitchGame }) {
   const [mapSelection, dispatchMapSelection] = useReducer(mapSelectionReducer, initialMapSelection);
   const [armySelection, dispatchArmySelection] = useReducer(armySelectionReducer, initialArmySelection);
   const [factionChoice, setFactionChoice] = useState("");
+  const [armySide, setArmySide] = useState("own");
+  const [genericSide, setGenericSide] = useState("own");
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -218,7 +295,7 @@ export function Animator({ game, onSwitchGame }) {
   const hitUnit = function (x, y) {
     for (let i = scenario.units.length - 1; i >= 0; i--) {
       const u = scenario.units[i];
-      const t = UNIT_TYPES[u.type] || UNIT_TYPES.infantry;
+      const t = unitTypeFor(u.type);
       const p = unitPos(scenario, u.id, f);
       if (Math.abs(x - p.x) <= t.w / 2 + 4 && Math.abs(y - p.y) <= t.h / 2 + 4) return u;
     }
@@ -349,11 +426,19 @@ export function Animator({ game, onSwitchGame }) {
     setNewUnit({ name: "", type: type, side: side });
   };
 
-  const addArmyUnit = function (entry) {
+  const addRosterUnit = function (entry, side) {
     const id = "xu" + idRef.current++;
     setScenario(function (prev) {
-      return appendRosterUnitToScenario(prev, entry, id);
+      return appendRosterUnitToScenario(prev, entry, id, side);
     });
+  };
+
+  const addArmyUnit = function (entry) {
+    addRosterUnit(entry, armySide);
+  };
+
+  const addGenericUnit = function (entry) {
+    addRosterUnit(entry, genericSide);
   };
 
   const loadArmy = function (gameId, factionId) {
@@ -532,7 +617,7 @@ export function Animator({ game, onSwitchGame }) {
         return {
           id: String(u.id),
           name: u.name || "Unit",
-          type: UNIT_TYPES[u.type] ? u.type : "infantry",
+          type: ALL_UNIT_TYPES[u.type] ? u.type : "infantry",
           side: u.side === "enemy" ? "enemy" : "own",
         };
       });
@@ -701,6 +786,14 @@ export function Animator({ game, onSwitchGame }) {
             onFactionChoice={setFactionChoice}
             onLoad={loadArmy}
             onAddUnit={addArmyUnit}
+            side={armySide}
+            onSideChange={setArmySide}
+          />
+
+          <GenericCardPanel
+            side={genericSide}
+            onSideChange={setGenericSide}
+            onAddUnit={addGenericUnit}
           />
 
           <div className={card + " flex flex-col gap-2"}>
@@ -760,7 +853,7 @@ export function Animator({ game, onSwitchGame }) {
                   >
                     <Swatch type={u.type} side={u.side} />
                     <span className="font-medium flex-1 truncate">{u.name}</span>
-                    <span className="text-slate-400">{(UNIT_TYPES[u.type] || UNIT_TYPES.infantry).label}</span>
+                    <span className="text-slate-400">{unitTypeFor(u.type).label}</span>
                     <button
                       onClick={function (e) { e.stopPropagation(); deleteUnit(u.id); }}
                       className="text-slate-400 hover:text-red-600 font-bold px-1"
