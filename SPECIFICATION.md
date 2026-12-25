@@ -1,7 +1,7 @@
 # BattleVibes Specification of Record
 
-Current version: v3.0.0 (battlefield enlargement)
-Last updated: 2026-12-25
+Current version: v3.1.0 (preset expansion)
+Last updated: 2026-12-26
 
 ## 1. Purpose
 
@@ -58,3 +58,4 @@ Every released pass updates this section: the current version line at the top, a
 | v2.6.0 | 2026-12-25 | Doctrine expansion | Added Feigned Retreat, Oblique Order, Ambush, and Fire Attack to both per-game doctrine libraries using only existing units, phases, arrows, and palette colors. The seven-unit Feigned Retreat and Ambush layouts use four phases, the seven-unit Oblique Order uses three phases, and the six-unit Fire Attack uses three phases. Every new layout passes continuous and sampled geometry validation, loads only on explicit user action, and exports directly through the existing exporter while the original four doctrines remain unchanged. |
 | v2.7.0 | 2026-12-25 | Interface review | Reorganized the side panels into Scenario, Forces, and Doctrines tabs while keeping every existing feature mounted and reachable. Added a near-fullscreen map focus mode with playback controls alongside the canvas, automatic focus exit for map authoring, a narrower default side column, and an accessible playback-range label. Battlefield dimensions, coordinates, scenario behavior, doctrine layouts, rendering, and GIF and PNG output remain unchanged. |
 | v3.0.0 | 2026-12-25 | Battlefield enlargement | Enlarged the battlefield from 680x360 to 1020x540 and deliberately re-baselined every layout pin. Re-authored all three presets and all eight doctrines with 12 units and four or five phases per doctrine, substantial derived maneuver arrows, and continuous plus sampled geometry validation. Rescaled procedural maps, online-map fitting, and custom terrain authoring; added battlefield version 2 to JSON saves and proportional 1.5 scaling for legacy keyframes, arrows, and terrain. The twelve-color palette, unit geometries, online catalog and license metadata, GIF encoder, and GIF specification suite remain unchanged. |
+| v3.1.0 | 2026-12-26 | Preset expansion | Added all six remaining doctrines to the starting-scenario selector alongside the unchanged Hammer and Anvil, Double Envelopment, and Blank canvas options. New options use full per-game registry ids and display-name labels in registry order. Every preset resolves through the exact shared doctrine factory, registry-specific selections map to their equivalent entry when switching games without replacing the scenario, and the Custom scenario marker convention remains unchanged. No layout, coordinate, rendering, export, or scenario model changed. |

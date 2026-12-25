@@ -40,7 +40,8 @@ function withoutGameControls(markup) {
     .replace(/<label for="battle-map"[\s\S]*?<\/select>/, "")
     .replace(/<div class="flex items-center gap-1.5"><label for="online-map"[\s\S]*?<\/select><\/div>/, "")
     .replace(/<section data-army-panel[\s\S]*?<\/section>/, "")
-    .replace(/<section data-doctrine-library[\s\S]*?<\/section>/, "");
+    .replace(/<section data-doctrine-library[\s\S]*?<\/section>/, "")
+    .replace(/value="tk-/g, "value=\"custom-");
 }
 
 describe("opening game selector", () => {

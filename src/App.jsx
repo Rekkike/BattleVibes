@@ -117,6 +117,23 @@ const PANEL_TABS = [
 
 export const initialInterfaceState = { activePanel: "scenario", mapFocused: false };
 
+export function presetFactory(key, gameId) {
+  if (key === "hammer") return makeHammerAnvil;
+  if (key === "double") return makeDoubleEnvelopment;
+  if (key === "blank") return makeBlank;
+  const entry = getDoctrinesForGame(gameId).find(function (doctrine) { return doctrine.id === key; });
+  return entry ? entry.make : null;
+}
+
+export function equivalentPresetId(preset, targetGameId) {
+  if (!/^(?:tk|custom)-/.test(preset)) return preset;
+  const suffix = preset.replace(/^(?:tk|custom)-/, "");
+  const entry = getDoctrinesForGame(targetGameId).find(function (doctrine) {
+    return doctrine.id.endsWith("-" + suffix);
+  });
+  return entry ? entry.id : preset;
+}
+
 export function interfaceReducer(state, action) {
   if (action.type === "select-panel" && PANEL_TABS.some(function (tab) { return tab.id === action.panelId; })) {
     return { ...state, activePanel: action.panelId };
@@ -874,7 +891,9 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const applyPreset = function (key) {
-    const sc = key === "hammer" ? makeHammerAnvil() : key === "double" ? makeDoubleEnvelopment() : makeBlank();
+    const make = presetFactory(key, game.id);
+    if (!make) return;
+    const sc = make();
     setScenario(sc);
     setUnitTints({});
     setSelectedTerrainId(null);
@@ -884,6 +903,11 @@ export function Animator({ game, onSwitchGame }) {
     setF(0);
     setPlaying(false);
     tRef.current = 0;
+  };
+
+  const switchGame = function (gameId) {
+    setPreset(function (current) { return equivalentPresetId(current, gameId); });
+    onSwitchGame(gameId);
   };
 
   const loadDoctrine = function (entry) {
@@ -1036,7 +1060,7 @@ export function Animator({ game, onSwitchGame }) {
           <select
             id="active-game"
             value={game.id}
-            onChange={function (e) { onSwitchGame(e.target.value); }}
+            onChange={function (e) { switchGame(e.target.value); }}
             className={inputCls}
           >
             {GAMES.map(function (entry) {
@@ -1075,10 +1099,13 @@ export function Animator({ game, onSwitchGame }) {
           }}
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <select value={preset} onChange={function (e) { applyPreset(e.target.value); }} className={inputCls}>
+          <select data-preset-selector value={preset} onChange={function (e) { applyPreset(e.target.value); }} className={inputCls}>
             <option value="hammer">Preset: Hammer and Anvil</option>
             <option value="double">Preset: Double Envelopment</option>
             <option value="blank">Preset: Blank canvas</option>
+            {getDoctrinesForGame(game.id).slice(2).map(function (entry) {
+              return <option key={entry.id} value={entry.id}>Preset: {entry.name}</option>;
+            })}
             {preset === "custom" && <option value="custom">Custom scenario</option>}
           </select>
           <button onClick={function () { exportGif(scenario); }} disabled={!!gif} className={btnPrimary}>Export GIF</button>
