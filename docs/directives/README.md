@@ -1,6 +1,6 @@
-# BattleVibes Directive List
+successfully downloaded text file (SHA: 903cfd63618be7dcb0c58a0e8b8fa5fffc66a814)# BattleVibes Directive List
 
-Ordered release of passes, created and maintained by the controller session. Passes 3 to 6 were released as a batch on 2026-12-25 by decision of the user; passes 7 and 8 were released singly on 2026-12-25, pass 8 by scope delegated from the user to the controller's judgment; pass 9 was released singly on 2026-12-25 by user request, with the doctrine selection delegated to the controller; passes 10 and 11 were released singly on 2026-12-25 by user decision, for a complete interface review and a battlefield enlargement with deliberate re-baselining. By user decision of 2026-12-25, passes run one at a time in single-pass mode. Passes 1 to 9 are merged and audited; passes 10 and 11 await the builder. The worksuite ledger records every change to this list.
+Ordered release of passes, created and maintained by the controller session. Passes 3 to 6 were released as a batch on 2026-12-25 by decision of the user; passes 7 and 8 were released singly on 2026-12-25, pass 8 by scope delegated from the user to the controller's judgment; pass 9 was released singly on 2026-12-25 by user request, with the doctrine selection delegated to the controller; passes 10 and 11 were released singly on 2026-12-25 by user decision, for a complete interface review and a battlefield enlargement with deliberate re-baselining; pass 12 was released singly on 2026-12-26 by user decision, to list all eight doctrines in the preset selector. By user decision of 2026-12-25, passes run one at a time in single-pass mode. Passes 1 to 11 are merged and audited; pass 12 awaits the builder. The worksuite ledger records every change to this list.
 
 ## Execution rules
 
@@ -19,7 +19,8 @@ Ordered release of passes, created and maintained by the controller session. Pas
 5. [Pass 7, v2.4.0, "Historical maps and faction tints"](pass-7-historical-maps-and-faction-tints.md) (merged and audited)
 6. [Pass 8, v2.5.0, "Map authoring tool"](pass-8-map-authoring-tool.md) (merged and audited)
 7. [Pass 9, v2.6.0, "Doctrine expansion"](pass-9-doctrine-expansion.md) (merged and audited)
-8. [Pass 10, v2.7.0, "Interface review"](pass-10-interface-review.md) (released, awaiting the builder)
-9. [Pass 11, v3.0.0, "Battlefield enlargement"](pass-11-battlefield-enlargement.md) (released, queued behind pass 10)
+8. [Pass 10, v2.7.0, "Interface review"](pass-10-interface-review.md) (merged and audited)
+9. [Pass 11, v3.0.0, "Battlefield enlargement"](pass-11-battlefield-enlargement.md) (merged and audited)
+10. [Pass 12, v3.1.0, "Preset expansion"](pass-12-preset-expansion.md) (released, awaiting the builder)
 
 Passes 1 (v0.1.0, project bootstrap) and 2 (v0.2.0, game registry and selector) were released before this list and are merged; their directives remain in the worksuite archive. This list is created and maintained by the controller; the worksuite ledger records every change to it. Any pass beyond this list is a new user decision.
