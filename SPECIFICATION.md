@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v0.1.0 (project bootstrap)
+Current version: v0.2.0 (game registry and selector)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -48,3 +48,4 @@ Every released pass updates this section: the current version line at the top, a
 |---------|------|------|-------|
 | v0.0.1 | 2026-12-25 | Founding seed | Seed commit carrying the validated v0 tactic animator, the GIF library, and the validation scripts. |
 | v0.1.0 | 2026-12-25 | Project bootstrap | Vite plus React plus Vitest scaffold on Node 22; the v0 application ported unchanged; the GIF encoder and decoder extracted into tested library modules under src/gif/ with palette quantization unified on the improved buildNearestLut; Vitest suite pinning the specification LZW example, byte-exact roundtrips, the multi-frame container roundtrip, and preset layout geometry; GitHub Actions running the tests on push and deploying to GitHub Pages on main. |
+| v0.2.0 | 2026-12-25 | Game registry and selector | Added the two-entry game registry for Total War: Three Kingdoms and Custom battle, an opening game selector, and an in-app active-game switch that preserves the current scenario; retained the complete v0 animator and export capability under both games with registry, selector, and feature-parity tests. |
