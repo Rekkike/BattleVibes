@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useReducer } from "react";
 import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
 import { appendRosterUnitToScenario, appendUnitToScenario } from "./model/placement.js";
 import { ALL_UNIT_TYPES, GENERIC_CARDS, unitTypeFor } from "./model/genericCards.js";
+import { getDoctrinesForGame } from "./doctrines/registry.js";
+import { exportDoctrineScenario, replaceScenarioWithDoctrine } from "./doctrines/loading.js";
 import { mapTtoF, fToT, buildFrameList } from "./model/timeline.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
 import { drawScene } from "./draw.js";
@@ -200,6 +202,43 @@ export function GenericCardPanel({ side = "own", onSideChange = function () {}, 
               >
                 + Add
               </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function DoctrineLibrary({ game, onLoad, onExport, exporting = false }) {
+  const doctrines = getDoctrinesForGame(game.id);
+  return (
+    <section data-doctrine-library className={card + " flex flex-col gap-2"}>
+      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctrine library</label>
+      <p className="text-[11px] leading-snug text-slate-500">Load an animated example or export it directly.</p>
+      <div className="flex flex-col gap-2">
+        {doctrines.map(function (entry) {
+          return (
+            <div key={entry.id} className="flex flex-col gap-1 border border-slate-200 rounded-md p-2">
+              <span className="text-xs font-medium">{entry.name}</span>
+              <span className="text-[11px] leading-snug text-slate-500">{entry.description}</span>
+              <div className="flex gap-1.5">
+                <button
+                  data-doctrine-load={entry.id}
+                  onClick={function () { onLoad(entry); }}
+                  className={btn}
+                >
+                  Load doctrine
+                </button>
+                <button
+                  data-doctrine-export={entry.id}
+                  onClick={function () { onExport(entry); }}
+                  disabled={exporting}
+                  className={btnPrimary}
+                >
+                  Export GIF
+                </button>
+              </div>
             </div>
           );
         })}
@@ -513,6 +552,18 @@ export function Animator({ game, onSwitchGame }) {
     tRef.current = 0;
   };
 
+  const loadDoctrine = function (entry) {
+    setScenario(function (prev) {
+      return replaceScenarioWithDoctrine(prev, entry);
+    });
+    setPreset("custom");
+    setCurPhase(0);
+    setSelected(null);
+    setF(0);
+    setPlaying(false);
+    tRef.current = 0;
+  };
+
   const scrub = function (v) {
     setPlaying(false);
     setF(v);
@@ -531,10 +582,10 @@ export function Animator({ game, onSwitchGame }) {
     setPlaying(true);
   };
 
-  const exportGif = async function () {
+  const exportGif = async function (sc) {
     if (gif) return;
     setPlaying(false);
-    const framesF = buildFrameList(nPh, holdS, moveS, fps);
+    const framesF = buildFrameList(sc.phases.length, holdS, moveS, fps);
     const total = framesF.length;
     if (total < 1) return;
     if (total > 1200) {
@@ -548,7 +599,7 @@ export function Animator({ game, onSwitchGame }) {
     const lut = buildNearestLut(PALETTE);
     const idxFrames = [];
     for (let i = 0; i < total; i++) {
-      drawScene(octx, scenario, framesF[i], { editor: false, gameId: game.id, mapId: mapId });
+      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: mapId });
       const img = octx.getImageData(0, 0, W, H);
       idxFrames.push(rgbaToIndices(img.data, lut));
       setGif({ stage: "render", done: i + 1, total: total });
@@ -569,12 +620,16 @@ export function Animator({ game, onSwitchGame }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = (scenario.title || "tactic").replace(/[^a-z0-9\-_]+/gi, "_") + ".gif";
+    a.download = (sc.title || "tactic").replace(/[^a-z0-9\-_]+/gi, "_") + ".gif";
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
     setGif(null);
+  };
+
+  const exportDoctrine = function (entry) {
+    return exportDoctrineScenario(entry, exportGif);
   };
 
   const exportPng = function () {
@@ -686,7 +741,7 @@ export function Animator({ game, onSwitchGame }) {
             <option value="blank">Preset: Blank canvas</option>
             {preset === "custom" && <option value="custom">Custom scenario</option>}
           </select>
-          <button onClick={exportGif} disabled={!!gif} className={btnPrimary}>Export GIF</button>
+          <button onClick={function () { exportGif(scenario); }} disabled={!!gif} className={btnPrimary}>Export GIF</button>
           <button onClick={exportPng} className={btn}>Export PNG</button>
           <button onClick={saveJson} className={btn}>Save JSON</button>
           <button onClick={function () { if (fileRef.current) fileRef.current.click(); }} className={btn}>Load JSON</button>
@@ -779,6 +834,13 @@ export function Animator({ game, onSwitchGame }) {
         </div>
 
         <div className="w-full lg:w-96 flex flex-col gap-4">
+          <DoctrineLibrary
+            game={game}
+            onLoad={loadDoctrine}
+            onExport={exportDoctrine}
+            exporting={!!gif}
+          />
+
           <ArmyPanel
             game={game}
             selection={armySelection}
