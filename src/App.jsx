@@ -1,9 +1,11 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useReducer } from "react";
 import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
 import { mapTtoF, fToT, buildFrameList } from "./model/timeline.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
 import { drawScene } from "./draw.js";
 import { encodeGifFrames, buildNearestLut, rgbaToIndices } from "./gif/index.js";
+import { GAMES, getGameById } from "./games/registry.js";
+import { initialSelection, selectionReducer } from "./games/selection.js";
 
 // ---------------------------------------------------------------------------
 // Legend swatches
@@ -69,7 +71,7 @@ const btnPrimary = "px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 tex
 const card = "bg-white rounded-2xl shadow-sm border border-slate-200 p-3";
 const inputCls = "px-2 py-1 text-xs border border-slate-300 rounded-md bg-white";
 
-export default function App() {
+export function Animator({ game, onSwitchGame }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
   const [curPhase, setCurPhase] = useState(0);
@@ -490,6 +492,19 @@ export default function App() {
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-bold tracking-tight">Tactic Animator</h1>
         <span className="text-xs text-slate-500 hidden sm:inline">Battle maneuvers as animated, exportable diagrams</span>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor="active-game" className="text-xs font-medium text-slate-600">Game</label>
+          <select
+            id="active-game"
+            value={game.id}
+            onChange={function (e) { onSwitchGame(e.target.value); }}
+            className={inputCls}
+          >
+            {GAMES.map(function (entry) {
+              return <option key={entry.id} value={entry.id}>{entry.name}</option>;
+            })}
+          </select>
+        </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <select value={preset} onChange={function (e) { applyPreset(e.target.value); }} className={inputCls}>
             <option value="hammer">Preset: Hammer and Anvil</option>
@@ -769,4 +784,50 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+function GameSelector({ onSelect }) {
+  return (
+    <main className="min-h-screen bg-slate-100 text-slate-900 flex items-center justify-center p-4 md:p-6">
+      <div className="w-full max-w-2xl flex flex-col gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">BattleVibes</h1>
+          <p className="mt-1 text-sm text-slate-600">Select a game to open the tactic animator.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {GAMES.map(function (entry) {
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                data-game-id={entry.id}
+                onClick={function () { onSelect(entry.id); }}
+                className={card + " text-left transition hover:border-blue-500 hover:shadow-md"}
+              >
+                <span className="block text-base font-semibold">{entry.name}</span>
+                <span className="mt-2 block text-xs leading-relaxed text-slate-600">{entry.description}</span>
+                <span className="mt-4 inline-block text-xs font-semibold text-blue-600">Open animator</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function GameRoot({ selection, onSelect }) {
+  const activeGame = getGameById(selection.activeGameId);
+  if (selection.screen === "selector" || !activeGame) {
+    return <GameSelector onSelect={onSelect} />;
+  }
+  return <Animator game={activeGame} onSwitchGame={onSelect} />;
+}
+
+export default function App() {
+  const [selection, dispatch] = useReducer(selectionReducer, initialSelection);
+  const selectGame = function (gameId) {
+    dispatch({ type: "select-game", gameId: gameId });
+  };
+  return <GameRoot selection={selection} onSelect={selectGame} />;
 }
