@@ -4,19 +4,32 @@ import { makeHammerAnvil, makeDoubleEnvelopment } from "../model/presets.js";
 import { makeReserveCountercharge, makeCrescentWing } from "./scenarios.js";
 import { GAMES } from "../games/registry.js";
 
-const NAMES = ["Hammer and Anvil", "Double Envelopment", "Reserve Countercharge", "Crescent Wing"];
+const NAMES = [
+  "Hammer and Anvil",
+  "Double Envelopment",
+  "Reserve Countercharge",
+  "Crescent Wing",
+  "Feigned Retreat",
+  "Oblique Order",
+  "Ambush",
+  "Fire Attack",
+];
 
 describe("per-game doctrine library", () => {
   for (const game of GAMES) {
-    it("pins four ids and names under " + game.name, () => {
+    it("pins eight ids and names under " + game.name, () => {
       const prefix = game.id === "three-kingdoms" ? "tk" : "custom";
       const doctrines = getDoctrinesForGame(game.id);
-      expect(doctrines).toHaveLength(4);
+      expect(doctrines).toHaveLength(8);
       expect(doctrines.map(function (entry) { return entry.id; })).toEqual([
         prefix + "-hammer-anvil",
         prefix + "-double-envelopment",
         prefix + "-reserve-countercharge",
         prefix + "-crescent-wing",
+        prefix + "-feigned-retreat",
+        prefix + "-oblique-order",
+        prefix + "-ambush",
+        prefix + "-fire-attack",
       ]);
       expect(doctrines.map(function (entry) { return entry.name; })).toEqual(NAMES);
       for (const entry of doctrines) {
