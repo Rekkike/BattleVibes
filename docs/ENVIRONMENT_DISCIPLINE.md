@@ -1,29 +1,29 @@
 # Environment Discipline (Standing Rules)
 
-These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them.
+These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them. Amended 2026-12-25 by user decision: batch directive release and controller document commits.
 
 ## Conduct
 
 - All user-facing text is in formal English: complete sentences, no contractions, no slang, no emojis, no em dashes.
 - The user makes the decisions. Whenever a scope, priority, or naming question arises that materially changes the result, the session asks the user rather than assuming.
-- One directive pass at a time. A builder session implements exactly one directive and stops; it does not preload the next feature.
+- Directives are released one at a time or as an ordered batch. The released list lives in docs/directives/. A builder session implements exactly one directive per merge, grades its own work against the directive's close conditions, merges only on a self-graded PASS, and stops on trouble as defined in the directive list. It does not preload features beyond the released list.
 
 ## Roles
 
-- Controller session: verifies the repository at source through the GitHub tools, never trusting chat claims; maintains the state of record and the append-only ledger; drafts and releases directives; grades gate reports.
-- Builder session: works on the repository; implements one directive per pass; produces a gate report before merge; performs the merge exactly as specified.
+- Controller session: verifies the repository at source through the GitHub tools, never trusting chat claims; maintains the state of record and the append-only ledger; drafts and releases directives; grades gate reports; in batch mode, audits every merge afterwards and may issue a stop.
+- Builder session: works on the repository; implements the released directives in order, one pass per merge; self-grades against the close conditions and merges only on a self-graded PASS; produces a gate report as the merge pull request; performs the merge exactly as specified; stops on trouble.
 
 ## Git discipline
 
 - Work happens on a branch per pass, named after the pass.
 - The close condition of every pass is continuous integration green on the pass branch.
 - Merge is a single squash commit directly above the main branch. The commit message format is: "<pass summary> vX.Y.Z (squash of the <pass name> pass)".
-- No force pushes to main. No direct commits to main except the founding seed.
+- No force pushes to main. Direct commits to main are allowed only for the founding seed and for controller process documents (the directive list under docs/directives/ and amendments to this file); every such commit is recorded in the worksuite ledger.
 
 ## Version ritual
 
 - Every released pass updates SPECIFICATION.md: the current version line at the top and one append-only changelog row.
-- Versioning: v0.X for bootstrap and infrastructure passes, v2.0 for the first game-aware release line.
+- Versioning: v0.X for bootstrap and infrastructure passes, v2.0 for the first game-aware release line and v2.X for its successors.
 
 ## Test discipline
 

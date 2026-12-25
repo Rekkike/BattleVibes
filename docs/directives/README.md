@@ -1,0 +1,20 @@
+# BattleVibes Directive List
+
+Ordered release of passes 3 to 6, released as a batch on 2026-12-25 by the controller session, by decision of the user. The builder session executes the list in order.
+
+## Execution rules (batch mode)
+
+1. One pass per merge: implement exactly one directive, on its branch, and squash merge it before starting the next.
+2. Self-grading: before each merge, grade the work against that directive's close conditions and merge only on a self-graded PASS; state the grade in the gate report, which is the merge pull request body.
+3. Stop on trouble: stop the run before merging and report to the controller if a close condition cannot be met; a pinned ground truth would require re-baselining; CI is red on the pass branch without an in-scope cause; a scope question arises that the directive and its delegations cannot answer; or a needed deviation exceeds the delegated judgment. Do not begin the next pass until the stop is resolved. A controller-issued stop also halts the run.
+4. Disclose every delegated choice (drawing approach, library contents, factions, rosters, unit geometries, doctrines) in the gate report of the pass that exercised it.
+5. After each merge, report the merge SHA and proceed to the next directive. After the final pass, report and stop.
+
+## The list
+
+1. [Pass 3, v2.0.0, "Battle maps"](pass-3-battle-maps.md)
+2. [Pass 4, v2.1.0, "Faction armies"](pass-4-faction-armies.md)
+3. [Pass 5, v2.2.0, "Enemy placement and generic cards"](pass-5-enemy-placement-and-generic-cards.md)
+4. [Pass 6, v2.3.0, "Doctrine library"](pass-6-doctrine-library.md)
+
+Passes 1 (v0.1.0, project bootstrap) and 2 (v0.2.0, game registry and selector) were released before this list and are merged; their directives remain in the worksuite archive. This list is created and maintained by the controller; the worksuite ledger records every change to it.
