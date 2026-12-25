@@ -1,6 +1,7 @@
 import { W, H } from "../model/scenario.js";
 import { DEFAULT_MAP_ID, getMapById } from "./registry.js";
 import { getOnlineMapById } from "../onlineMaps/registry.js";
+import { CUSTOM_MAP_ID, TERRAIN_TYPES, normalizeCustomMap } from "../model/customMap.js";
 
 function drawGrid(ctx, color) {
   ctx.strokeStyle = color;
@@ -60,6 +61,27 @@ const DRAWERS = {
   "chi-bi-river": drawChiBiRiver,
 };
 
+export function drawAuthoredMapBackground(ctx, gameId, customMap) {
+  const authored = normalizeCustomMap(customMap);
+  if (!authored) return false;
+  const parchment = getMapById(gameId, DEFAULT_MAP_ID)
+    || getMapById("custom-battle", DEFAULT_MAP_ID);
+  ctx.fillStyle = parchment.colors[0];
+  ctx.fillRect(0, 0, W, H);
+  for (const shape of authored.shapes) {
+    const style = TERRAIN_TYPES[shape.kind];
+    ctx.fillStyle = style.fill;
+    ctx.fillRect(shape.x, shape.y, shape.width, shape.height);
+    if (style.stroke) {
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(shape.x + 0.5, shape.y + 0.5, shape.width - 1, shape.height - 1);
+    }
+  }
+  drawGrid(ctx, parchment.colors[1]);
+  return true;
+}
+
 export function fitImageToBattlefield(image) {
   const imageWidth = image.naturalWidth || image.width;
   const imageHeight = image.naturalHeight || image.height;
@@ -74,7 +96,7 @@ export function fitImageToBattlefield(image) {
   };
 }
 
-export function drawMapBackground(ctx, gameId, mapId, online) {
+export function drawMapBackground(ctx, gameId, mapId, online, customMap) {
   const onlineMap = online && online.id ? getOnlineMapById(gameId, online.id) : null;
   if (onlineMap) {
     const parchment = getMapById(gameId, DEFAULT_MAP_ID);
@@ -87,6 +109,7 @@ export function drawMapBackground(ctx, gameId, mapId, online) {
     drawGrid(ctx, parchment.colors[1]);
     return;
   }
+  if (mapId === CUSTOM_MAP_ID && drawAuthoredMapBackground(ctx, gameId, customMap)) return;
   const map = getMapById(gameId, mapId)
     || getMapById(gameId, DEFAULT_MAP_ID)
     || getMapById("custom-battle", DEFAULT_MAP_ID);

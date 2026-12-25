@@ -18,6 +18,8 @@ import { factionIdForArmyUnit } from "./armies/tints.js";
 import { getOnlineMapsForGame, getOnlineMapById } from "./onlineMaps/registry.js";
 import { initialOnlineMapSelection, onlineMapIdForGame, onlineMapSelectionReducer } from "./onlineMaps/selection.js";
 import { loadOnlineMapImage } from "./onlineMaps/fetch.js";
+import { CUSTOM_MAP_ID, TERRAIN_TYPES, createCustomMap, defaultTerrainShape, addTerrainShape, moveTerrainShape, resizeTerrainShape, restyleTerrainShape, deleteTerrainShape } from "./model/customMap.js";
+import { serializeScenario, parseScenario } from "./model/scenarioJson.js";
 
 // ---------------------------------------------------------------------------
 // Legend swatches
@@ -290,6 +292,143 @@ export function MapAttribution({ map, status }) {
   );
 }
 
+export function MapSelectionOptions({ game, customMapAvailable }) {
+  return (
+    <>
+      {getMapsForGame(game.id).map(function (map) {
+        return <option key={map.id} value={map.id}>{map.name}</option>;
+      })}
+      {customMapAvailable && <option value={CUSTOM_MAP_ID}>Custom map</option>}
+    </>
+  );
+}
+
+function TerrainNumberInput({ id, label, value, onChange }) {
+  return (
+    <label htmlFor={id} className="flex items-center gap-1 text-xs text-slate-600">
+      {label}
+      <input
+        id={id}
+        type="number"
+        value={value}
+        onChange={onChange}
+        className={inputCls + " w-20"}
+      />
+    </label>
+  );
+}
+
+export function MapAuthoringPanel({
+  customMap,
+  selectedShapeId,
+  shapeKind,
+  onShapeKindChange,
+  onCreateMap,
+  onAddShape,
+  onSelectShape,
+  onMoveShape,
+  onResizeShape,
+  onRestyleShape,
+  onDeleteShape,
+}) {
+  const selectedShape = customMap
+    ? customMap.shapes.find(function (shape) { return shape.id === selectedShapeId; }) || null
+    : null;
+  return (
+    <section data-map-authoring className={card + " flex flex-col gap-2"}>
+      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Map authoring</label>
+      <p className="text-[11px] leading-snug text-slate-500">
+        Terrain is cosmetic and is saved with this scenario. Unit placement and playback are paused in this mode.
+      </p>
+      {!customMap && (
+        <button onClick={onCreateMap} className={btnPrimary}>Create custom map</button>
+      )}
+      {customMap && (
+        <>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label htmlFor="terrain-kind" className="text-xs text-slate-600">New terrain</label>
+            <select
+              id="terrain-kind"
+              value={shapeKind}
+              onChange={function (e) { onShapeKindChange(e.target.value); }}
+              className={inputCls}
+            >
+              {Object.keys(TERRAIN_TYPES).map(function (kind) {
+                return <option key={kind} value={kind}>{TERRAIN_TYPES[kind].label}</option>;
+              })}
+            </select>
+            <button onClick={onAddShape} className={btnPrimary}>+ Add terrain</button>
+          </div>
+          {customMap.shapes.length === 0 && (
+            <p className="text-xs text-slate-400">No terrain shapes have been added.</p>
+          )}
+          <div className="flex flex-col gap-1">
+            {customMap.shapes.map(function (shape, index) {
+              return (
+                <button
+                  key={shape.id}
+                  data-terrain-shape={shape.id}
+                  onClick={function () { onSelectShape(shape.id); }}
+                  className={
+                    "rounded-md border px-2 py-1 text-left text-xs " +
+                    (shape.id === selectedShapeId ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:bg-slate-50")
+                  }
+                >
+                  {index + 1}. {TERRAIN_TYPES[shape.kind].label}
+                </button>
+              );
+            })}
+          </div>
+          {selectedShape && (
+            <div data-selected-terrain className="flex flex-col gap-2 border-t border-slate-200 pt-2">
+              <label htmlFor="terrain-style" className="text-xs font-medium text-slate-600">Selected terrain style</label>
+              <select
+                id="terrain-style"
+                value={selectedShape.kind}
+                onChange={function (e) { onRestyleShape(selectedShape.id, e.target.value); }}
+                className={inputCls}
+              >
+                {Object.keys(TERRAIN_TYPES).map(function (kind) {
+                  return <option key={kind} value={kind}>{TERRAIN_TYPES[kind].label}</option>;
+                })}
+              </select>
+              <div className="flex flex-wrap gap-2">
+                <TerrainNumberInput
+                  id="terrain-x"
+                  label="X"
+                  value={selectedShape.x}
+                  onChange={function (e) { onMoveShape(selectedShape.id, Number(e.target.value), selectedShape.y); }}
+                />
+                <TerrainNumberInput
+                  id="terrain-y"
+                  label="Y"
+                  value={selectedShape.y}
+                  onChange={function (e) { onMoveShape(selectedShape.id, selectedShape.x, Number(e.target.value)); }}
+                />
+                <TerrainNumberInput
+                  id="terrain-width"
+                  label="Width"
+                  value={selectedShape.width}
+                  onChange={function (e) { onResizeShape(selectedShape.id, Number(e.target.value), selectedShape.height); }}
+                />
+                <TerrainNumberInput
+                  id="terrain-height"
+                  label="Height"
+                  value={selectedShape.height}
+                  onChange={function (e) { onResizeShape(selectedShape.id, selectedShape.width, Number(e.target.value)); }}
+                />
+              </div>
+              <button onClick={function () { onDeleteShape(selectedShape.id); }} className={btn + " self-start"}>
+                Delete terrain
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function Animator({ game, onSwitchGame }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
@@ -315,6 +454,9 @@ export function Animator({ game, onSwitchGame }) {
   const [onlineMapSelection, dispatchOnlineMapSelection] = useReducer(onlineMapSelectionReducer, initialOnlineMapSelection);
   const [onlineImageState, setOnlineImageState] = useState({ status: "idle", mapId: null, image: null });
   const [unitTints, setUnitTints] = useState({});
+  const [mode, setMode] = useState("animate");
+  const [terrainKind, setTerrainKind] = useState("water");
+  const [selectedTerrainId, setSelectedTerrainId] = useState(null);
 
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -322,7 +464,8 @@ export function Animator({ game, onSwitchGame }) {
   const fileRef = useRef(null);
   const idRef = useRef(1);
 
-  const mapId = mapIdForGame(mapSelection, game.id);
+  const customMapAvailable = !!scenario.customMap;
+  const mapId = mapIdForGame(mapSelection, game.id, customMapAvailable);
   const onlineMapId = onlineMapIdForGame(onlineMapSelection, game.id);
   const onlineMap = getOnlineMapById(game.id, onlineMapId);
   const onlineStatus = onlineMap
@@ -336,7 +479,7 @@ export function Animator({ game, onSwitchGame }) {
     if (!cv) return;
     const ctx = cv.getContext("2d");
     drawScene(ctx, scenario, f, {
-      editor: !playing,
+      editor: !playing && mode === "animate",
       selectedId: selected,
       preview: arrowDrag,
       curPhase: curPhase,
@@ -346,7 +489,7 @@ export function Animator({ game, onSwitchGame }) {
       mapImage: mapImage,
       unitTints: unitTints,
     });
-  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId, onlineMapId, mapImage, unitTints]);
+  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId, onlineMapId, mapImage, unitTints, mode]);
 
   useEffect(() => {
     if (!onlineMap) {
@@ -437,6 +580,7 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const onPointerDown = function (e) {
+    if (mode === "author") return;
     const pos = toCanvas(e);
     setPlaying(false);
     if (tool === "arrow") {
@@ -454,6 +598,7 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const onPointerMove = function (e) {
+    if (mode === "author") return;
     if (arrowDrag) {
       const pos = toCanvas(e);
       setArrowDrag({ x1: arrowDrag.x1, y1: arrowDrag.y1, x2: pos.x, y2: pos.y });
@@ -466,6 +611,7 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const onPointerUp = function (e) {
+    if (mode === "author") return;
     if (arrowDrag) {
       const dx = arrowDrag.x2 - arrowDrag.x1;
       const dy = arrowDrag.y2 - arrowDrag.y1;
@@ -572,6 +718,61 @@ export function Animator({ game, onSwitchGame }) {
     dispatchArmySelection({ type: "load-army", gameId: gameId, factionId: factionId });
   };
 
+  const selectCustomMap = function () {
+    dispatchMapSelection({
+      type: "load-map",
+      gameId: game.id,
+      mapId: CUSTOM_MAP_ID,
+      customMapAvailable: true,
+    });
+    dispatchOnlineMapSelection({ type: "clear-online-map", gameId: game.id });
+  };
+
+  const enterAuthorMode = function () {
+    setPlaying(false);
+    setArrowDrag(null);
+    dragRef.current = null;
+    if (scenario.customMap) selectCustomMap();
+    setMode("author");
+  };
+
+  const createMap = function () {
+    setScenario(function (prev) { return createCustomMap(prev); });
+    setSelectedTerrainId(null);
+    selectCustomMap();
+  };
+
+  const addTerrain = function () {
+    let id = "xt" + idRef.current++;
+    while (scenario.customMap && scenario.customMap.shapes.some(function (shape) { return shape.id === id; })) {
+      id = "xt" + idRef.current++;
+    }
+    setScenario(function (prev) {
+      const withMap = createCustomMap(prev);
+      const shape = defaultTerrainShape(id, terrainKind, withMap.customMap.shapes.length);
+      return shape ? addTerrainShape(withMap, shape) : prev;
+    });
+    setSelectedTerrainId(id);
+    selectCustomMap();
+  };
+
+  const moveTerrain = function (id, x, y) {
+    setScenario(function (prev) { return moveTerrainShape(prev, id, x, y); });
+  };
+
+  const resizeTerrain = function (id, width, height) {
+    setScenario(function (prev) { return resizeTerrainShape(prev, id, width, height); });
+  };
+
+  const restyleTerrain = function (id, kind) {
+    setScenario(function (prev) { return restyleTerrainShape(prev, id, kind); });
+  };
+
+  const deleteTerrain = function (id) {
+    setScenario(function (prev) { return deleteTerrainShape(prev, id); });
+    if (selectedTerrainId === id) setSelectedTerrainId(null);
+  };
+
   const deleteUnit = function (id) {
     setScenario(function (prev) {
       return {
@@ -633,6 +834,7 @@ export function Animator({ game, onSwitchGame }) {
     const sc = key === "hammer" ? makeHammerAnvil() : key === "double" ? makeDoubleEnvelopment() : makeBlank();
     setScenario(sc);
     setUnitTints({});
+    setSelectedTerrainId(null);
     setPreset(key);
     setCurPhase(0);
     setSelected(null);
@@ -646,6 +848,7 @@ export function Animator({ game, onSwitchGame }) {
       return replaceScenarioWithDoctrine(prev, entry);
     });
     setUnitTints({});
+    setSelectedTerrainId(null);
     setPreset("custom");
     setCurPhase(0);
     setSelected(null);
@@ -675,6 +878,7 @@ export function Animator({ game, onSwitchGame }) {
   const exportGif = async function (sc) {
     if (gif) return;
     setPlaying(false);
+    const exportMapId = mapIdForGame(mapSelection, game.id, !!sc.customMap);
     const framesF = buildFrameList(sc.phases.length, holdS, moveS, fps);
     const total = framesF.length;
     if (total < 1) return;
@@ -689,7 +893,7 @@ export function Animator({ game, onSwitchGame }) {
     const lut = buildNearestLut(PALETTE);
     const idxFrames = [];
     for (let i = 0; i < total; i++) {
-      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: mapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
+      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: exportMapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
       const img = octx.getImageData(0, 0, W, H);
       idxFrames.push(rgbaToIndices(img.data, lut));
       setGif({ stage: "render", done: i + 1, total: total });
@@ -738,7 +942,7 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const saveJson = function () {
-    const blob = new Blob([JSON.stringify(scenario, null, 2)], { type: "application/json" });
+    const blob = new Blob([serializeScenario(scenario)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -753,34 +957,21 @@ export function Animator({ game, onSwitchGame }) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      const sc = JSON.parse(text);
-      if (!sc || !Array.isArray(sc.units) || !Array.isArray(sc.phases) || sc.phases.length < 1) {
-        throw new Error("bad");
-      }
-      const units = sc.units.map(function (u) {
-        return {
-          id: String(u.id),
-          name: u.name || "Unit",
-          type: ALL_UNIT_TYPES[u.type] ? u.type : "infantry",
-          side: u.side === "enemy" ? "enemy" : "own",
-        };
-      });
-      const phases = sc.phases.map(function (p, i) {
-        return {
-          name: p.name || "Phase " + (i + 1),
-          units: p.units || {},
-          arrows: Array.isArray(p.arrows) ? p.arrows : [],
-        };
-      });
-      setScenario({ title: sc.title || "Untitled Tactic", units: units, phases: phases });
+      const sc = parseScenario(await file.text());
+      setScenario(sc);
       setUnitTints({});
+      setSelectedTerrainId(null);
       setPreset("custom");
       setCurPhase(0);
       setSelected(null);
       setF(0);
       setPlaying(false);
       tRef.current = 0;
+      if (sc.customMap) {
+        selectCustomMap();
+      } else if (mapId === CUSTOM_MAP_ID) {
+        dispatchMapSelection({ type: "load-map", gameId: game.id, mapId: "parchment" });
+      }
     } catch (err) {
       alert("Could not load the file: not a valid tactic scenario JSON.");
     }
@@ -816,14 +1007,17 @@ export function Animator({ game, onSwitchGame }) {
             id="battle-map"
             value={mapId}
             onChange={function (e) {
-              dispatchMapSelection({ type: "load-map", gameId: game.id, mapId: e.target.value });
+              dispatchMapSelection({
+                type: "load-map",
+                gameId: game.id,
+                mapId: e.target.value,
+                customMapAvailable: customMapAvailable,
+              });
               dispatchOnlineMapSelection({ type: "clear-online-map", gameId: game.id });
             }}
             className={inputCls}
           >
-            {getMapsForGame(game.id).map(function (map) {
-              return <option key={map.id} value={map.id}>{map.name}</option>;
-            })}
+            <MapSelectionOptions game={game} customMapAvailable={customMapAvailable} />
           </select>
         </div>
         <OnlineMapSelector
@@ -872,14 +1066,28 @@ export function Animator({ game, onSwitchGame }) {
             width={W}
             height={H}
             className="w-full rounded-lg border border-slate-300 touch-none select-none"
-            style={{ cursor: tool === "arrow" ? "crosshair" : "default" }}
+            style={{ cursor: mode === "animate" && tool === "arrow" ? "crosshair" : "default" }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
           />
 
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={onPlay} className={btnPrimary + " w-20"}>{playing ? "Pause" : "Play"}</button>
+            <button
+              data-mode="animate"
+              onClick={function () { setMode("animate"); }}
+              className={mode === "animate" ? btnPrimary : btn}
+            >
+              Animate
+            </button>
+            <button
+              data-mode="author"
+              onClick={enterAuthorMode}
+              className={mode === "author" ? btnPrimary : btn}
+            >
+              Author map
+            </button>
+            <button onClick={onPlay} disabled={mode === "author"} className={btnPrimary + " w-20"}>{playing ? "Pause" : "Play"}</button>
             <input
               type="range"
               min={0}
@@ -887,18 +1095,19 @@ export function Animator({ game, onSwitchGame }) {
               step={0.005}
               value={f}
               onChange={function (e) { scrub(parseFloat(e.target.value)); }}
+              disabled={mode === "author"}
               className="flex-1 min-w-[140px]"
             />
             <span className="text-xs font-medium text-slate-600 tabular-nums w-14 text-center">
               {nPh > 1 ? (Math.floor(f) + 1) + " / " + nPh : "1 / 1"}
             </span>
-            <select value={speed} onChange={function (e) { setSpeed(parseFloat(e.target.value)); }} className={inputCls}>
+            <select value={speed} disabled={mode === "author"} onChange={function (e) { setSpeed(parseFloat(e.target.value)); }} className={inputCls}>
               <option value={0.5}>0.5x</option>
               <option value={1}>1x</option>
               <option value={2}>2x</option>
             </select>
             <label className="flex items-center gap-1 text-xs text-slate-600">
-              <input type="checkbox" checked={loopOn} onChange={function (e) { setLoopOn(e.target.checked); }} />
+              <input type="checkbox" checked={loopOn} disabled={mode === "author"} onChange={function (e) { setLoopOn(e.target.checked); }} />
               Loop
             </label>
           </div>
@@ -906,23 +1115,26 @@ export function Animator({ game, onSwitchGame }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
             <label className="flex items-center gap-1">Hold s
               <input type="number" min={0.2} max={5} step={0.1} value={holdS}
+                disabled={mode === "author"}
                 onChange={function (e) { setHoldS(Math.max(0.2, parseFloat(e.target.value) || 0.8)); }}
                 className={inputCls + " w-16"} />
             </label>
             <label className="flex items-center gap-1">Move s
               <input type="number" min={0.2} max={5} step={0.1} value={moveS}
+                disabled={mode === "author"}
                 onChange={function (e) { setMoveS(Math.max(0.2, parseFloat(e.target.value) || 1.2)); }}
                 className={inputCls + " w-16"} />
             </label>
             <label className="flex items-center gap-1">GIF fps
               <input type="number" min={2} max={24} step={1} value={fps}
+                disabled={mode === "author"}
                 onChange={function (e) { setFps(Math.max(2, Math.min(24, parseInt(e.target.value) || 12))); }}
                 className={inputCls + " w-16"} />
             </label>
             <div className="flex items-center gap-1 ml-auto">
-              <button onClick={function () { setTool("select"); }} className={tool === "select" ? btnPrimary : btn}>Select / move</button>
-              <button onClick={function () { setTool("arrow"); }} className={tool === "arrow" ? btnPrimary : btn}>Draw arrow</button>
-              {tool === "arrow" && (
+              <button onClick={function () { setTool("select"); }} disabled={mode === "author"} className={tool === "select" ? btnPrimary : btn}>Select / move</button>
+              <button onClick={function () { setTool("arrow"); }} disabled={mode === "author"} className={tool === "arrow" ? btnPrimary : btn}>Draw arrow</button>
+              {mode === "animate" && tool === "arrow" && (
                 <select value={arrowStyle} onChange={function (e) { setArrowStyle(e.target.value); }} className={inputCls}>
                   <option value="maneuver">Maneuver (dashed)</option>
                   <option value="charge">Charge (solid)</option>
@@ -932,13 +1144,35 @@ export function Animator({ game, onSwitchGame }) {
             </div>
           </div>
 
-          <p className="text-[11px] leading-snug text-slate-500">
-            Drag a unit to set its position in the selected phase. Arrows drawn with the arrow tool belong to the
-            selected phase and grow during the transition into it. Dots mark keyframes of the selected phase.
-          </p>
+          {mode === "author" ? (
+            <p data-authoring-help className="text-[11px] leading-snug text-slate-500">
+              Use the Map authoring panel to create and edit terrain. The scenario, current phase, and playback position are preserved.
+            </p>
+          ) : (
+            <p className="text-[11px] leading-snug text-slate-500">
+              Drag a unit to set its position in the selected phase. Arrows drawn with the arrow tool belong to the
+              selected phase and grow during the transition into it. Dots mark keyframes of the selected phase.
+            </p>
+          )}
         </div>
 
         <div className="w-full lg:w-96 flex flex-col gap-4">
+          {mode === "author" ? (
+            <MapAuthoringPanel
+              customMap={scenario.customMap || null}
+              selectedShapeId={selectedTerrainId}
+              shapeKind={terrainKind}
+              onShapeKindChange={setTerrainKind}
+              onCreateMap={createMap}
+              onAddShape={addTerrain}
+              onSelectShape={setSelectedTerrainId}
+              onMoveShape={moveTerrain}
+              onResizeShape={resizeTerrain}
+              onRestyleShape={restyleTerrain}
+              onDeleteShape={deleteTerrain}
+            />
+          ) : (
+            <>
           <DoctrineLibrary
             game={game}
             onLoad={loadDoctrine}
@@ -1138,6 +1372,8 @@ export function Animator({ game, onSwitchGame }) {
               </div>
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>
