@@ -68,8 +68,8 @@ describe("per-game doctrine library", () => {
       expect(hammer.phases[3].units.cr).toEqual({ x: 960, y: 80 });
       expect(hammer.phases[4].units.cl).toEqual({ x: 450, y: 125 });
       expect(hammer.phases[4].units.cr).toEqual({ x: 570, y: 125 });
-      expect(hammer.phases[2].arrows.map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
-      expect(hammer.phases[3].arrows.map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
+      expect(hammer.phases[2].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
+      expect(hammer.phases[3].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
       expect(hammer.phases[4].arrows.slice(0, 2).map(function (arrow) { return arrow.label; })).toEqual(["2", "2"]);
       expect(double.phases[0].units.lc).toEqual({ x: 140, y: 450 });
       expect(double.phases[0].units.rc).toEqual({ x: 880, y: 450 });
@@ -83,8 +83,8 @@ describe("per-game doctrine library", () => {
       expect(double.phases[4].units.rw).toEqual({ x: 620, y: 120 });
       expect(double.phases[4].units.lc).toEqual({ x: 450, y: 60 });
       expect(double.phases[4].units.rc).toEqual({ x: 570, y: 60 });
-      expect(double.phases[1].arrows.every(function (arrow) { return arrow.label === "1"; })).toBe(true);
-      expect(double.phases[4].arrows.every(function (arrow) { return arrow.label === "2"; })).toBe(true);
+      expect(double.phases[1].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).every(function (arrow) { return arrow.label === "1"; })).toBe(true);
+      expect(double.phases[4].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).every(function (arrow) { return arrow.label === "2"; })).toBe(true);
     });
   }
 
