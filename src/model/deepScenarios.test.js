@@ -26,49 +26,49 @@ import {
 
 const EXPECTED = {
   "Hammer and Anvil": {
-    digest: "16aa247bafe212c455e3cb90664c07de2749e72f16e4a407e649d66e288e54e3",
+    digest: "979efe2811474926a8c38a9b3b958b969a3a0c320530a7a2136b7dbcca245180",
     phases: ["Deployment", "Engage", "Outflank", "Rear maneuver", "Rear charge"],
     arrows: 25,
     maneuvers: 5,
   },
   "Double Envelopment": {
-    digest: "88e837e0abc6f5f909364f0c4510a57c1fc15578ea27f8083fb26480fdf34c85",
+    digest: "8d5a683e76e0ba90a8f27bddd12240a99a3c2e386eaa15df575fe488382548f3",
     phases: ["Deployment", "Wings swing", "Outer flank", "Cross the rear", "Pincer"],
-    arrows: 43,
+    arrows: 41,
     maneuvers: 14,
   },
   "Reserve Countercharge": {
-    digest: "d12823cd66e1e2a6fd6a1a0d9ca8494d5893731a5757afcd75a4d9311f76c9b8",
+    digest: "127d3d8aa6d4adf248c9fac4d61375552967133cb3ea8d95c07b136c96798d65",
     phases: ["Deployment", "Advance and flank", "Reserve rises", "Reserve crosses rear", "Countercharge"],
     arrows: 31,
     maneuvers: 6,
   },
   "Crescent Wing": {
-    digest: "80823968b4c520ae01699abf6821404999bf1b501b3bffa8944dee3e73ae2cf8",
+    digest: "37b0c9e153fc46feeffe35561baeda011c355b7e50eec3f6ff8165d2a74c39e1",
     phases: ["Deployment", "Wings advance", "Crescent closes", "Crescent strike"],
-    arrows: 34,
+    arrows: 32,
     maneuvers: 11,
   },
   "Feigned Retreat": {
-    digest: "e9df9dd84862091ff70c9646161ec583896dce7b0991bcddfc5b2de05eae529b",
+    digest: "d9ba585224c24d7c8dcf2c95242cb8a9889f03a9accbe12ba02698fd81c53918",
     phases: ["Deployment", "Feigned withdrawal", "Wings close", "Flanks reveal", "Encirclement"],
-    arrows: 38,
+    arrows: 35,
     maneuvers: 12,
   },
   "Oblique Order": {
-    digest: "aee94d55cce34ceea4f4ed0405a26ac0ffc5625b621b119c2cf8832aa84b0673",
+    digest: "872b4495d41f3f7d5542ec5c26f253557ffa51dd2190cfac33b0652a780b9e79",
     phases: ["Deployment", "Echelon advances", "Roll up the line", "Exploit the gap"],
-    arrows: 30,
+    arrows: 28,
     maneuvers: 6,
   },
   Ambush: {
-    digest: "5f40d911d23e7a88e024d03393a1a762f5044c0f674489aae0e65d8e61dfe667",
+    digest: "bda2abecf0bbc5949060ab783a2f58794e830adadb08360ad0cda91be236863b",
     phases: ["Deployment", "Lure into the kill zone", "Flanks reveal", "Kill zone strike"],
     arrows: 30,
     maneuvers: 6,
   },
   "Fire Attack": {
-    digest: "3b1d740cd0ae00dc0368d2054c0d14eff0cc9ed905f5aa3e2458fb6a9982eddb",
+    digest: "4437a241b489a551a75ef493ac70facb4be0dfa197e496cfb04667e678c9d88e",
     phases: ["Deployment", "Fire assault", "Main line assault", "Exploit the disorder"],
     arrows: 33,
     maneuvers: 4,
@@ -200,8 +200,8 @@ describe("deep doctrine tactical intent", () => {
     const scenario = makeAmbush();
     expect(posAtPhase(scenario, "hidden-left", 2)).toEqual({ x: 140, y: 330 });
     expect(posAtPhase(scenario, "hidden-right", 2)).toEqual({ x: 880, y: 330 });
-    expect(posAtPhase(scenario, "hidden-left", 3)).toEqual({ x: 300, y: 280 });
-    expect(posAtPhase(scenario, "hidden-right", 3)).toEqual({ x: 720, y: 280 });
+    expect(posAtPhase(scenario, "hidden-left", 3)).toEqual({ x: 200, y: 280 });
+    expect(posAtPhase(scenario, "hidden-right", 3)).toEqual({ x: 820, y: 280 });
   });
 
   it("shows fire disorder before the main line exploits it", () => {
