@@ -71,7 +71,7 @@ describe("preset layout geometry", () => {
 
   describe("hammer and anvil doctrine geometry", () => {
     const sc = makeHammerAnvil();
-    const riPos = posAtPhase(sc, "ri", 2);
+    const riPos = posAtPhase(sc, "ri", 4);
     const riT = UNIT_TYPES.infantry;
     const rearEdge = riPos.y - riT.h / 2; // top edge of the enemy block = its rear
 
