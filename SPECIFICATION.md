@@ -1,0 +1,49 @@
+# BattleVibes Specification of Record
+
+Current version: v0.0.1 (seed)
+Last updated: 2026-12-25
+
+## 1. Purpose
+
+BattleVibes is a tool for drawing, animating, and exporting battle tactics and maneuver diagrams. The user authors a scenario by placing unit blocks on a battlefield, defining maneuver phases, and annotating movements with arrows; the tool renders the animation and exports it as an animated GIF, a static PNG, or a JSON scenario file. The tool illustrates doctrine; it does not simulate combat.
+
+## 2. v0 features (seed, present)
+
+- Battlefield: a 680x360 canvas on a parchment background with a flat-design palette of twelve colors.
+- Units: rectangular blocks in two sides (own, blue; enemy, red), each with a fill pattern by type: spearmen use diagonal stripes, sword and shield infantry use solid fill, archers use dots, cavalry use chevrons, and the general uses a star.
+- Phases: an ordered list of maneuver stages. Each unit has sparse per-phase keyframes; a unit without a keyframe in a phase inherits its previous position.
+- Arrows: per-phase annotations in three styles: solid for charges, dashed for maneuvers, and dashed in the enemy color for enemy movements. Arrows may bend.
+- Playback: play and pause with eased interpolation between phase positions; the timeline uses a linear phase coordinate and applies easing exactly once, at draw time. Arrows grow during their segment. Speed control and loop toggle are provided.
+- Presets: Hammer and Anvil (corrected doctrine: cavalry starts on the flanks, maneuvers behind the enemy infantry line, then charges into their rear, with numbered badges 1 and 2), Double Envelopment (wings swing around both flanks with cavalry on the outer lanes), and Blank.
+- Export: animated GIF rendered offscreen and encoded by the in-repository pure JavaScript GIF89a encoder; PNG of the current frame; JSON save and load of the whole scenario.
+
+## 3. v0.1 requirements (project bootstrap)
+
+- Scaffold: Vite with React and Vitest, on Node 22, deployed by GitHub Pages.
+- The seed application is ported as the working base application without behavior change.
+- The GIF encoder and decoder are extracted into library modules with tests that pin the specification example bytes, byte-exact roundtrips, the container roundtrip, and the preset layout geometry.
+- Continuous integration runs the test suite on every push; deployment to GitHub Pages follows the main branch.
+
+## 4. v2 design direction (agreed 2026-12-25)
+
+- Game registry: the application opens with a game selector. Registry entries: Total War: Three Kingdoms and a game-agnostic entry.
+- Battle maps: after a game is selected, the user may load any of that game's 2D top-down battle maps as the battlefield background.
+- Armies: custom armies based on faction. For Three Kingdoms, faction rosters define the units available to place. Units from the loaded army are placed on the battle map.
+- Enemy units: placing enemy units is supported but optional; a scenario may also be authored against an implied enemy.
+- Generic cards: independent of any roster, the user may select and place generic unit cards: spear infantry, axe infantry, other infantry types, cavalry, and general.
+- All v0 animation and export features remain available across every mode.
+
+## 5. Non-goals
+
+- No 3D rendering, no real-time combat simulation, and no rules enforcement. The tool draws and animates diagrams.
+- No server component in v0 or v2; the application is static and runs entirely in the browser.
+
+## 6. Version ritual
+
+Every released pass updates this section: the current version line at the top, and one row in the changelog. The changelog table is append-only.
+
+## 7. Changelog
+
+| Version | Date | Pass | Notes |
+|---------|------|------|-------|
+| v0.0.1 | 2026-12-25 | Founding seed | Seed commit carrying the validated v0 tactic animator, the GIF library, and the validation scripts. |
