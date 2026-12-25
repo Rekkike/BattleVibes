@@ -1,13 +1,13 @@
 # BattleVibes Directive List
 
-Ordered release of passes, created and maintained by the controller session. Passes 3 to 6 were released as a batch on 2026-12-25 by decision of the user; pass 7 was released singly on 2026-12-25 by decision of the user. The worksuite ledger records every change to this list.
+Ordered release of passes, created and maintained by the controller session. Passes 3 to 6 were released as a batch on 2026-12-25 by decision of the user; pass 7 and pass 8 were released singly on 2026-12-25, pass 8 by scope delegated from the user to the controller's judgment. By user decision of 2026-12-25, passes run one at a time in single-pass mode. The worksuite ledger records every change to this list.
 
 ## Execution rules
 
 1. One pass per merge: implement exactly one directive, on its branch, and squash merge it before starting the next.
 2. Self-grading: before each merge, grade the work against that directive's close conditions and merge only on a self-graded PASS; state the grade in the gate report, which is the merge pull request body.
 3. Stop on trouble: stop the run before merging and report to the controller if a close condition cannot be met; a pinned ground truth would require re-baselining; CI is red on the pass branch without an in-scope cause; a scope question arises that the directive and its delegations cannot answer; or a needed deviation exceeds the delegated judgment. Do not begin the next pass until the stop is resolved. A controller-issued stop also halts the run.
-4. Disclose every delegated choice (drawing approach, library contents, factions, rosters, unit geometries, doctrines, map catalog, tint colors) in the gate report of the pass that exercised it.
+4. Disclose every delegated choice (drawing approach, library contents, factions, rosters, unit geometries, doctrines, map catalog, tint colors, authoring shapes) in the gate report of the pass that exercised it.
 5. After each merge, report the merge SHA and proceed to the next directive. After the final pass, report and stop.
 
 ## The list
@@ -17,5 +17,6 @@ Ordered release of passes, created and maintained by the controller session. Pas
 3. [Pass 5, v2.2.0, "Enemy placement and generic cards"](pass-5-enemy-placement-and-generic-cards.md) (merged and audited)
 4. [Pass 6, v2.3.0, "Doctrine library"](pass-6-doctrine-library.md) (merged and audited)
 5. [Pass 7, v2.4.0, "Historical maps and faction tints"](pass-7-historical-maps-and-faction-tints.md) (released, awaiting the builder)
+6. [Pass 8, v2.5.0, "Map authoring tool"](pass-8-map-authoring-tool.md) (released, queued behind pass 7)
 
 Passes 1 (v0.1.0, project bootstrap) and 2 (v0.2.0, game registry and selector) were released before this list and are merged; their directives remain in the worksuite archive. This list is created and maintained by the controller; the worksuite ledger records every change to it.
