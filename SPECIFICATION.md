@@ -1,6 +1,6 @@
 # BattleVibes Specification of Record
 
-Current version: v2.0.0 (battle maps)
+Current version: v2.1.0 (faction armies)
 Last updated: 2026-12-25
 
 ## 1. Purpose
@@ -50,3 +50,4 @@ Every released pass updates this section: the current version line at the top, a
 | v0.1.0 | 2026-12-25 | Project bootstrap | Vite plus React plus Vitest scaffold on Node 22; the v0 application ported unchanged; the GIF encoder and decoder extracted into tested library modules under src/gif/ with palette quantization unified on the improved buildNearestLut; Vitest suite pinning the specification LZW example, byte-exact roundtrips, the multi-frame container roundtrip, and preset layout geometry; GitHub Actions running the tests on push and deploying to GitHub Pages on main. |
 | v0.2.0 | 2026-12-25 | Game registry and selector | Added the two-entry game registry for Total War: Three Kingdoms and Custom battle, an opening game selector, and an in-app active-game switch that preserves the current scenario; retained the complete v0 animator and export capability under both games with registry, selector, and feature-parity tests. |
 | v2.0.0 | 2026-12-25 | Battle maps | Added per-game procedural battle-map libraries using only the existing twelve-color palette: Blank parchment for Custom battle, and Blank parchment, Guandu Plain, and Chi Bi River for Three Kingdoms. Map loading changes only the background selection, preserves scenario and playback state, and is covered by rendering and GIF byte-roundtrip tests. |
+| v2.1.0 | 2026-12-25 | Faction armies | Added Cao Wei, Shu Han, and Sun Wu faction rosters built from the five existing unit types, plus a faction-free Custom battle roster. Added per-game army loading and an army panel whose roster additions append ordinary own-blue units without replacing the current scenario. |
