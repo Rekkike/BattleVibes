@@ -181,7 +181,7 @@ export function drawScene(ctx, sc, f, opts) {
   drawMapBackground(ctx, opts.gameId, opts.mapId, {
     id: opts.onlineMapId,
     image: opts.mapImage,
-  });
+  }, sc.customMap);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COL.ink;
