@@ -60,12 +60,12 @@ const EXPECTED = {
     maneuvers: 10,
   },
   "Feigned Retreat": {
-    units: 6,
-    roster: ["center", "left", "right", "cavalry", "enemy-left", "enemy-right"],
-    digest: "40d9f07852a7894f0e6643e892e3c25c086e2f6e37c5fbd2f3d95c08a1f4670e",
-    phases: ["Deployment", "Feigned flight", "Pursuit commits deep", "The turn", "Cut off"],
-    arrows: 20,
-    maneuvers: 4,
+    units: 27,
+    roster: ["n1", "n2", "n3", "n4", "n5", "n6", "a1", "a2", "a3", "k1", "k2", "k3", "k4", "william", "h1", "h2", "h3", "h4", "h5", "h6", "f1", "f2", "f3", "f4", "f5", "f6", "harold"],
+    digest: "1f13cf6c927a18fa692a4c9d3b42a1d975485694e0be5464ef0016d7d9656494",
+    phases: ["Deployment", "The assaults break on the wall", "The Bretons feign flight", "The turn upon the pursuers", "The final assault"],
+    arrows: 30,
+    maneuvers: 6,
   },
   "Oblique Order": {
     units: 6,
@@ -212,14 +212,14 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 898, y: 210 });
   });
 
-  it("shows one feigned flight and a decisive cut off", () => {
+  it("feigns the Breton flight, draws the pursuit, and turns upon it", () => {
     const scenario = makeFeignedRetreat();
-    expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([340, 440, 480, 450, 480]);
-    expect(posAtPhase(scenario, "cavalry", 4)).toEqual({ x: 560, y: 510 });
-    expect(posAtPhase(scenario, "left", 4)).toEqual({ x: 400, y: 450 });
-    expect(posAtPhase(scenario, "right", 4)).toEqual({ x: 620, y: 450 });
-    expect(posAtPhase(scenario, "enemy-left", 4)).toEqual({ x: 468, y: 450 });
-    expect(posAtPhase(scenario, "enemy-right", 4)).toEqual({ x: 552, y: 450 });
+    expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([420, 330, 430, 346, 346]);
+    expect(positions(scenario, "f3").map(function (point) { return point.y; })).toEqual([210, 210, 310, 310, 310]);
+    expect(posAtPhase(scenario, "n2", 3)).toEqual({ x: 350, y: 376 });
+    expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 340 });
+    expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 430, y: 276 });
+    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 110, y: 330 });
   });
 
   it("yields the refused flank while the weighted wing rolls up the line", () => {

@@ -65,18 +65,16 @@ const CONTRACTS = {
   },
   "Feigned Retreat": {
     strikePhase: 5,
-    strikeName: "Cut off",
+    strikeName: "The final assault",
     pairs: [
-      { own: "center", enemy: "enemy-left", type: "frontal", establishPhase: 4, gap: 2 },
-      { own: "center", enemy: "enemy-right", type: "frontal", establishPhase: 4, gap: 2 },
-      { own: "left", enemy: "enemy-left", type: "flank", establishPhase: 5, gap: 4 },
-      { own: "right", enemy: "enemy-right", type: "flank", establishPhase: 5, gap: 4 },
+      { own: "n3", enemy: "h2", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "n4", enemy: "h3", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "n5", enemy: "h4", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "n6", enemy: "h5", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "n1", enemy: "f3", type: "frontal", establishPhase: 4, gap: 8 },
+      { own: "n2", enemy: "h1", type: "frontal", establishPhase: 4, gap: 8 },
     ],
-    strikeTransition: { pair: ["enemy-left", "enemy-right"], before: 6, during: 20 },
-    lateral: {
-      kind: "convergence",
-      pairs: [["enemy-left", "center"], ["enemy-right", "center"]],
-    },
+    lateral: { kind: "none" },
   },
   "Oblique Order": {
     strikePhase: 3,
