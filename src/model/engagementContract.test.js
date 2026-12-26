@@ -11,13 +11,18 @@ const CONTRACTS = {
     strikePhase: 5,
     strikeName: "The Companion wedge charge",
     pairs: [
-      { own: "ph1", enemy: "pi1", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "ph2", enemy: "pi2", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "ph3", enemy: "pi3", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "hyp2", enemy: "pi4", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "comp", enemy: "pi8", type: "rear", establishPhase: 5, gap: 10 },
+      { own: "hyp1", enemy: "pi1", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "ph1", enemy: "pi2", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "ph2", enemy: "pi3", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "ph3", enemy: "pi4", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "hyp2", enemy: "sat2", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "hyp2", enemy: "sat1", type: "flank", establishPhase: 2, gap: 8 },
+      { own: "thess", enemy: "bact2", type: "frontal", establishPhase: 3, gap: 8 },
+      { own: "ally2", enemy: "bact1", type: "frontal", establishPhase: 3, gap: 8 },
+      { own: "comp", enemy: "apple2", type: "frontal", establishPhase: 5, gap: 8 },
+      { own: "comp", enemy: "pi8", type: "rear", establishPhase: 5, gap: 8 },
     ],
-    lateral: { kind: "none" },
+    lateral: { kind: "rideOut", units: ["bact1", "bact2", "sat1", "sat2"] },
   },
   "Double Envelopment": {
     strikePhase: 5,
@@ -227,6 +232,10 @@ describe("true engagement contracts", () => {
             const phase = phaseIndex + 1;
             if (lateral.kind === "none") {
               throw new Error(enemy.id + " made an unauthorized lateral move in phase " + phase);
+            }
+            if (lateral.kind === "rideOut") {
+              expect(lateral.units, enemy.id + " made an undictated ride-out in phase " + phase).toContain(enemy.id);
+              continue;
             }
             if (lateral.kind === "condensation") {
               expect(lateral.enemies).toContain(enemy.id);

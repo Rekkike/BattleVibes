@@ -30,10 +30,10 @@ const EXPECTED = {
   "Hammer and Anvil": {
     units: 32,
     roster: ["ph1", "ph2", "ph3", "ph4", "ph5", "ph6", "hyp1", "hyp2", "ally1", "ally2", "alex", "comp", "thess", "agr", "gar", "pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
-    digest: "05160479ca64c9b9feeba10fa387adbdbd549f86d6c19e637b187518661a7642",
+    digest: "af741d80e5b555237ffa64e2f729d3d4c8dba553e9c2dc48513aaae09a21d35b",
     phases: ["Deployment", "The phalanx fixes the center", "Alexander draws the Persian left", "The wedge forms", "The Companion wedge charge"],
-    arrows: 30,
-    maneuvers: 7,
+    arrows: 20,
+    maneuvers: 4,
   },
   "Double Envelopment": {
     units: 28,
@@ -166,16 +166,18 @@ describe("enlarged battlefield and deep doctrine layouts", () => {
 });
 
 describe("deep doctrine tactical intent", () => {
-  it("fixes the Persian center with the phalanx and wedges the Companions into the rear", () => {
+  it("fixes the Persian center with the phalanx and drives the wedge into the Persian left", () => {
     const scenario = makeHammerAnvil();
     expect(scenario.units).toHaveLength(32);
     expect(posAtPhase(scenario, "ph1", 1)).toEqual({ x: 430, y: 246 });
     expect(posAtPhase(scenario, "ph1", 4)).toEqual({ x: 430, y: 246 });
-    expect(posAtPhase(scenario, "comp", 2)).toEqual({ x: 830, y: 160 });
-    expect(posAtPhase(scenario, "comp", 3)).toEqual({ x: 670, y: 60 });
-    expect(posAtPhase(scenario, "comp", 4)).toEqual({ x: 670, y: 103 });
-    expect(posAtPhase(scenario, "alex", 4)).toEqual({ x: 750, y: 180 });
-    expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 670, y: 140 });
+    expect(posAtPhase(scenario, "ph4", 1)).toEqual({ x: 430, y: 316 });
+    expect(posAtPhase(scenario, "comp", 2)).toEqual({ x: 910, y: 150 });
+    expect(posAtPhase(scenario, "comp", 3)).toEqual({ x: 750, y: 105 });
+    expect(posAtPhase(scenario, "comp", 4)).toEqual({ x: 590, y: 105 });
+    expect(posAtPhase(scenario, "alex", 4)).toEqual({ x: 670, y: 105 });
+    expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 590, y: 140 });
+    expect(posAtPhase(scenario, "apple2", 4)).toEqual({ x: 590, y: 70 });
   });
 
   it("yields the crescent center in lockstep while the heavy horse seals the rear", () => {

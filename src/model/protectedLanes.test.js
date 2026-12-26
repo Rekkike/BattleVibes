@@ -63,19 +63,27 @@ function expectCommitment(scenario, pairs, unpairedEnemyIds) {
 const CASES = [
   {
     name: "Hammer and Anvil",
-    lane: "phalanx fix and Companion rear wedge",
-    contactPairs: [["ph1", "pi1"], ["ph2", "pi2"], ["ph3", "pi3"], ["hyp2", "pi4"], ["comp", "pi8"]],
-    unpairedEnemyIds: ["pi5", "pi6", "pi7", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
+    lane: "phalanx pin and Companion wedge into the Persian left",
+    contactPairs: [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"], ["hyp2", "sat2"], ["hyp2", "sat1"], ["thess", "bact2"], ["ally2", "bact1"], ["comp", "apple2"], ["comp", "pi8"]],
+    unpairedEnemyIds: ["pi5", "pi6", "pi7", "darius", "apple1", "mar1", "mar2"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(32);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["bact1", "bact2", "sat1", "sat2"], { minX: 300, maxX: 700, minY: 40, maxY: 460 });
-      expectOutsideRectangle(scenario, [1, 2, 3], ["comp"], { minX: 638, maxX: 702, minY: 126, maxY: 224 });
-      expect(positions(scenario, "comp").map(function (point) { return point.y; })).toEqual([470, 470, 160, 60, 103]);
-      expect(finalPosition(scenario, "comp")).toEqual({ x: 670, y: 103 });
-      expect(finalPosition(scenario, "alex")).toEqual({ x: 750, y: 180 });
+      expectOutsideRectangle(scenario, [1, 2], ["alex", "comp"], { minX: 350, maxX: 590, minY: 120, maxY: 230 });
+      expectOutsideRectangle(scenario, [3, 4], ["pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8", "darius", "apple1", "apple2", "mar1", "mar2"], { minX: 590, maxX: 830, minY: 85, maxY: 125 });
+      expect(positions(scenario, "pi1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+      expect(positions(scenario, "ph1").map(function (point) { return point.y; })).toEqual([420, 246, 246, 246, 246]);
+      expect(positions(scenario, "ph4").map(function (point) { return point.y; })).toEqual([490, 316, 316, 316, 316]);
+      expect(finalPosition(scenario, "comp")).toEqual({ x: 590, y: 105 });
+      expect(finalPosition(scenario, "alex")).toEqual({ x: 670, y: 105 });
+      expect(finalPosition(scenario, "pi8")).toEqual({ x: 590, y: 140 });
+      expect(finalPosition(scenario, "apple2")).toEqual({ x: 590, y: 70 });
+      expect(finalPosition(scenario, "bact2")).toEqual({ x: 270, y: 356 });
+      expect(finalPosition(scenario, "bact1")).toEqual({ x: 190, y: 455 });
+      expect(finalPosition(scenario, "sat1")).toEqual({ x: 738, y: 246 });
+      expect(finalPosition(scenario, "sat2")).toEqual({ x: 670, y: 211 });
+      expect(finalPosition(scenario, "hyp2")).toEqual({ x: 670, y: 246 });
       expect(finalPosition(scenario, "ph1")).toEqual({ x: 430, y: 246 });
-      expect(finalPosition(scenario, "pi1")).toEqual({ x: 430, y: 210 });
-      expect(finalPosition(scenario, "pi8")).toEqual({ x: 670, y: 140 });
+      expect(finalPosition(scenario, "pi1")).toEqual({ x: 350, y: 210 });
     },
   },
   {

@@ -59,9 +59,9 @@ describe("single doctrine library", () => {
     expect(hammer.units).toHaveLength(32);
     expect(posAtPhase(hammer, "ph1", 0)).toEqual({ x: 430, y: 420 });
     expect(posAtPhase(hammer, "ph1", 1)).toEqual({ x: 430, y: 246 });
-    expect(posAtPhase(hammer, "comp", 2)).toEqual({ x: 830, y: 160 });
-    expect(posAtPhase(hammer, "comp", 3)).toEqual({ x: 670, y: 60 });
-    expect(posAtPhase(hammer, "comp", 4)).toEqual({ x: 670, y: 103 });
+    expect(posAtPhase(hammer, "comp", 2)).toEqual({ x: 910, y: 150 });
+    expect(posAtPhase(hammer, "comp", 3)).toEqual({ x: 750, y: 105 });
+    expect(posAtPhase(hammer, "comp", 4)).toEqual({ x: 590, y: 105 });
     expect(double.units).toHaveLength(28);
     expect(posAtPhase(double, "c3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(double, "c3", 2)).toEqual({ x: 510, y: 395 });

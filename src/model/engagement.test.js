@@ -93,7 +93,7 @@ function surfaceGap(scenario, aId, bId, f) {
 }
 
 const FINAL_PAIRS = {
-  "Hammer and Anvil": ["ph1/pi1", "ph2/pi2", "ph3/pi3", "hyp2/pi4", "comp/pi8"],
+  "Hammer and Anvil": ["hyp1/pi1", "ph1/pi2", "ph2/pi3", "ph3/pi4", "hyp2/sat2", "hyp2/sat1", "thess/bact2", "ally2/bact1", "comp/apple2", "comp/pi8"],
   "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7", "af1/r1", "af2/r5"],
   "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/a8", "d2/sx1"],
   "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/e2", "w4/e4"],

@@ -27,6 +27,46 @@ import { unitTypeFor } from "./genericCards.js";
 //   report. Every enemy unit is covered by exactly one of stations, pressPairs, advancing.
 
 const COHERENCE = {
+  "Hammer and Anvil": {
+    strikePhase: 5,
+    strokeArrows: ["hammer-4-comp", "hammer-4-alex"],
+    bodies: [
+      { kind: "spacing", pairs: [["alex", "comp"]], max: 80 },
+      { kind: "together", ids: ["alex", "comp"] },
+      { kind: "in-step", ids: ["hyp1", "ph1", "ph2", "ph3", "ph4", "ph5", "ph6", "hyp2"], mirror: false },
+      { kind: "spacing", pairs: [["hyp1", "ph1"], ["ph1", "ph2"], ["ph2", "ph3"], ["ph3", "hyp2"], ["ph4", "ph5"], ["ph5", "ph6"], ["ph1", "ph4"], ["ph2", "ph5"], ["ph3", "ph6"]], max: 80 },
+    ],
+    lines: [
+      { ids: ["hyp1", "ph1", "ph2", "ph3", "hyp2"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["ph4", "ph5", "ph6"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["pi1", "pi2", "pi3", "pi4"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["pi5", "pi6", "pi7", "pi8"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["apple1", "darius", "apple2"], axis: "y", maxDrift: 20, bendPhases: [] },
+    ],
+    stations: [
+      { id: "pi1", quietFrom: 2 },
+      { id: "pi2", quietFrom: 2 },
+      { id: "pi3", quietFrom: 2 },
+      { id: "pi4", quietFrom: 2 },
+      { id: "pi5", quietFrom: 2 },
+      { id: "pi6", quietFrom: 2 },
+      { id: "pi7", quietFrom: 2 },
+      { id: "pi8", quietFrom: 2 },
+      { id: "darius", quietFrom: 2 },
+      { id: "apple1", quietFrom: 2 },
+      { id: "apple2", quietFrom: 2 },
+      { id: "mar1", quietFrom: 2 },
+      { id: "mar2", quietFrom: 2 },
+      { id: "bact1", quietFrom: 4 },
+      { id: "bact2", quietFrom: 4 },
+      { id: "sat1", quietFrom: 3 },
+      { id: "sat2", quietFrom: 3 },
+    ],
+    pressPairs: [],
+    advancing: [],
+    rearBoundExceptions: [],
+    lateralExceptions: [],
+  },
   "Double Envelopment": {
     strikePhase: 5,
     strokeArrows: ["double-4-h1", "double-4-h2"],
@@ -171,6 +211,7 @@ describe("formation coherence contract", () => {
         for (const set of phaseSets) {
           expect(set, body.ids.join("/") + " does not move in step").toBe(phaseSets[0]);
         }
+        if (body.kind === "together") continue;
         const phases = movePhases(scenario, body.ids[0]);
         for (const phase of phases) {
           const first = delta(scenario, body.ids[0], phase);
