@@ -123,3 +123,111 @@ export function makeDoubleEnvelopmentAnchor() {
     }),
   ]);
 }
+
+export function makeReserveCounterchargeMinimal() {
+  return buildDeepScenario("Reserve Countercharge (Minimal)", [
+    u("l", "Own line", "infantry", "own"),
+    u("d", "Mounted reserve", "cavalry", "own"),
+    u("e", "Enemy line", "infantry", "enemy"),
+  ], "reservemin", [
+    phase("Deployment", {
+      e: p(510, 140), l: p(430, 380), d: p(760, 500),
+    }),
+    phase("The enemy press creates the crisis", {
+      e: m(510, 350, "enemy"), l: m(430, 440, "maneuver", "1"),
+    }),
+    phase("The reserve countercharges the exposed flank", {
+      e: m(510, 470, "enemy"), d: m(578, 470, "charge", "2"),
+    }),
+    phase("The enemy wing breaks and flees", {
+      e: m(510, 300, "enemy"), d: m(578, 300, "charge", "3"),
+      l: m(430, 400, "maneuver", "3"),
+    }),
+  ]);
+}
+
+export function makeReserveCounterchargeAnchor() {
+  return buildDeepScenario("Reserve Countercharge (Anchor)", [
+    u("l1", "Prussian line", "infantry", "own"),
+    u("l2", "Prussian line", "infantry", "own"),
+    u("l3", "Prussian line", "infantry", "own"),
+    u("l4", "Prussian line", "infantry", "own"),
+    u("l5", "Prussian line", "infantry", "own"),
+    u("l6", "Prussian line", "infantry", "own"),
+    u("l7", "Prussian line", "infantry", "own"),
+    u("l8", "Prussian line", "infantry", "own"),
+    u("frederick", "Frederick", "general", "own"),
+    u("rw1", "Right horse", "cavalry", "own"),
+    u("rw2", "Right horse", "cavalry", "own"),
+    u("d1", "Bayreuth", "cavalry", "own"),
+    u("d2", "Bayreuth", "cavalry", "own"),
+    u("lw1", "Left cover", "cavalry", "own"),
+    u("lw2", "Left cover", "cavalry", "own"),
+    u("a1", "Austrian line", "infantry", "enemy"),
+    u("a2", "Austrian line", "infantry", "enemy"),
+    u("a3", "Austrian line", "infantry", "enemy"),
+    u("a4", "Austrian line", "infantry", "enemy"),
+    u("a5", "Austrian line", "infantry", "enemy"),
+    u("a6", "Austrian line", "infantry", "enemy"),
+    u("a7", "Austrian line", "infantry", "enemy"),
+    u("a8", "Austrian line", "infantry", "enemy"),
+    u("charles", "Charles", "general", "enemy"),
+    u("sx1", "Saxons", "guard", "enemy"),
+    u("sx2", "Saxons", "guard", "enemy"),
+    u("wh1", "Wing horse", "cavalry", "enemy"),
+    u("wh2", "Wing horse", "cavalry", "enemy"),
+    u("wh3", "Wing horse", "cavalry", "enemy"),
+    u("wh4", "Wing horse", "cavalry", "enemy"),
+  ], "reserve", [
+    phase("Deployment", {
+      l1: p(270, 420), l2: p(350, 420), l3: p(430, 420), l4: p(510, 420),
+      l5: p(590, 420), l6: p(670, 420), l7: p(750, 420), l8: p(830, 420),
+      frederick: p(510, 470),
+      rw1: p(990, 430), rw2: p(990, 510),
+      d1: p(700, 510), d2: p(780, 460),
+      lw1: p(110, 450), lw2: p(190, 450),
+      a1: p(270, 210), a2: p(350, 210), a3: p(430, 210), a4: p(510, 210),
+      a5: p(590, 210), a6: p(670, 210), a7: p(750, 210), a8: p(830, 210),
+      charles: p(590, 70),
+      sx1: p(830, 130), sx2: p(750, 130),
+      wh1: p(110, 210), wh2: p(190, 210), wh3: p(910, 140), wh4: p(990, 140),
+    }),
+    phase("The right-wing horse stalls against the Austrian left", {
+      rw1: m(990, 174, "charge", "1"), rw2: m(990, 300, "maneuver", "1"),
+      l1: m(270, 380, "maneuver", "1"), l2: m(350, 380, "maneuver", "1"),
+      l3: m(430, 380, "maneuver", "1"), l4: m(510, 380, "maneuver", "1"),
+      l5: m(590, 380, "maneuver", "1"), l6: m(670, 380, "maneuver", "1"),
+      l7: m(750, 380, "maneuver", "1"), l8: m(830, 380, "maneuver", "1"),
+      a1: m(270, 270, "enemy"), a2: m(350, 270, "enemy"), a3: m(430, 270, "enemy"),
+      a4: m(510, 270, "enemy"), a5: m(590, 270, "enemy"), a6: m(670, 270, "enemy"),
+      a7: m(750, 270, "enemy"), a8: m(830, 290, "enemy"),
+      wh1: m(110, 260, "enemy"), wh2: m(190, 260, "enemy"),
+    }),
+    phase("The Austrian infantry advances into the crisis", {
+      a1: m(270, 310, "enemy"), a2: m(350, 310, "enemy"), a3: m(430, 310, "enemy"),
+      a4: m(510, 310, "enemy"), a5: m(590, 310, "enemy"), a6: m(670, 310, "enemy"),
+      a7: m(750, 310, "enemy"), a8: m(830, 330, "enemy"),
+      l1: m(270, 346, "maneuver", "2"), l2: m(350, 346, "maneuver", "2"),
+      l3: m(430, 346, "maneuver", "2"), l4: m(510, 346, "maneuver", "2"),
+      l5: m(590, 346, "maneuver", "2"), l6: m(670, 346, "maneuver", "2"),
+      l7: m(750, 346, "maneuver", "2"), l8: m(830, 366, "maneuver", "2"),
+      rw2: m(910, 174, "charge", "2"),
+      lw1: m(110, 400, "maneuver", "2"), lw2: m(190, 400, "maneuver", "2"),
+      d1: m(990, 500, "maneuver", "2"),
+    }),
+    phase("The Bayreuth dragoons countercharge the exposed flank", {
+      a8: m(830, 360, "enemy"),
+      l8: m(790, 396, "maneuver", "3"),
+      d1: m(898, 363, "charge", "3"),
+      d2: m(960, 500, "maneuver", "3"),
+    }),
+    phase("The Austrian wing collapses", {
+      a8: m(910, 250, "enemy"), a6: m(640, 190, "enemy"),
+      wh3: m(830, 60, "enemy"), wh4: m(910, 60, "enemy"),
+      sx1: m(750, 60, "enemy"), sx2: m(670, 60, "enemy"),
+      charles: m(510, 40, "enemy"),
+      d1: m(978, 253, "charge", "4"), d2: m(818, 303, "charge", "4"),
+      rw1: m(910, 94, "charge", "4"), rw2: m(830, 94, "charge", "4"),
+    }),
+  ]);
+}
