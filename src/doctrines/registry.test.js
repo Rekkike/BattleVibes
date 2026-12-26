@@ -97,16 +97,16 @@ describe("single doctrine library", () => {
     expect(crescent.title).toBe("Crescent Wing");
     expect(crescent.phases.map(function (phase) { return phase.name; })).toEqual([
       "Deployment",
-      "Convex clash",
-      "Controlled yield",
+      "The convex bow receives the charge",
+      "The center bends",
+      "The wings wheel inward",
       "The bow closes",
     ]);
-    expect(posAtPhase(crescent, "left", 1)).toEqual({ x: 320, y: 340 });
-    expect(posAtPhase(crescent, "right", 1)).toEqual({ x: 700, y: 340 });
-    expect(posAtPhase(crescent, "center", 2)).toEqual({ x: 510, y: 290 });
-    expect(posAtPhase(crescent, "left", 2)).toEqual({ x: 300, y: 300 });
-    expect(posAtPhase(crescent, "right", 2)).toEqual({ x: 800, y: 300 });
-    expect(posAtPhase(crescent, "center", 3)).toEqual({ x: 510, y: 350 });
+    expect(posAtPhase(crescent, "b3", 0)).toEqual({ x: 510, y: 365 });
+    expect(posAtPhase(crescent, "b3", 2)).toEqual({ x: 510, y: 425 });
+    expect(posAtPhase(crescent, "w1", 3)).toEqual({ x: 42, y: 210 });
+    expect(posAtPhase(crescent, "w1", 4)).toEqual({ x: 122, y: 210 });
+    expect(posAtPhase(crescent, "w4", 4)).toEqual({ x: 898, y: 210 });
     expect(makeReserveCountercharge()).not.toBe(reserve);
     expect(makeCrescentWing()).not.toBe(crescent);
   });

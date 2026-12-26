@@ -119,21 +119,20 @@ const CASES = [
   },
   {
     name: "Crescent Wing",
-    lane: "concave closing bow",
-    contactPairs: [["center", "enemy-center"], ["left", "enemy-left"], ["right", "enemy-right"]],
+    lane: "concave bend and closing wings",
+    contactPairs: [["b2", "m1"], ["b3", "m2"], ["b4", "m3"], ["b5", "m4"], ["w1", "e2"], ["w4", "e4"]],
+    unpairedEnemyIds: ["m5", "m6", "m7", "m8", "consuls", "e1", "e3"],
     verify: function (scenario) {
-      for (const id of enemyIds(scenario)) {
-        for (const point of positions(scenario, id)) {
-          expect(point.x).toBeGreaterThan(330);
-          expect(point.x).toBeLessThan(690);
-        }
-      }
-      expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([280, 240, 290, 350]);
-      expect(posAtPhase(scenario, "center", 0).y).toBeLessThan(posAtPhase(scenario, "left", 0).y);
-      expect(finalPosition(scenario, "center").y).toBeGreaterThan(finalPosition(scenario, "left").y);
-      expect(finalPosition(scenario, "center")).toEqual({ x: 510, y: 350 });
-      expect(finalPosition(scenario, "left")).toEqual({ x: 322, y: 320 });
-      expect(finalPosition(scenario, "right")).toEqual({ x: 698, y: 320 });
+      expect(scenario.units).toHaveLength(26);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["e1", "e2", "e3", "e4"], { minX: 300, maxX: 720, minY: 300, maxY: 460 });
+      expect(positions(scenario, "b3").map(function (point) { return point.y; })).toEqual([365, 365, 425, 425, 425]);
+      expect(finalPosition(scenario, "b3")).toEqual({ x: 510, y: 425 });
+      expect(finalPosition(scenario, "b1")).toEqual({ x: 350, y: 400 });
+      expect(finalPosition(scenario, "w1")).toEqual({ x: 122, y: 210 });
+      expect(finalPosition(scenario, "w4")).toEqual({ x: 898, y: 210 });
+      expect(finalPosition(scenario, "e2")).toEqual({ x: 190, y: 210 });
+      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b1").y);
+      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b5").y);
     },
   },
   {

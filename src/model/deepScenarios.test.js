@@ -52,12 +52,12 @@ const EXPECTED = {
     maneuvers: 3,
   },
   "Crescent Wing": {
-    units: 6,
-    roster: ["center", "left", "right", "enemy-left", "enemy-center", "enemy-right"],
-    digest: "2dc6eb49cc5edad9e11b8bc2dbaac5418cb480069e8bb76b18568ef25686f934",
-    phases: ["Deployment", "Convex clash", "Controlled yield", "The bow closes"],
-    arrows: 18,
-    maneuvers: 2,
+    units: 26,
+    roster: ["b1", "b2", "b3", "b4", "b5", "b6", "af1", "af2", "w1", "w2", "w3", "w4", "hannibal", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "consuls", "e1", "e2", "e3", "e4"],
+    digest: "5c87ab3f6aaabea4c7c32db00095465208561b4e78c9df4b7c23c4b0a1cce683",
+    phases: ["Deployment", "The convex bow receives the charge", "The center bends", "The wings wheel inward", "The bow closes"],
+    arrows: 29,
+    maneuvers: 10,
   },
   "Feigned Retreat": {
     units: 6,
@@ -201,13 +201,15 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "a8", 3)).toEqual({ x: 830, y: 210 });
   });
 
-  it("turns the convex center into a closing concave bow", () => {
+  it("bends the convex center concave while the wings close on the Roman horse", () => {
     const scenario = makeCrescentWing();
-    expect(posAtPhase(scenario, "center", 0)).toEqual({ x: 510, y: 280 });
-    expect(posAtPhase(scenario, "center", 2)).toEqual({ x: 510, y: 290 });
-    expect(posAtPhase(scenario, "center", 3)).toEqual({ x: 510, y: 350 });
-    expect(posAtPhase(scenario, "left", 3)).toEqual({ x: 322, y: 320 });
-    expect(posAtPhase(scenario, "right", 3)).toEqual({ x: 698, y: 320 });
+    expect(posAtPhase(scenario, "b3", 0)).toEqual({ x: 510, y: 365 });
+    expect(posAtPhase(scenario, "b3", 2)).toEqual({ x: 510, y: 425 });
+    expect(posAtPhase(scenario, "m2", 2)).toEqual({ x: 510, y: 389 });
+    expect(posAtPhase(scenario, "b1", 4)).toEqual({ x: 350, y: 400 });
+    expect(posAtPhase(scenario, "b3", 4).y).toBeGreaterThan(posAtPhase(scenario, "b1", 4).y);
+    expect(posAtPhase(scenario, "w1", 4)).toEqual({ x: 122, y: 210 });
+    expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 898, y: 210 });
   });
 
   it("shows one feigned flight and a decisive cut off", () => {
