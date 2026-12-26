@@ -2,7 +2,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
-  GameRoot,
+  Animator,
+  SINGLE_GAME,
   MapFocusButton,
   initialInterfaceState,
   interfaceReducer,
@@ -10,10 +11,7 @@ import {
 } from "./App.jsx";
 
 function renderAnimator() {
-  return renderToStaticMarkup(React.createElement(GameRoot, {
-    selection: { screen: "animator", activeGameId: "custom-battle" },
-    onSelect: function () {},
-  }));
+  return renderToStaticMarkup(React.createElement(Animator, { game: SINGLE_GAME }));
 }
 
 function panelTag(markup, panelId) {

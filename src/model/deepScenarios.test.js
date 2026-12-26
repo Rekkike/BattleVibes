@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { GAMES } from "../games/registry.js";
-import { getDoctrinesForGame } from "../doctrines/registry.js";
+import { DOCTRINES } from "../doctrines/registry.js";
 import { validateDoctrineGeometry } from "../doctrines/geometry.js";
 import {
   W,
@@ -23,6 +22,9 @@ import {
   makeFireAttack,
   makeBlank,
 } from "./deepScenarios.js";
+
+const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
+function getDoctrinesForGame() { return DOCTRINES; }
 
 const EXPECTED = {
   "Hammer and Anvil": {

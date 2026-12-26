@@ -2,8 +2,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
 import { DoctrineLibrary } from "../App.jsx";
-import { GAMES, getGameById } from "../games/registry.js";
-import { getDoctrinesForGame } from "./registry.js";
+import { DOCTRINES } from "./registry.js";
 import { exportDoctrineScenario, replaceScenarioWithDoctrine } from "./loading.js";
 import { makeBlank } from "../model/presets.js";
 
@@ -20,31 +19,26 @@ function findAll(node, predicate, results) {
 }
 
 describe("doctrine library panel", () => {
-  for (const game of GAMES) {
-    it("browses every doctrine and both actions under " + game.name, () => {
-      const doctrines = getDoctrinesForGame(game.id);
-      const markup = renderToStaticMarkup(React.createElement(DoctrineLibrary, {
-        game: game,
-        onLoad: function () {},
-        onExport: function () {},
-      }));
-      expect(markup.match(/data-doctrine-load=/g)).toHaveLength(doctrines.length);
-      expect(markup.match(/data-doctrine-export=/g)).toHaveLength(doctrines.length);
-      for (const entry of doctrines) {
-        expect(markup).toContain(entry.name);
-        expect(markup).toContain(entry.description);
-        expect(markup).toContain("data-doctrine-load=\"" + entry.id + "\"");
-        expect(markup).toContain("data-doctrine-export=\"" + entry.id + "\"");
-      }
-    });
-  }
+  it("browses every doctrine and both actions", () => {
+    const markup = renderToStaticMarkup(React.createElement(DoctrineLibrary, {
+      onLoad: function () {},
+      onExport: function () {},
+    }));
+    expect(markup.match(/data-doctrine-load=/g)).toHaveLength(DOCTRINES.length);
+    expect(markup.match(/data-doctrine-export=/g)).toHaveLength(DOCTRINES.length);
+    for (const entry of DOCTRINES) {
+      expect(markup).toContain(entry.name);
+      expect(markup).toContain(entry.description);
+      expect(markup).toContain("data-doctrine-load=\"" + entry.id + "\"");
+      expect(markup).toContain("data-doctrine-export=\"" + entry.id + "\"");
+    }
+  });
 
   it("does not load on render or direct export, and loads only from the load action", () => {
-    const game = getGameById("custom-battle");
-    const entry = getDoctrinesForGame(game.id)[0];
+    const entry = DOCTRINES[0];
     const onLoad = vi.fn();
     const onExport = vi.fn();
-    const element = DoctrineLibrary({ game: game, onLoad: onLoad, onExport: onExport });
+    const element = DoctrineLibrary({ onLoad: onLoad, onExport: onExport });
     expect(onLoad).not.toHaveBeenCalled();
     expect(onExport).not.toHaveBeenCalled();
     const exportButton = findAll(element, function (node) {
@@ -62,9 +56,7 @@ describe("doctrine library panel", () => {
   });
 
   it("disables direct export while an export is running without disabling load", () => {
-    const game = getGameById("three-kingdoms");
     const element = DoctrineLibrary({
-      game: game,
       onLoad: function () {},
       onExport: function () {},
       exporting: true,
@@ -83,7 +75,7 @@ describe("doctrine library panel", () => {
 describe("doctrine scenario loading", () => {
   it("replaces the scenario only when the load helper is explicitly called", () => {
     const current = makeBlank();
-    const doctrine = getDoctrinesForGame("custom-battle")[2];
+    const doctrine = DOCTRINES[2];
     const loaded = replaceScenarioWithDoctrine(current, doctrine);
     expect(loaded).toEqual(doctrine.make());
     expect(loaded).not.toBe(current);

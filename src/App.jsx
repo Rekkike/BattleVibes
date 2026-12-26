@@ -2,22 +2,15 @@ import React, { useState, useRef, useEffect, useReducer } from "react";
 import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
 import { appendRosterUnitToScenario, appendUnitToScenario } from "./model/placement.js";
 import { ALL_UNIT_TYPES, GENERIC_CARDS, unitTypeFor } from "./model/genericCards.js";
-import { getDoctrinesForGame } from "./doctrines/registry.js";
+import { DOCTRINES } from "./doctrines/registry.js";
 import { exportDoctrineScenario, replaceScenarioWithDoctrine } from "./doctrines/loading.js";
 import { mapTtoF, fToT, buildFrameList } from "./model/timeline.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
-import { drawScene } from "./draw.js";
+import { drawScene, atlasPatternFor } from "./draw.js";
 import { encodeGifFrames, buildNearestLut, rgbaToIndices } from "./gif/index.js";
-import { GAMES, getGameById } from "./games/registry.js";
-import { initialSelection, selectionReducer } from "./games/selection.js";
 import { getMapsForGame } from "./maps/registry.js";
 import { initialMapSelection, mapIdForGame, mapSelectionReducer } from "./maps/selection.js";
-import { FACTIONS } from "./armies/registry.js";
-import { initialArmySelection, armySelectionReducer, getLoadedFaction, getLoadedRoster } from "./armies/selection.js";
-import { factionIdForArmyUnit } from "./armies/tints.js";
-import { getOnlineMapsForGame, getOnlineMapById } from "./onlineMaps/registry.js";
-import { initialOnlineMapSelection, onlineMapIdForGame, onlineMapSelectionReducer } from "./onlineMaps/selection.js";
-import { loadOnlineMapImage } from "./onlineMaps/fetch.js";
+import { initialArmySelection, armySelectionReducer, getLoadedRoster } from "./armies/selection.js";
 import { CUSTOM_MAP_ID, TERRAIN_TYPES, createCustomMap, defaultTerrainShape, addTerrainShape, moveTerrainShape, resizeTerrainShape, restyleTerrainShape, deleteTerrainShape } from "./model/customMap.js";
 import { serializeScenario, parseScenario } from "./model/scenarioJson.js";
 
@@ -30,67 +23,33 @@ function Swatch(props) {
   const fill = own ? "#2563eb" : "#dc2626";
   const dark = own ? "#1e40af" : "#b91c1c";
   const light = own ? "#dbeafe" : "#fee2e2";
-  let extra = null;
-  if (props.type === "spearmen") {
-    extra = [0, 1, 2, 3, 4].map(function (i) {
-      return React.createElement("line", {
-        key: i,
-        x1: i * 10 - 8,
-        y1: 16,
-        x2: i * 10 + 8,
-        y2: 0,
-        stroke: light,
-        strokeWidth: 2,
-      });
-    });
-  } else if (props.type === "archers") {
-    const dots = [];
-    for (let r = 0; r < 2; r++) {
-      for (let c = 0; c < 3; c++) {
-        dots.push(React.createElement("circle", { key: "d" + r + c, cx: 8 + c * 8, cy: 5 + r * 6, r: 1.6, fill: light }));
+  const pattern = atlasPatternFor(props.type);
+  const extra = [];
+  if (pattern === "cross-hatch" || pattern === "diagonal") {
+    for (let i = -16; i < 46; i += 8) {
+      extra.push(React.createElement("line", {
+        key: "a" + i, x1: i, y1: 16, x2: i + 16, y2: 0,
+        stroke: light, strokeWidth: pattern === "cross-hatch" ? 0.8 : 1.2,
+      }));
+      if (pattern === "cross-hatch") {
+        extra.push(React.createElement("line", {
+          key: "b" + i, x1: i, y1: 0, x2: i + 16, y2: 16,
+          stroke: light, strokeWidth: 0.8,
+        }));
       }
     }
-    extra = dots;
-  } else if (props.type === "cavalry") {
-    extra = [0, 1].map(function (i) {
-      const cx = 9 + i * 11;
-      return React.createElement("path", {
-        key: i,
-        d: "M " + (cx - 4) + " 4 L " + (cx + 4) + " 8 L " + (cx - 4) + " 12",
-        stroke: light,
-        strokeWidth: 2,
-        fill: "none",
-      });
-    });
-  } else if (props.type === "axe") {
-    extra = [0, 1].map(function (i) {
-      const cx = 9 + i * 11;
-      return React.createElement("path", {
-        key: i,
-        d: "M " + (cx - 4) + " 4 L " + (cx + 4) + " 12 M " + (cx + 4) + " 4 L " + (cx - 4) + " 12",
-        stroke: light,
-        strokeWidth: 2,
-        fill: "none",
-      });
-    });
-  } else if (props.type === "guard") {
-    extra = [0, 1].map(function (i) {
-      return React.createElement("rect", {
-        key: i,
-        x: 5 + i * 11,
-        y: 4,
-        width: 8,
-        height: 8,
-        fill: "none",
-        stroke: light,
-        strokeWidth: 1.5,
-      });
-    });
+  } else if (pattern === "stipple") {
+    for (let y = 4; y < 16; y += 6) {
+      for (let x = 4; x < 30; x += 7) {
+        extra.push(React.createElement("circle", { key: x + "-" + y, cx: x, cy: y, r: 1, fill: light }));
+      }
+    }
   } else if (props.type === "general") {
-    extra = React.createElement("polygon", {
+    extra.push(React.createElement("polygon", {
+      key: "star",
       points: "15,2 16.4,6.1 20.7,6.2 17.3,8.7 18.5,12.9 15,10.4 11.5,12.9 12.7,8.7 9.3,6.2 13.6,6.1",
       fill: light,
-    });
+    }));
   }
   return React.createElement(
     "svg",
@@ -117,21 +76,14 @@ const PANEL_TABS = [
 
 export const initialInterfaceState = { activePanel: "scenario", mapFocused: false };
 
-export function presetFactory(key, gameId) {
+export const SINGLE_GAME = Object.freeze({ id: "custom-battle", name: "Custom battle" });
+
+export function presetFactory(key) {
   if (key === "hammer") return makeHammerAnvil;
   if (key === "double") return makeDoubleEnvelopment;
   if (key === "blank") return makeBlank;
-  const entry = getDoctrinesForGame(gameId).find(function (doctrine) { return doctrine.id === key; });
+  const entry = DOCTRINES.find(function (doctrine) { return doctrine.id === key; });
   return entry ? entry.make : null;
-}
-
-export function equivalentPresetId(preset, targetGameId) {
-  if (!/^(?:tk|custom)-/.test(preset)) return preset;
-  const suffix = preset.replace(/^(?:tk|custom)-/, "");
-  const entry = getDoctrinesForGame(targetGameId).find(function (doctrine) {
-    return doctrine.id.endsWith("-" + suffix);
-  });
-  return entry ? entry.id : preset;
 }
 
 export function interfaceReducer(state, action) {
@@ -167,66 +119,30 @@ export function MapFocusButton({ focused, disabled, onToggle }) {
   );
 }
 
-export function ArmyPanel({ game, selection, factionChoice, onFactionChoice, onLoad, onAddUnit, side = "own", onSideChange = function () {} }) {
+export function ArmyPanel({ game, selection, onLoad, onAddUnit, side = "own", onSideChange = function () {} }) {
   const roster = getLoadedRoster(game.id, selection);
-  const faction = getLoadedFaction(game.id, selection);
   return (
     <section data-army-panel className={card + " flex flex-col gap-2"}>
       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Army</label>
-      {game.id === "three-kingdoms" && (
-        <div className="flex flex-wrap gap-1.5">
-          <select
-            aria-label="Faction"
-            value={factionChoice}
-            onChange={function (e) { onFactionChoice(e.target.value); }}
-            className={inputCls + " flex-1"}
-          >
-            <option value="">Choose faction</option>
-            {FACTIONS.map(function (entry) {
-              return <option key={entry.id} value={entry.id}>{entry.name}</option>;
-            })}
-          </select>
-          <button
-            onClick={function () { onLoad(game.id, factionChoice); }}
-            disabled={!factionChoice}
-            className={btnPrimary}
-          >
-            Load army
-          </button>
-        </div>
-      )}
-      {game.id === "custom-battle" && roster.length === 0 && (
-        <button onClick={function () { onLoad(game.id, null); }} className={btnPrimary}>Load army</button>
+      {roster.length === 0 && (
+        <button onClick={function () { onLoad(game.id); }} className={btnPrimary}>Load army</button>
       )}
       {roster.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-slate-200 pt-2">
           <div className="flex items-center gap-1.5">
             <label htmlFor="army-side" className="text-xs text-slate-600">Side</label>
-            <select
-              id="army-side"
-              value={side}
-              onChange={function (e) { onSideChange(e.target.value); }}
-              className={inputCls}
-            >
+            <select id="army-side" value={side} onChange={function (e) { onSideChange(e.target.value); }} className={inputCls}>
               <option value="own">Own (blue)</option>
               <option value="enemy">Enemy (red)</option>
             </select>
           </div>
-          <span className="text-xs font-medium text-slate-600">
-            {faction ? faction.name + " roster" : "Custom battle roster"}
-          </span>
+          <span className="text-xs font-medium text-slate-600">Custom battle roster</span>
           {roster.map(function (entry) {
             return (
               <div key={entry.id} className="flex items-center gap-2 text-xs">
                 <span className="font-medium flex-1 truncate">{entry.name}</span>
                 <span className="text-slate-400">{UNIT_TYPES[entry.type].label}</span>
-                <button
-                  data-army-unit={entry.id}
-                  onClick={function () { onAddUnit(entry); }}
-                  className={btn}
-                >
-                  + Add
-                </button>
+                <button data-army-unit={entry.id} onClick={function () { onAddUnit(entry); }} className={btn}>+ Add</button>
               </div>
             );
           })}
@@ -274,8 +190,8 @@ export function GenericCardPanel({ side = "own", onSideChange = function () {}, 
   );
 }
 
-export function DoctrineLibrary({ game, onLoad, onExport, exporting = false }) {
-  const doctrines = getDoctrinesForGame(game.id);
+export function DoctrineLibrary({ onLoad, onExport, exporting = false }) {
+  const doctrines = DOCTRINES;
   return (
     <section data-doctrine-library className={card + " flex flex-col gap-2"}>
       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctrine library</label>
@@ -308,45 +224,6 @@ export function DoctrineLibrary({ game, onLoad, onExport, exporting = false }) {
         })}
       </div>
     </section>
-  );
-}
-
-export function OnlineMapSelector({ game, mapId, onChange }) {
-  const maps = getOnlineMapsForGame(game.id);
-  if (maps.length === 0) return null;
-  return (
-    <div className="flex items-center gap-1.5">
-      <label htmlFor="online-map" className="text-xs font-medium text-slate-600">Online map</label>
-      <select
-        id="online-map"
-        value={mapId || ""}
-        onChange={function (e) { onChange(e.target.value); }}
-        className={inputCls}
-      >
-        <option value="">No online map</option>
-        {maps.map(function (map) {
-          return <option key={map.id} value={map.id}>{map.title}</option>;
-        })}
-      </select>
-    </div>
-  );
-}
-
-export function MapAttribution({ map, status }) {
-  if (!map) return null;
-  return (
-    <aside data-map-attribution className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[11px] text-slate-600">
-      <span className="font-medium text-slate-800">{map.title}</span>
-      <span>{map.author}</span>
-      <a href={map.licenseUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline">{map.license}</a>
-      <a href={map.sourcePageUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline">Source file page</a>
-      {status === "loading" && <span data-map-loading>Loading online map...</span>}
-      {status === "error" && (
-        <span role="alert" data-map-error className="font-medium text-red-700">
-          Online map failed to load. Blank parchment is shown.
-        </span>
-      )}
-    </aside>
   );
 }
 
@@ -487,7 +364,7 @@ export function MapAuthoringPanel({
   );
 }
 
-export function Animator({ game, onSwitchGame }) {
+export function Animator({ game }) {
   const [scenario, setScenario] = useState(makeHammerAnvil);
   const [preset, setPreset] = useState("hammer");
   const [curPhase, setCurPhase] = useState(0);
@@ -506,12 +383,8 @@ export function Animator({ game, onSwitchGame }) {
   const [newUnit, setNewUnit] = useState({ name: "", type: "infantry", side: "own" });
   const [mapSelection, dispatchMapSelection] = useReducer(mapSelectionReducer, initialMapSelection);
   const [armySelection, dispatchArmySelection] = useReducer(armySelectionReducer, initialArmySelection);
-  const [factionChoice, setFactionChoice] = useState("");
   const [armySide, setArmySide] = useState("own");
   const [genericSide, setGenericSide] = useState("own");
-  const [onlineMapSelection, dispatchOnlineMapSelection] = useReducer(onlineMapSelectionReducer, initialOnlineMapSelection);
-  const [onlineImageState, setOnlineImageState] = useState({ status: "idle", mapId: null, image: null });
-  const [unitTints, setUnitTints] = useState({});
   const [mode, setMode] = useState("animate");
   const [terrainKind, setTerrainKind] = useState("water");
   const [selectedTerrainId, setSelectedTerrainId] = useState(null);
@@ -525,12 +398,6 @@ export function Animator({ game, onSwitchGame }) {
 
   const customMapAvailable = !!scenario.customMap;
   const mapId = mapIdForGame(mapSelection, game.id, customMapAvailable);
-  const onlineMapId = onlineMapIdForGame(onlineMapSelection, game.id);
-  const onlineMap = getOnlineMapById(game.id, onlineMapId);
-  const onlineStatus = onlineMap
-    ? (onlineImageState.mapId === onlineMap.id ? onlineImageState.status : "loading")
-    : "idle";
-  const mapImage = onlineMap && onlineStatus === "ready" ? onlineImageState.image : null;
   const nPh = scenario.phases.length;
 
   useEffect(() => {
@@ -544,37 +411,8 @@ export function Animator({ game, onSwitchGame }) {
       curPhase: curPhase,
       gameId: game.id,
       mapId: mapId,
-      onlineMapId: onlineMapId,
-      mapImage: mapImage,
-      unitTints: unitTints,
     });
-  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId, onlineMapId, mapImage, unitTints, mode]);
-
-  useEffect(() => {
-    if (!onlineMap) {
-      setOnlineImageState({ status: "idle", mapId: null, image: null });
-      return;
-    }
-    let active = true;
-    setOnlineImageState({ status: "loading", mapId: onlineMap.id, image: null });
-    const image = loadOnlineMapImage(onlineMap, Image, {
-      onLoad: function (loadedImage) {
-        if (active) {
-          setOnlineImageState({ status: "ready", mapId: onlineMap.id, image: loadedImage });
-        }
-      },
-      onError: function () {
-        if (active) {
-          setOnlineImageState({ status: "error", mapId: onlineMap.id, image: null });
-        }
-      },
-    });
-    return function () {
-      active = false;
-      image.onload = null;
-      image.onerror = null;
-    };
-  }, [onlineMap]);
+  }, [scenario, f, playing, selected, arrowDrag, curPhase, game.id, mapId, mode]);
 
   useEffect(() => {
     if (!playing) return;
@@ -760,21 +598,15 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const addArmyUnit = function (entry) {
-    const id = addRosterUnit(entry, armySide);
-    const factionId = factionIdForArmyUnit(game.id, armySelection, armySide);
-    if (factionId) {
-      setUnitTints(function (prev) {
-        return { ...prev, [id]: factionId };
-      });
-    }
+    addRosterUnit(entry, armySide);
   };
 
   const addGenericUnit = function (entry) {
     addRosterUnit(entry, genericSide);
   };
 
-  const loadArmy = function (gameId, factionId) {
-    dispatchArmySelection({ type: "load-army", gameId: gameId, factionId: factionId });
+  const loadArmy = function (gameId) {
+    dispatchArmySelection({ type: "load-army", gameId: gameId });
   };
 
   const selectCustomMap = function () {
@@ -784,7 +616,6 @@ export function Animator({ game, onSwitchGame }) {
       mapId: CUSTOM_MAP_ID,
       customMapAvailable: true,
     });
-    dispatchOnlineMapSelection({ type: "clear-online-map", gameId: game.id });
   };
 
   const enterAuthorMode = function () {
@@ -891,11 +722,10 @@ export function Animator({ game, onSwitchGame }) {
   };
 
   const applyPreset = function (key) {
-    const make = presetFactory(key, game.id);
+    const make = presetFactory(key);
     if (!make) return;
     const sc = make();
     setScenario(sc);
-    setUnitTints({});
     setSelectedTerrainId(null);
     setPreset(key);
     setCurPhase(0);
@@ -905,16 +735,10 @@ export function Animator({ game, onSwitchGame }) {
     tRef.current = 0;
   };
 
-  const switchGame = function (gameId) {
-    setPreset(function (current) { return equivalentPresetId(current, gameId); });
-    onSwitchGame(gameId);
-  };
-
   const loadDoctrine = function (entry) {
     setScenario(function (prev) {
       return replaceScenarioWithDoctrine(prev, entry);
     });
-    setUnitTints({});
     setSelectedTerrainId(null);
     setPreset("custom");
     setCurPhase(0);
@@ -960,7 +784,7 @@ export function Animator({ game, onSwitchGame }) {
     const lut = buildNearestLut(PALETTE);
     const idxFrames = [];
     for (let i = 0; i < total; i++) {
-      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: exportMapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
+      drawScene(octx, sc, framesF[i], { editor: false, gameId: game.id, mapId: exportMapId });
       const img = octx.getImageData(0, 0, W, H);
       idxFrames.push(rgbaToIndices(img.data, lut));
       setGif({ stage: "render", done: i + 1, total: total });
@@ -999,7 +823,7 @@ export function Animator({ game, onSwitchGame }) {
     off.width = W;
     off.height = H;
     const octx = off.getContext("2d");
-    drawScene(octx, scenario, f, { editor: false, gameId: game.id, mapId: mapId, onlineMapId: onlineMapId, mapImage: mapImage, unitTints: unitTints });
+    drawScene(octx, scenario, f, { editor: false, gameId: game.id, mapId: mapId });
     const a = document.createElement("a");
     a.href = off.toDataURL("image/png");
     a.download = (scenario.title || "tactic").replace(/[^a-z0-9\-_]+/gi, "_") + ".png";
@@ -1026,7 +850,6 @@ export function Animator({ game, onSwitchGame }) {
     try {
       const sc = parseScenario(await file.text());
       setScenario(sc);
-      setUnitTints({});
       setSelectedTerrainId(null);
       setPreset("custom");
       setCurPhase(0);
@@ -1056,19 +879,6 @@ export function Animator({ game, onSwitchGame }) {
         <h1 className="text-xl font-bold tracking-tight">Tactic Animator</h1>
         <span className="text-xs text-slate-500 hidden sm:inline">Battle maneuvers as animated, exportable diagrams</span>
         <div className="flex items-center gap-1.5">
-          <label htmlFor="active-game" className="text-xs font-medium text-slate-600">Game</label>
-          <select
-            id="active-game"
-            value={game.id}
-            onChange={function (e) { switchGame(e.target.value); }}
-            className={inputCls}
-          >
-            {GAMES.map(function (entry) {
-              return <option key={entry.id} value={entry.id}>{entry.name}</option>;
-            })}
-          </select>
-        </div>
-        <div className="flex items-center gap-1.5">
           <label htmlFor="battle-map" className="text-xs font-medium text-slate-600">Map</label>
           <select
             id="battle-map"
@@ -1080,30 +890,18 @@ export function Animator({ game, onSwitchGame }) {
                 mapId: e.target.value,
                 customMapAvailable: customMapAvailable,
               });
-              dispatchOnlineMapSelection({ type: "clear-online-map", gameId: game.id });
             }}
             className={inputCls}
           >
             <MapSelectionOptions game={game} customMapAvailable={customMapAvailable} />
           </select>
         </div>
-        <OnlineMapSelector
-          game={game}
-          mapId={onlineMapId}
-          onChange={function (value) {
-            dispatchOnlineMapSelection({
-              type: value ? "load-online-map" : "clear-online-map",
-              gameId: game.id,
-              mapId: value,
-            });
-          }}
-        />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <select data-preset-selector value={preset} onChange={function (e) { applyPreset(e.target.value); }} className={inputCls}>
             <option value="hammer">Preset: Hammer and Anvil</option>
             <option value="double">Preset: Double Envelopment</option>
             <option value="blank">Preset: Blank canvas</option>
-            {getDoctrinesForGame(game.id).slice(2).map(function (entry) {
+            {DOCTRINES.slice(2).map(function (entry) {
               return <option key={entry.id} value={entry.id}>Preset: {entry.name}</option>;
             })}
             {preset === "custom" && <option value="custom">Custom scenario</option>}
@@ -1115,8 +913,6 @@ export function Animator({ game, onSwitchGame }) {
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={loadJsonFile} />
         </div>
       </header>
-
-      <MapAttribution map={onlineMap} status={onlineStatus} />
 
       {gif && (
         <div className="flex items-center gap-3 text-xs bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2">
@@ -1283,7 +1079,6 @@ export function Animator({ game, onSwitchGame }) {
                 className={interfaceState.activePanel === "doctrines" ? "flex flex-col gap-4" : "hidden"}
               >
                 <DoctrineLibrary
-                  game={game}
                   onLoad={loadDoctrine}
                   onExport={exportDoctrine}
                   exporting={!!gif}
@@ -1298,22 +1093,20 @@ export function Animator({ game, onSwitchGame }) {
                 hidden={interfaceState.activePanel !== "forces"}
                 className={interfaceState.activePanel === "forces" ? "flex flex-col gap-4" : "hidden"}
               >
-          <ArmyPanel
-            game={game}
-            selection={armySelection}
-            factionChoice={factionChoice}
-            onFactionChoice={setFactionChoice}
-            onLoad={loadArmy}
-            onAddUnit={addArmyUnit}
-            side={armySide}
-            onSideChange={setArmySide}
-          />
+                <ArmyPanel
+                  game={game}
+                  selection={armySelection}
+                  onLoad={loadArmy}
+                  onAddUnit={addArmyUnit}
+                  side={armySide}
+                  onSideChange={setArmySide}
+                />
 
-          <GenericCardPanel
-            side={genericSide}
-            onSideChange={setGenericSide}
-            onAddUnit={addGenericUnit}
-          />
+                <GenericCardPanel
+                  side={genericSide}
+                  onSideChange={setGenericSide}
+                  onAddUnit={addGenericUnit}
+                />
               </div>
 
               <div
@@ -1324,21 +1117,21 @@ export function Animator({ game, onSwitchGame }) {
                 hidden={interfaceState.activePanel !== "scenario"}
                 className={interfaceState.activePanel === "scenario" ? "flex flex-col gap-4" : "hidden"}
               >
-          <div className={card + " flex flex-col gap-2"}>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</label>
-            <input
-              value={scenario.title}
-              onChange={function (e) { setScenario(function (prev) { return { ...prev, title: e.target.value }; }); }}
-              className={inputCls}
-            />
-          </div>
+                <div className={card + " flex flex-col gap-2"}>
+                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</label>
+                  <input
+                    value={scenario.title}
+                    onChange={function (e) { setScenario(function (prev) { return { ...prev, title: e.target.value }; }); }}
+                    className={inputCls}
+                  />
+                </div>
 
-          <div className={card + " flex flex-col gap-2"}>
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Phases</label>
-              <div className="flex gap-1">
-                <button onClick={addPhase} className={btn}>+ Phase</button>
-                <button onClick={function () { deletePhase(curPhase); }} disabled={nPh <= 1} className={btn}>Delete</button>
+                <div className={card + " flex flex-col gap-2"}>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Phases</label>
+                    <div className="flex gap-1">
+                      <button onClick={addPhase} className={btn}>+ Phase</button>
+                      <button onClick={function () { deletePhase(curPhase); }} disabled={nPh <= 1} className={btn}>Delete</button>
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -1508,48 +1301,6 @@ export function Animator({ game, onSwitchGame }) {
   );
 }
 
-function GameSelector({ onSelect }) {
-  return (
-    <main className="min-h-screen bg-slate-100 text-slate-900 flex items-center justify-center p-4 md:p-6">
-      <div className="w-full max-w-2xl flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">BattleVibes</h1>
-          <p className="mt-1 text-sm text-slate-600">Select a game to open the tactic animator.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {GAMES.map(function (entry) {
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                data-game-id={entry.id}
-                onClick={function () { onSelect(entry.id); }}
-                className={card + " text-left transition hover:border-blue-500 hover:shadow-md"}
-              >
-                <span className="block text-base font-semibold">{entry.name}</span>
-                <span className="mt-2 block text-xs leading-relaxed text-slate-600">{entry.description}</span>
-                <span className="mt-4 inline-block text-xs font-semibold text-blue-600">Open animator</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </main>
-  );
-}
-
-export function GameRoot({ selection, onSelect }) {
-  const activeGame = getGameById(selection.activeGameId);
-  if (selection.screen === "selector" || !activeGame) {
-    return <GameSelector onSelect={onSelect} />;
-  }
-  return <Animator game={activeGame} onSwitchGame={onSelect} />;
-}
-
 export default function App() {
-  const [selection, dispatch] = useReducer(selectionReducer, initialSelection);
-  const selectGame = function (gameId) {
-    dispatch({ type: "select-game", gameId: gameId });
-  };
-  return <GameRoot selection={selection} onSelect={selectGame} />;
+  return <Animator game={SINGLE_GAME} />;
 }

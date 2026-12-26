@@ -1,18 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { DEFAULT_MAP_ID, MAPS_BY_GAME, getMapById, getMapsForGame } from "./registry.js";
-import { initialMapSelection, mapIdForGame, mapSelectionReducer } from "./selection.js";
+import { initialMapSelection, mapIdForGame } from "./selection.js";
 import { PALETTE } from "../model/scenario.js";
-
-const EXPECTED_LIBRARIES = {
-  "custom-battle": [
-    { id: "parchment", name: "Blank parchment" },
-  ],
-  "three-kingdoms": [
-    { id: "parchment", name: "Blank parchment" },
-    { id: "guandu-plain", name: "Guandu Plain" },
-    { id: "chi-bi-river", name: "Chi Bi River" },
-  ],
-};
 
 function idsAndNames(maps) {
   return maps.map(function (map) {
@@ -20,12 +9,12 @@ function idsAndNames(maps) {
   });
 }
 
-describe("per-game map libraries", () => {
-  it("pins the chosen ids and names for each game", () => {
-    expect(Object.keys(MAPS_BY_GAME).sort()).toEqual(["custom-battle", "three-kingdoms"]);
-    for (const gameId of Object.keys(EXPECTED_LIBRARIES)) {
-      expect(idsAndNames(getMapsForGame(gameId))).toEqual(EXPECTED_LIBRARIES[gameId]);
-    }
+describe("single-game map library", () => {
+  it("pins only the shared custom-battle parchment entry", () => {
+    expect(Object.keys(MAPS_BY_GAME)).toEqual(["custom-battle"]);
+    expect(idsAndNames(getMapsForGame("custom-battle"))).toEqual([
+      { id: "parchment", name: "Blank parchment" },
+    ]);
     expect(getMapsForGame("missing-game")).toEqual([]);
   });
 
@@ -45,61 +34,10 @@ describe("per-game map libraries", () => {
     }
   });
 
-  it("provides the blank parchment default under both games", () => {
+  it("provides the blank parchment default", () => {
     expect(DEFAULT_MAP_ID).toBe("parchment");
-    for (const gameId of Object.keys(EXPECTED_LIBRARIES)) {
-      expect(getMapById(gameId, DEFAULT_MAP_ID).name).toBe("Blank parchment");
-      expect(mapIdForGame(initialMapSelection, gameId)).toBe(DEFAULT_MAP_ID);
-    }
-    expect(getMapById("three-kingdoms", "missing-map")).toBeNull();
-  });
-});
-
-describe("map loading state", () => {
-  it("changes only the background selection for the active game", () => {
-    const loaded = mapSelectionReducer(initialMapSelection, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "guandu-plain",
-    });
-    expect(loaded).toEqual({ "three-kingdoms": "guandu-plain" });
-    expect(initialMapSelection).toEqual({});
-    expect(mapIdForGame(loaded, "three-kingdoms")).toBe("guandu-plain");
-    expect(mapIdForGame(loaded, "custom-battle")).toBe("parchment");
-  });
-
-  it("remembers maps independently when switching games", () => {
-    const tk = mapSelectionReducer(initialMapSelection, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "chi-bi-river",
-    });
-    const both = mapSelectionReducer(tk, {
-      type: "load-map",
-      gameId: "custom-battle",
-      mapId: "parchment",
-    });
-    expect(mapIdForGame(both, "three-kingdoms")).toBe("chi-bi-river");
-    expect(mapIdForGame(both, "custom-battle")).toBe("parchment");
-    expect(tk).toEqual({ "three-kingdoms": "chi-bi-river" });
-  });
-
-  it("ignores unknown maps, games, and actions without partial updates", () => {
-    const loaded = mapSelectionReducer(initialMapSelection, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "guandu-plain",
-    });
-    expect(mapSelectionReducer(loaded, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "missing-map",
-    })).toBe(loaded);
-    expect(mapSelectionReducer(loaded, {
-      type: "load-map",
-      gameId: "missing-game",
-      mapId: "parchment",
-    })).toBe(loaded);
-    expect(mapSelectionReducer(loaded, { type: "unknown" })).toBe(loaded);
+    expect(getMapById("custom-battle", DEFAULT_MAP_ID).name).toBe("Blank parchment");
+    expect(mapIdForGame(initialMapSelection, "custom-battle")).toBe(DEFAULT_MAP_ID);
+    expect(getMapById("custom-battle", "missing-map")).toBeNull();
   });
 });

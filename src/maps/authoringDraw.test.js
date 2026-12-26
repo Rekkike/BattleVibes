@@ -45,8 +45,8 @@ describe("authored map background rendering", () => {
   it("renders an empty authored map exactly like blank parchment", () => {
     const authored = recordingContext();
     const parchment = recordingContext();
-    drawMapBackground(authored.ctx, "three-kingdoms", CUSTOM_MAP_ID, null, { version: 1, shapes: [] });
-    drawMapBackground(parchment.ctx, "three-kingdoms", "parchment");
+    drawMapBackground(authored.ctx, "custom-battle", CUSTOM_MAP_ID, { version: 1, shapes: [] });
+    drawMapBackground(parchment.ctx, "custom-battle", "parchment");
     expect(authored.log).toEqual(parchment.log);
   });
 
@@ -54,7 +54,7 @@ describe("authored map background rendering", () => {
     it("renders " + kind + " with pinned palette colors beneath the grid", () => {
       const recording = recordingContext();
       const style = TERRAIN_TYPES[kind];
-      drawMapBackground(recording.ctx, "three-kingdoms", CUSTOM_MAP_ID, null, customMapWith(kind));
+      drawMapBackground(recording.ctx, "custom-battle", CUSTOM_MAP_ID, customMapWith(kind));
       expect(recording.log).toContainEqual(["set", "fillStyle", style.fill]);
       expect(recording.log).toContainEqual(["fillRect", 10, 20, 100, 50]);
       if (style.stroke) {
@@ -85,7 +85,7 @@ describe("authored map background rendering", () => {
         { id: "second", kind: "field", x: 30, y: 40, width: 100, height: 50 },
       ],
     };
-    drawMapBackground(recording.ctx, "custom-battle", CUSTOM_MAP_ID, null, customMap);
+    drawMapBackground(recording.ctx, "custom-battle", CUSTOM_MAP_ID, customMap);
     const rectangles = recording.log.filter(function (entry) { return entry[0] === "fillRect"; });
     expect(rectangles).toEqual([
       ["fillRect", 0, 0, W, H],
@@ -102,19 +102,9 @@ describe("authored map background rendering", () => {
   it("falls back to parchment for invalid authored data", () => {
     const invalid = recordingContext();
     const parchment = recordingContext();
-    drawMapBackground(invalid.ctx, "three-kingdoms", CUSTOM_MAP_ID, null, { shapes: "invalid" });
-    drawMapBackground(parchment.ctx, "three-kingdoms", "parchment");
+    drawMapBackground(invalid.ctx, "custom-battle", CUSTOM_MAP_ID, { shapes: "invalid" });
+    drawMapBackground(parchment.ctx, "custom-battle", "parchment");
     expect(invalid.log).toEqual(parchment.log);
-  });
-
-  it("keeps online map rendering unchanged and prior to authored rendering", () => {
-    const withAuthored = recordingContext();
-    const withoutAuthored = recordingContext();
-    const online = { id: "red-cliffs-208", image: null };
-    drawMapBackground(withAuthored.ctx, "three-kingdoms", CUSTOM_MAP_ID, online, customMapWith("field"));
-    drawMapBackground(withoutAuthored.ctx, "three-kingdoms", CUSTOM_MAP_ID, online, null);
-    expect(withAuthored.log).toEqual(withoutAuthored.log);
-    expect(withAuthored.log).not.toContainEqual(["fillRect", 10, 20, 100, 50]);
   });
 
   it("does not change fixed-map scene calls merely because a custom map exists", () => {
@@ -122,8 +112,8 @@ describe("authored map background rendering", () => {
     const withMap = createCustomMap(base);
     const original = recordingContext();
     const fixed = recordingContext();
-    drawScene(original.ctx, base, 1.5, { gameId: "three-kingdoms", mapId: "guandu-plain" });
-    drawScene(fixed.ctx, withMap, 1.5, { gameId: "three-kingdoms", mapId: "guandu-plain" });
+    drawScene(original.ctx, base, 1.5, { gameId: "custom-battle", mapId: "parchment" });
+    drawScene(fixed.ctx, withMap, 1.5, { gameId: "custom-battle", mapId: "parchment" });
     expect(fixed.log).toEqual(original.log);
   });
 
@@ -133,7 +123,7 @@ describe("authored map background rendering", () => {
       defaultTerrainShape("terrain", "water", 0),
     );
     const recording = recordingContext();
-    drawScene(recording.ctx, scenario, 0, { gameId: "three-kingdoms", mapId: CUSTOM_MAP_ID });
+    drawScene(recording.ctx, scenario, 0, { gameId: "custom-battle", mapId: CUSTOM_MAP_ID });
     const shapeIndex = recording.log.findIndex(function (entry) {
       return entry[0] === "fillRect" && entry[1] === 72 && entry[2] === 72;
     });

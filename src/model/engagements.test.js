@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GAMES } from "../games/registry.js";
-import { getDoctrinesForGame } from "../doctrines/registry.js";
+import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+
+const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
+function getDoctrinesForGame() { return DOCTRINES; }
 
 function arrowLength(arrow) {
   return Math.hypot(arrow.x2 - arrow.x1, arrow.y2 - arrow.y1);

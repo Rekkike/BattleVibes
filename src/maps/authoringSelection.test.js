@@ -11,15 +11,13 @@ function loadCustom(gameId, available) {
   });
 }
 
-describe("authored map selection", () => {
+describe("authored map selection in the single game", () => {
   it("accepts the custom entry only when the active scenario carries an authored map", () => {
-    expect(loadCustom("three-kingdoms", false)).toBe(initialMapSelection);
     expect(loadCustom("custom-battle", false)).toBe(initialMapSelection);
-    const loaded = loadCustom("three-kingdoms", true);
-    expect(loaded).toEqual({ "three-kingdoms": CUSTOM_MAP_ID });
-    expect(mapIdForGame(loaded, "three-kingdoms", true)).toBe(CUSTOM_MAP_ID);
-    expect(mapIdForGame(loaded, "three-kingdoms", false)).toBe("parchment");
-    expect(mapIdForGame(loaded, "custom-battle", true)).toBe("parchment");
+    const loaded = loadCustom("custom-battle", true);
+    expect(loaded).toEqual({ "custom-battle": CUSTOM_MAP_ID });
+    expect(mapIdForGame(loaded, "custom-battle", true)).toBe(CUSTOM_MAP_ID);
+    expect(mapIdForGame(loaded, "custom-battle", false)).toBe("parchment");
   });
 
   it("rejects custom selection for an unknown game without partial updates", () => {
@@ -27,34 +25,15 @@ describe("authored map selection", () => {
     expect(mapIdForGame({ "missing-game": CUSTOM_MAP_ID }, "missing-game", true)).toBe("parchment");
   });
 
-  it("keeps fixed maps available before and after custom selection", () => {
-    const custom = loadCustom("three-kingdoms", true);
-    const fixed = mapSelectionReducer(custom, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "guandu-plain",
-      customMapAvailable: true,
-    });
-    expect(mapIdForGame(fixed, "three-kingdoms", true)).toBe("guandu-plain");
+  it("keeps parchment available before and after custom selection", () => {
+    const custom = loadCustom("custom-battle", true);
     const parchment = mapSelectionReducer(custom, {
-      type: "load-map",
-      gameId: "three-kingdoms",
-      mapId: "parchment",
-      customMapAvailable: true,
-    });
-    expect(parchment).toEqual({ "three-kingdoms": "parchment" });
-    expect(mapIdForGame(parchment, "three-kingdoms", true)).toBe("parchment");
-  });
-
-  it("remembers custom and fixed selections independently by game", () => {
-    const custom = loadCustom("three-kingdoms", true);
-    const both = mapSelectionReducer(custom, {
       type: "load-map",
       gameId: "custom-battle",
       mapId: "parchment",
       customMapAvailable: true,
     });
-    expect(mapIdForGame(both, "three-kingdoms", true)).toBe(CUSTOM_MAP_ID);
-    expect(mapIdForGame(both, "custom-battle", true)).toBe("parchment");
+    expect(parchment).toEqual({ "custom-battle": "parchment" });
+    expect(mapIdForGame(parchment, "custom-battle", true)).toBe("parchment");
   });
 });

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { appendRosterUnitToScenario, appendUnitToScenario } from "../model/placement.js";
 import { UNIT_TYPES, unitPos, posAtPhase, arrowGeom } from "../model/scenario.js";
 import { makeHammerAnvil } from "../model/presets.js";
-import { CUSTOM_ROSTER, FACTIONS } from "./registry.js";
+import { CUSTOM_ROSTER } from "./registry.js";
 
 function expectOrdinaryOwnUnit(entry) {
   const base = makeHammerAnvil();
@@ -33,12 +33,6 @@ function expectOrdinaryOwnUnit(entry) {
 }
 
 describe("army unit placement integration", () => {
-  for (const faction of FACTIONS) {
-    it("adds every " + faction.name + " roster unit as an ordinary own unit", () => {
-      for (const entry of faction.roster) expectOrdinaryOwnUnit(entry);
-    });
-  }
-
   it("adds every Custom battle roster unit with the same behavior", () => {
     for (const entry of CUSTOM_ROSTER) expectOrdinaryOwnUnit(entry);
   });
