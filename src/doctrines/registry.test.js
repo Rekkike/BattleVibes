@@ -50,7 +50,7 @@ describe("per-game doctrine library", () => {
       expect(getDoctrineById(game.id, "missing-doctrine")).toBeNull();
     });
 
-    it("preserves the corrected deep preset operations under " + game.name, () => {
+    it("preserves the focused deep preset operations under " + game.name, () => {
       const doctrines = getDoctrinesForGame(game.id);
       const hammer = doctrines[0].make();
       const double = doctrines[1].make();
@@ -60,62 +60,58 @@ describe("per-game doctrine library", () => {
       expect(doctrines[3].make).toBe(makeCrescentWing);
       expect(hammer).toEqual(makeHammerAnvil());
       expect(double).toEqual(makeDoubleEnvelopment());
+      expect(hammer.units).toHaveLength(3);
+      expect(hammer.phases[0].units.bi).toEqual({ x: 510, y: 390 });
       expect(hammer.phases[0].units.cl).toEqual({ x: 160, y: 420 });
-      expect(hammer.phases[0].units.cr).toEqual({ x: 860, y: 420 });
       expect(hammer.phases[2].units.cl).toEqual({ x: 100, y: 240 });
-      expect(hammer.phases[2].units.cr).toEqual({ x: 960, y: 240 });
       expect(hammer.phases[3].units.cl).toEqual({ x: 100, y: 80 });
-      expect(hammer.phases[3].units.cr).toEqual({ x: 960, y: 80 });
-      expect(hammer.phases[4].units.cl).toEqual({ x: 450, y: 125 });
-      expect(hammer.phases[4].units.cr).toEqual({ x: 570, y: 125 });
-      expect(hammer.phases[2].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
-      expect(hammer.phases[3].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["1", "1"]);
-      expect(hammer.phases[4].arrows.slice(0, 2).map(function (arrow) { return arrow.label; })).toEqual(["2", "2"]);
+      expect(hammer.phases[4].units.cl).toEqual({ x: 510, y: 260 });
+      expect(hammer.phases[4].units.bi).toEqual({ x: 510, y: 300 });
+      expect(hammer.phases[2].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["", "1"]);
+      expect(hammer.phases[3].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["", "1"]);
+      expect(hammer.phases[4].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).map(function (arrow) { return arrow.label; })).toEqual(["2", "2"]);
       expect(double.phases[0].units.lc).toEqual({ x: 140, y: 450 });
-      expect(double.phases[0].units.rc).toEqual({ x: 880, y: 450 });
-      expect(double.phases[1].units.lw).toEqual({ x: 220, y: 300 });
-      expect(double.phases[1].units.rw).toEqual({ x: 800, y: 300 });
-      expect(double.phases[1].units.lc).toEqual({ x: 100, y: 300 });
-      expect(double.phases[1].units.rc).toEqual({ x: 920, y: 300 });
-      expect(double.phases[2].units.lw).toEqual({ x: 120, y: 180 });
-      expect(double.phases[2].units.rw).toEqual({ x: 900, y: 180 });
-      expect(double.phases[4].units.lw).toEqual({ x: 400, y: 120 });
-      expect(double.phases[4].units.rw).toEqual({ x: 620, y: 120 });
-      expect(double.phases[4].units.lc).toEqual({ x: 450, y: 60 });
-      expect(double.phases[4].units.rc).toEqual({ x: 570, y: 60 });
+      expect(double.phases[1].units.lw).toEqual({ x: 330, y: 360 });
+      expect(double.phases[1].units.rw).toEqual({ x: 690, y: 360 });
+      expect(double.phases[2].units.lw).toEqual({ x: 220, y: 300 });
+      expect(double.phases[2].units.rw).toEqual({ x: 800, y: 300 });
+      expect(double.phases[2].units.lc).toEqual({ x: 80, y: 100 });
+      expect(double.phases[3].units.lc).toEqual({ x: 500, y: 70 });
+      expect(double.phases[4].units.lw).toEqual({ x: 334, y: 320 });
+      expect(double.phases[4].units.rw).toEqual({ x: 686, y: 320 });
+      expect(double.phases[4].units.lc).toEqual({ x: 510, y: 320 });
       expect(double.phases[1].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).every(function (arrow) { return arrow.label === "1"; })).toBe(true);
       expect(double.phases[4].arrows.filter(function (arrow) { return arrow.style !== "enemy"; }).every(function (arrow) { return arrow.label === "2"; })).toBe(true);
     });
   }
 
-  it("pins the additional deep doctrine phase sequences and key waypoints", () => {
+  it("pins the additional focused doctrine phase sequences and key waypoints", () => {
     const reserve = makeReserveCountercharge();
     expect(reserve.title).toBe("Reserve Countercharge");
     expect(reserve.phases.map(function (phase) { return phase.name; })).toEqual([
       "Deployment",
-      "Advance and flank",
-      "Reserve rises",
-      "Reserve crosses rear",
+      "Fix the front",
+      "Reserve passes through",
       "Countercharge",
     ]);
-    expect(reserve.phases[0].units.reserve).toEqual({ x: 140, y: 510 });
-    expect(reserve.phases[1].units.reserve).toEqual({ x: 900, y: 510 });
-    expect(reserve.phases[2].units.reserve).toEqual({ x: 940, y: 300 });
-    expect(reserve.phases[3].units.reserve).toEqual({ x: 940, y: 70 });
-    expect(reserve.phases[4].units.reserve).toEqual({ x: 800, y: 120 });
+    expect(reserve.phases[0].units.reserve).toEqual({ x: 510, y: 480 });
+    expect(reserve.phases[1].units.reserve).toEqual({ x: 510, y: 430 });
+    expect(reserve.phases[2].units.reserve).toEqual({ x: 610, y: 340 });
+    expect(reserve.phases[3].units.reserve).toEqual({ x: 670, y: 310 });
     const crescent = makeCrescentWing();
     expect(crescent.title).toBe("Crescent Wing");
     expect(crescent.phases.map(function (phase) { return phase.name; })).toEqual([
       "Deployment",
-      "Wings advance",
+      "Convex center",
+      "Controlled yield",
       "Crescent closes",
-      "Crescent strike",
     ]);
-    expect(crescent.phases[1].units.left).toEqual({ x: 250, y: 320 });
-    expect(crescent.phases[1].units.right).toEqual({ x: 770, y: 320 });
-    expect(crescent.phases[2].units.center).toEqual({ x: 510, y: 260 });
-    expect(crescent.phases[2].units.left).toEqual({ x: 330, y: 250 });
-    expect(crescent.phases[2].units.right).toEqual({ x: 690, y: 250 });
+    expect(crescent.phases[1].units.left).toEqual({ x: 330, y: 350 });
+    expect(crescent.phases[1].units.right).toEqual({ x: 690, y: 350 });
+    expect(crescent.phases[2].units.center).toEqual({ x: 510, y: 390 });
+    expect(crescent.phases[2].units.left).toEqual({ x: 280, y: 300 });
+    expect(crescent.phases[2].units.right).toEqual({ x: 740, y: 300 });
+    expect(crescent.phases[3].units.center).toEqual({ x: 510, y: 400 });
     expect(makeReserveCountercharge()).not.toBe(reserve);
     expect(makeCrescentWing()).not.toBe(crescent);
   });
