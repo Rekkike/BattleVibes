@@ -44,12 +44,12 @@ const EXPECTED = {
     maneuvers: 8,
   },
   "Reserve Countercharge": {
-    units: 4,
-    roster: ["own-inf", "reserve", "enemy-inf", "enemy-right"],
-    digest: "66e174894f211b9bde635ee196171b1d5a78b6394ef85905b7aa676772cd07cf",
-    phases: ["Deployment", "Fix the front", "Dragoons ride the flank", "Countercharge"],
-    arrows: 11,
-    maneuvers: 2,
+    units: 30,
+    roster: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "frederick", "rw1", "rw2", "d1", "d2", "lw1", "lw2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "sx1", "sx2", "wh1", "wh2", "wh3", "wh4"],
+    digest: "320998e4f9dcc11f500ca5c8c2a86f5268ea1ad158ca25390e6010901d6cbd18",
+    phases: ["Deployment", "The line fixes the center", "The dragoons ride the flank", "The Bayreuth countercharge"],
+    arrows: 19,
+    maneuvers: 3,
   },
   "Crescent Wing": {
     units: 6,
@@ -190,13 +190,15 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 320 });
   });
 
-  it("rides the reserve through the outer lane before its countercharge", () => {
+  it("rides the Bayreuth dragoons around the flank before the countercharge", () => {
     const scenario = makeReserveCountercharge();
-    expect(posAtPhase(scenario, "reserve", 1)).toEqual({ x: 600, y: 470 });
-    expect(posAtPhase(scenario, "reserve", 2)).toEqual({ x: 900, y: 260 });
-    expect(posAtPhase(scenario, "reserve", 3)).toEqual({ x: 778, y: 280 });
-    expect(posAtPhase(scenario, "own-inf", 3)).toEqual({ x: 510, y: 360 });
-    expect(posAtPhase(scenario, "enemy-right", 3)).toEqual({ x: 710, y: 280 });
+    expect(posAtPhase(scenario, "d1", 1)).toEqual({ x: 990, y: 450 });
+    expect(posAtPhase(scenario, "d1", 2)).toEqual({ x: 990, y: 210 });
+    expect(posAtPhase(scenario, "d1", 3)).toEqual({ x: 902, y: 210 });
+    expect(posAtPhase(scenario, "d2", 2)).toEqual({ x: 770, y: 310 });
+    expect(posAtPhase(scenario, "d2", 3)).toEqual({ x: 838, y: 310 });
+    expect(posAtPhase(scenario, "l1", 3)).toEqual({ x: 270, y: 246 });
+    expect(posAtPhase(scenario, "a8", 3)).toEqual({ x: 830, y: 210 });
   });
 
   it("turns the convex center into a closing concave bow", () => {
