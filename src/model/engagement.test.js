@@ -97,7 +97,7 @@ const FINAL_PAIRS = {
   "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7", "af1/r1", "af2/r5"],
   "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/sx1", "d2/sx2", "lw1/wh1", "lw2/wh2"],
   "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/m1", "w2/m5", "w3/m8", "w4/m4"],
-  "Feigned Retreat": ["n1/f3", "n2/h1", "n3/h2", "n4/h3", "n5/h4", "n6/h5"],
+  "Feigned Retreat": ["n3/h1", "n4/h2", "n1/f2", "n2/f3", "n5/f4", "n6/f5", "k4/h3", "k2/h4", "k3/h5", "k1/f1"],
   "Oblique Order": ["fi1/a9", "fi2/a10", "o1/a1"],
   Ambush: ["c2/rm3", "c3/rm2", "c4/rm7", "c5/rm8", "k1/flaminius"],
   "Fire Attack": ["h1/f6", "h2/f5", "m1/f7", "m2/f8"],

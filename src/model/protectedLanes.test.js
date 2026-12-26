@@ -147,17 +147,20 @@ const CASES = [
   {
     name: "Feigned Retreat",
     lane: "feigned flight and the turn upon the pursuers",
-    contactPairs: [["n3", "h2"], ["n4", "h3"], ["n5", "h4"], ["n6", "h5"], ["n1", "f3"], ["n2", "h1"]],
-    unpairedEnemyIds: ["h6", "f1", "f2", "f4", "f5", "f6", "harold"],
+    contactPairs: [["n3", "h1"], ["n4", "h2"], ["n1", "f2"], ["n2", "f3"], ["n5", "f4"], ["n6", "f5"], ["k4", "h3"], ["k2", "h4"], ["k3", "h5"], ["k1", "f1"]],
+    unpairedEnemyIds: ["h6", "f6", "harold"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(27);
-      expectOutsideRectangle(scenario, [2, 3, 4], ["f1", "f2", "f4", "f5", "f6", "h6"], { minX: 240, maxX: 400, minY: 300, maxY: 460 });
-      expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([420, 330, 430, 346, 346]);
-      expect(positions(scenario, "f3").map(function (point) { return point.y; })).toEqual([210, 210, 310, 310, 310]);
-      expect(finalPosition(scenario, "n1")).toEqual({ x: 270, y: 346 });
-      expect(finalPosition(scenario, "n2")).toEqual({ x: 350, y: 376 });
-      expect(finalPosition(scenario, "n3")).toEqual({ x: 430, y: 276 });
-      expect(finalPosition(scenario, "k1")).toEqual({ x: 110, y: 330 });
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["h1", "h2", "h3", "h4", "h5", "h6"], { minX: 300, maxX: 800, minY: 230, maxY: 540 });
+      expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([410, 330, 480, 396, 396]);
+      expect(positions(scenario, "f2").map(function (point) { return point.y; })).toEqual([210, 210, 360, 360, 360]);
+      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+      expect(finalPosition(scenario, "n1")).toEqual({ x: 190, y: 396 });
+      expect(finalPosition(scenario, "n5")).toEqual({ x: 830, y: 396 });
+      expect(finalPosition(scenario, "f1")).toEqual({ x: 110, y: 510 });
+      expect(finalPosition(scenario, "k2")).toEqual({ x: 590, y: 245 });
+      expect(finalPosition(scenario, "k1")).toEqual({ x: 178, y: 502 });
+      expect(finalPosition(scenario, "n3")).toEqual({ x: 350, y: 246 });
     },
   },
   {

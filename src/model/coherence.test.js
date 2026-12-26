@@ -172,6 +172,39 @@ const COHERENCE = {
     rearBoundExceptions: [],
     lateralExceptions: [],
   },
+  "Feigned Retreat": {
+    strikePhase: 5,
+    strokeArrows: ["feigned-4-k2", "feigned-4-k3", "feigned-4-k4"],
+    bodies: [
+      { kind: "in-step", ids: ["n1", "n2"], mirror: false },
+      { kind: "in-step", ids: ["n5", "n6"], mirror: false },
+      { kind: "in-step", ids: ["k2", "k3", "k4"], mirror: false },
+    ],
+    lines: [
+      { ids: ["h1", "h2", "h3", "h4", "h5", "h6"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["n3", "n4"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["f2", "f3"], axis: "y", maxDrift: 20, bendPhases: [] },
+    ],
+    stations: [
+      { id: "h1", quietFrom: 2 },
+      { id: "h2", quietFrom: 2 },
+      { id: "h3", quietFrom: 2 },
+      { id: "h4", quietFrom: 2 },
+      { id: "h5", quietFrom: 2 },
+      { id: "h6", quietFrom: 2 },
+      { id: "harold", quietFrom: 2 },
+      { id: "f6", quietFrom: 2 },
+      { id: "f2", quietFrom: 4 },
+      { id: "f3", quietFrom: 4 },
+      { id: "f1", quietFrom: 5 },
+      { id: "f4", quietFrom: 5 },
+      { id: "f5", quietFrom: 5 },
+    ],
+    pressPairs: [],
+    advancing: [],
+    rearBoundExceptions: ["f1"],
+    lateralExceptions: [],
+  },
 };
 
 function rectangleMetric(scenario, aId, bId, phaseIndex) {

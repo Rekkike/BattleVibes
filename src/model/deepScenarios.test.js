@@ -62,9 +62,9 @@ const EXPECTED = {
   "Feigned Retreat": {
     units: 27,
     roster: ["n1", "n2", "n3", "n4", "n5", "n6", "a1", "a2", "a3", "k1", "k2", "k3", "k4", "william", "h1", "h2", "h3", "h4", "h5", "h6", "f1", "f2", "f3", "f4", "f5", "f6", "harold"],
-    digest: "1f13cf6c927a18fa692a4c9d3b42a1d975485694e0be5464ef0016d7d9656494",
+    digest: "48e9e527e9b85cce5dad651ab4175518c7891ef2c8f0c5728560c7b13fffe8a5",
     phases: ["Deployment", "The assaults break on the wall", "The Bretons feign flight", "The turn upon the pursuers", "The final assault"],
-    arrows: 30,
+    arrows: 22,
     maneuvers: 6,
   },
   "Oblique Order": {
@@ -220,14 +220,15 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "m5", 4)).toEqual({ x: 430, y: 280 });
   });
 
-  it("feigns the Breton flight, draws the pursuit, and turns upon it", () => {
+  it("feigns the Breton flight twice, holds the wall, and turns upon the pursuers", () => {
     const scenario = makeFeignedRetreat();
-    expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([420, 330, 430, 346, 346]);
-    expect(positions(scenario, "f3").map(function (point) { return point.y; })).toEqual([210, 210, 310, 310, 310]);
-    expect(posAtPhase(scenario, "n2", 3)).toEqual({ x: 350, y: 376 });
-    expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 340 });
-    expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 430, y: 276 });
-    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 110, y: 330 });
+    expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([410, 330, 480, 396, 396]);
+    expect(positions(scenario, "f2").map(function (point) { return point.y; })).toEqual([210, 210, 360, 360, 360]);
+    expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(posAtPhase(scenario, "n5", 4)).toEqual({ x: 830, y: 396 });
+    expect(posAtPhase(scenario, "f1", 3)).toEqual({ x: 110, y: 510 });
+    expect(posAtPhase(scenario, "k2", 4)).toEqual({ x: 590, y: 245 });
+    expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 350, y: 246 });
   });
 
   it("refuses the flank with the feint while the oblique mass rolls up the line end", () => {
