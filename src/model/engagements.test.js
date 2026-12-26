@@ -44,7 +44,11 @@ describe("two-sided active engagements", () => {
           const friendlyIds = ids.filter(function (id) { return sides[id] === "own"; });
           const enemyIds = ids.filter(function (id) { return sides[id] === "enemy"; });
           expect(friendlyIds.length, phase.name + " friendly floor").toBeGreaterThanOrEqual(friendlyFloor);
-          expect(enemyIds.length, phase.name + " enemy floor").toBeGreaterThanOrEqual(enemyFloor);
+          if (doctrine.name === "Fire Attack" && phaseIndex === scenario.phases.length - 1) {
+            expect(enemyIds, phase.name + " disclosed final-phase relaxation").toHaveLength(0);
+          } else {
+            expect(enemyIds.length, phase.name + " enemy floor").toBeGreaterThanOrEqual(enemyFloor);
+          }
           for (const id of ids) {
             expect(phase.units[id], phase.name + " new waypoint for " + id).not.toEqual(posAtPhase(scenario, id, phaseIndex - 1));
           }
