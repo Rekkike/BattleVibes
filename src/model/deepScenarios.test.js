@@ -76,12 +76,12 @@ const EXPECTED = {
     maneuvers: 9,
   },
   Ambush: {
-    units: 6,
-    roster: ["forward", "hidden-left", "hidden-right", "blocker", "enemy-lead", "enemy-rear"],
-    digest: "33d30bd4488f0bc60176d53eb5148c18896a517c9683412aa78c75cfecab3475",
-    phases: ["Deployment", "Lure the column", "Spring the trap", "Seal and strike"],
-    arrows: 17,
-    maneuvers: 5,
+    units: 26,
+    roster: ["c1", "c2", "c3", "c4", "c5", "c6", "s1", "s2", "k1", "k2", "k3", "k4", "hannibal", "rm1", "rm2", "rm3", "rm4", "rm5", "rm6", "rm7", "rm8", "rm9", "rm10", "flaminius", "rg1", "rg2"],
+    digest: "b7316d177a1508158b69a35d56cf9d196be4387e9ddcf77ad82463b9f80d1695",
+    phases: ["Deployment", "The column enters the defile", "The hillside line closes", "The trap springs", "The box closes"],
+    arrows: 52,
+    maneuvers: 3,
   },
   "Fire Attack": {
     units: 5,
@@ -231,15 +231,14 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "a1", 4)).toEqual({ x: 190, y: 210 });
   });
 
-  it("closes both concealed flanks and seals the column rear in Ambush", () => {
+  it("closes the hillside flanks and seals the defile behind the column", () => {
     const scenario = makeAmbush();
-    expect(posAtPhase(scenario, "hidden-left", 2)).toEqual({ x: 420, y: 290 });
-    expect(posAtPhase(scenario, "hidden-right", 2)).toEqual({ x: 600, y: 290 });
-    expect(posAtPhase(scenario, "hidden-left", 3)).toEqual({ x: 442, y: 340 });
-    expect(posAtPhase(scenario, "hidden-right", 3)).toEqual({ x: 578, y: 340 });
-    expect(posAtPhase(scenario, "blocker", 3)).toEqual({ x: 510, y: 252 });
-    expect(posAtPhase(scenario, "forward", 3)).toEqual({ x: 510, y: 370 });
-    expect(posAtPhase(scenario, "enemy-rear", 3)).toEqual({ x: 510, y: 290 });
+    expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
+    expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
+    expect(posAtPhase(scenario, "c3", 4)).toEqual({ x: 356, y: 250 });
+    expect(posAtPhase(scenario, "c2", 4)).toEqual({ x: 356, y: 320 });
+    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 510, y: 447 });
+    expect(posAtPhase(scenario, "flaminius", 4)).toEqual({ x: 510, y: 490 });
   });
 
   it("follows the fire assault immediately into the condensed line", () => {

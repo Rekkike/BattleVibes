@@ -405,33 +405,83 @@ export function makeObliqueOrder() {
   ]);
 }
 
+function columnMove(x, y0, dy) {
+  return m(x, y0 + dy, "enemy");
+}
+
 export function makeAmbush() {
   return buildDeepScenario("Ambush", [
-    u("forward", "Forward Screen", "infantry", "own"),
-    u("hidden-left", "Concealed Left", "cavalry", "own"),
-    u("hidden-right", "Concealed Right", "cavalry", "own"),
-    u("blocker", "Defile Blocker", "spearmen", "own"),
-    u("enemy-lead", "Roman Lead", "infantry", "enemy"),
-    u("enemy-rear", "Roman Rear", "infantry", "enemy"),
+    u("c1", "Gallic foot", "infantry", "own"),
+    u("c2", "Gallic foot", "infantry", "own"),
+    u("c3", "Gallic foot", "infantry", "own"),
+    u("c4", "Libyan foot", "infantry", "own"),
+    u("c5", "Libyan foot", "infantry", "own"),
+    u("c6", "Libyan foot", "infantry", "own"),
+    u("s1", "African spears", "spearmen", "own"),
+    u("s2", "African spears", "spearmen", "own"),
+    u("k1", "Numidian", "cavalry", "own"),
+    u("k2", "Numidian", "cavalry", "own"),
+    u("k3", "Spanish", "cavalry", "own"),
+    u("k4", "Spanish", "cavalry", "own"),
+    u("hannibal", "Hannibal", "general", "own"),
+    u("rm1", "Roman column", "infantry", "enemy"),
+    u("rm2", "Roman column", "infantry", "enemy"),
+    u("rm3", "Roman column", "infantry", "enemy"),
+    u("rm4", "Roman column", "infantry", "enemy"),
+    u("rm5", "Roman column", "infantry", "enemy"),
+    u("rm6", "Roman column", "infantry", "enemy"),
+    u("rm7", "Roman column", "infantry", "enemy"),
+    u("rm8", "Roman column", "infantry", "enemy"),
+    u("rm9", "Roman column", "infantry", "enemy"),
+    u("rm10", "Roman column", "infantry", "enemy"),
+    u("flaminius", "Flaminius", "general", "enemy"),
+    u("rg1", "Rear guard", "cavalry", "enemy"),
+    u("rg2", "Rear guard", "cavalry", "enemy"),
   ], "ambush", [
     phase("Deployment", {
-      forward: p(510, 400), "hidden-left": p(240, 340), "hidden-right": p(780, 340),
-      blocker: p(320, 470), "enemy-lead": p(510, 180), "enemy-rear": p(510, 100),
+      c1: p(110, 300), c2: p(190, 300), c3: p(270, 300),
+      c4: p(750, 300), c5: p(830, 300), c6: p(910, 300),
+      s1: p(110, 380), s2: p(910, 380),
+      k1: p(430, 45), k2: p(590, 45), k3: p(350, 45), k4: p(670, 45),
+      hannibal: p(110, 220),
+      rm1: p(430, 90), rm2: p(430, 160), rm3: p(430, 230), rm4: p(430, 300), rm5: p(430, 370),
+      rm6: p(590, 90), rm7: p(590, 160), rm8: p(590, 230), rm9: p(590, 300), rm10: p(590, 370),
+      flaminius: p(510, 370),
+      rg1: p(350, 90), rg2: p(670, 90),
     }),
-    phase("Lure the column", {
-      forward: m(510, 330, "maneuver", "1"), "hidden-left": m(240, 280, "maneuver", "1"),
-      "hidden-right": m(780, 280, "maneuver", "1"), blocker: m(170, 320, "maneuver", "1"),
-      "enemy-lead": m(510, 240, "enemy"), "enemy-rear": m(510, 180, "enemy"),
+    phase("The column enters the defile", {
+      s1: m(110, 340, "maneuver", "1"), s2: m(910, 340, "maneuver", "1"),
+      rm1: columnMove(430, 90, 30), rm2: columnMove(430, 160, 30), rm3: columnMove(430, 230, 30),
+      rm4: columnMove(430, 300, 30), rm5: columnMove(430, 370, 30),
+      rm6: columnMove(590, 90, 30), rm7: columnMove(590, 160, 30), rm8: columnMove(590, 230, 30),
+      rm9: columnMove(590, 300, 30), rm10: columnMove(590, 370, 30),
+      flaminius: columnMove(510, 370, 30),
     }),
-    phase("Spring the trap", {
-      forward: m(510, 370, "maneuver", "2"), "hidden-left": m(420, 290, "charge", "2"),
-      "hidden-right": m(600, 290, "charge", "2"), blocker: m(180, 180, "maneuver", "2"),
-      "enemy-lead": m(510, 300, "enemy"), "enemy-rear": m(510, 240, "enemy"),
+    phase("The hillside line closes", {
+      c2: m(202, 360, "maneuver", "2"), c3: m(282, 250, "maneuver", "2"),
+      c4: m(738, 250, "maneuver", "2"), c5: m(818, 360, "maneuver", "2"),
+      rm1: columnMove(430, 120, 30), rm2: columnMove(430, 190, 30), rm3: columnMove(430, 260, 30),
+      rm4: columnMove(430, 330, 30), rm5: columnMove(430, 400, 30),
+      rm6: columnMove(590, 120, 30), rm7: columnMove(590, 190, 30), rm8: columnMove(590, 260, 30),
+      rm9: columnMove(590, 330, 30), rm10: columnMove(590, 400, 30),
+      flaminius: columnMove(510, 400, 30),
     }),
-    phase("Seal and strike", {
-      "hidden-left": m(442, 340, "charge", "3"), "hidden-right": m(578, 340, "charge", "3"),
-      blocker: m(510, 252, "charge", "3"), "enemy-lead": m(510, 340, "enemy"),
-      "enemy-rear": m(510, 290, "enemy"),
+    phase("The trap springs", {
+      c2: m(202, 320, "maneuver", "3"), c5: m(818, 320, "maneuver", "3"),
+      k1: m(510, 45, "maneuver", "3"),
+      rm1: columnMove(430, 150, 30), rm2: columnMove(430, 220, 30), rm3: columnMove(430, 290, 30),
+      rm4: columnMove(430, 360, 30), rm5: columnMove(430, 430, 30),
+      rm6: columnMove(590, 150, 30), rm7: columnMove(590, 220, 30), rm8: columnMove(590, 290, 30),
+      rm9: columnMove(590, 360, 30), rm10: columnMove(590, 430, 30),
+      flaminius: columnMove(510, 430, 30),
+    }),
+    phase("The box closes", {
+      c2: m(356, 320, "charge", "4"), c3: m(356, 250, "charge", "4"),
+      c4: m(664, 250, "charge", "4"), c5: m(664, 320, "charge", "4"),
+      k1: m(510, 447, "charge", "4"),
+      rm4: columnMove(430, 390, 30), rm5: columnMove(430, 460, 30),
+      rm9: columnMove(590, 390, 30), rm10: columnMove(590, 460, 30),
+      flaminius: columnMove(510, 460, 30),
     }),
   ]);
 }

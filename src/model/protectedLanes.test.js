@@ -168,21 +168,18 @@ const CASES = [
   },
   {
     name: "Ambush",
-    lane: "column kill zone and sealed rear",
-    contactPairs: [["forward", "enemy-lead"], ["hidden-left", "enemy-lead"], ["hidden-right", "enemy-lead"], ["blocker", "enemy-rear"]],
+    lane: "hillside flank charges and the defile seal",
+    contactPairs: [["c3", "rm2"], ["c2", "rm3"], ["c4", "rm7"], ["c5", "rm8"], ["k1", "flaminius"]],
+    unpairedEnemyIds: ["rm1", "rm4", "rm5", "rm6", "rm9", "rm10", "rg1", "rg2"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 120, maxX: 300, minY: 300, maxY: 450 });
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 720, maxX: 900, minY: 300, maxY: 450 });
-      for (const id of ids) {
-        expect(positions(scenario, id).every(function (point) { return point.x === 510; })).toBe(true);
-      }
-      expect(positions(scenario, "enemy-lead").map(function (point) { return point.y; })).toEqual([180, 240, 300, 340]);
-      expect(positions(scenario, "enemy-rear").map(function (point) { return point.y; })).toEqual([100, 180, 240, 290]);
-      expect(finalPosition(scenario, "forward")).toEqual({ x: 510, y: 370 });
-      expect(finalPosition(scenario, "hidden-left")).toEqual({ x: 442, y: 340 });
-      expect(finalPosition(scenario, "hidden-right")).toEqual({ x: 578, y: 340 });
-      expect(finalPosition(scenario, "blocker")).toEqual({ x: 510, y: 252 });
+      expect(scenario.units).toHaveLength(26);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["rg1", "rg2"], { minX: 240, maxX: 760, minY: 240, maxY: 520 });
+      expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
+      expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
+      expect(finalPosition(scenario, "c3")).toEqual({ x: 356, y: 250 });
+      expect(finalPosition(scenario, "k1")).toEqual({ x: 510, y: 447 });
+      expect(finalPosition(scenario, "flaminius")).toEqual({ x: 510, y: 490 });
+      expect(finalPosition(scenario, "rm2")).toEqual({ x: 430, y: 250 });
     },
   },
   {
