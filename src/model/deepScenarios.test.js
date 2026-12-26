@@ -38,9 +38,9 @@ const EXPECTED = {
   "Double Envelopment": {
     units: 28,
     roster: ["c1", "c2", "c3", "c4", "c5", "c6", "af1", "af2", "h1", "h2", "n1", "hannibal", "sling", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
-    digest: "019ee48451bb2700e4e0fcf2a52b1e27de83f55239393caf65d025da648eb506",
+    digest: "8212533f19facddedf22a54d3a945c4dd9e821acc2998d487ce2c2d0f65ba9ac",
     phases: ["Deployment", "The legions press the crescent", "The crescent yields", "The horse crosses the rear", "The pocket sealed"],
-    arrows: 36,
+    arrows: 33,
     maneuvers: 8,
   },
   "Reserve Countercharge": {
@@ -185,9 +185,11 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "r3", 2)).toEqual({ x: 510, y: 359 });
     expect(posAtPhase(scenario, "c2", 3)).toEqual({ x: 430, y: 405 });
     expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 120 });
-    expect(posAtPhase(scenario, "h1", 4)).toEqual({ x: 350, y: 283 });
-    expect(posAtPhase(scenario, "h2", 4)).toEqual({ x: 430, y: 283 });
-    expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 320 });
+    expect(posAtPhase(scenario, "h1", 4)).toEqual({ x: 350, y: 233 });
+    expect(posAtPhase(scenario, "h2", 4)).toEqual({ x: 428, y: 233 });
+    expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 270 });
+    expect(posAtPhase(scenario, "af1", 4)).toEqual({ x: 278, y: 364 });
+    expect(posAtPhase(scenario, "af2", 4)).toEqual({ x: 742, y: 364 });
   });
 
   it("rides the Bayreuth dragoons around the flank before the countercharge", () => {

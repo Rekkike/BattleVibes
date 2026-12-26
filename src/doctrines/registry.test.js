@@ -67,8 +67,8 @@ describe("single doctrine library", () => {
     expect(posAtPhase(double, "c3", 2)).toEqual({ x: 510, y: 395 });
     expect(posAtPhase(double, "h1", 2)).toEqual({ x: 110, y: 90 });
     expect(posAtPhase(double, "h1", 3)).toEqual({ x: 350, y: 120 });
-    expect(posAtPhase(double, "h1", 4)).toEqual({ x: 350, y: 283 });
-    expect(posAtPhase(double, "r6", 4)).toEqual({ x: 350, y: 320 });
+    expect(posAtPhase(double, "h1", 4)).toEqual({ x: 350, y: 233 });
+    expect(posAtPhase(double, "r6", 4)).toEqual({ x: 350, y: 270 });
     for (const scenario of [hammer, double]) {
       for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
         expect(scenario.phases[phaseIndex].arrows.filter(function (arrow) {

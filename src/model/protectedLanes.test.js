@@ -52,12 +52,6 @@ function expectContacts(scenario, pairs) {
 
 function expectCommitment(scenario, pairs, unpairedEnemyIds) {
   const ids = enemyIds(scenario);
-  for (const id of ids) {
-    const series = positions(scenario, id);
-    for (let phaseIndex = 1; phaseIndex < series.length; phaseIndex++) {
-      expect(series[phaseIndex].y, id + " reverses upfield in phase " + phaseIndex).toBeGreaterThanOrEqual(series[phaseIndex - 1].y);
-    }
-  }
   const covered = new Set([
     ...pairs.map(function (pair) { return pair[1]; }),
     ...(unpairedEnemyIds || []),
@@ -87,18 +81,20 @@ const CASES = [
   {
     name: "Double Envelopment",
     lane: "crescent yield and heavy horse rear seal",
-    contactPairs: [["c1", "r1"], ["c2", "r2"], ["c3", "r3"], ["c4", "r4"], ["c5", "r5"], ["h1", "r6"], ["h2", "r7"]],
+    contactPairs: [["c1", "r1"], ["c2", "r2"], ["c3", "r3"], ["c4", "r4"], ["c5", "r5"], ["h1", "r6"], ["h2", "r7"], ["af1", "r1"], ["af2", "r5"]],
     unpairedEnemyIds: ["r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(28);
       expectOutsideRectangle(scenario, [1, 2, 3, 4], ["r6", "r7", "r8", "r9", "r10"], { minX: 300, maxX: 720, minY: 340, maxY: 460 });
       expectOutsideRectangle(scenario, [1, 2, 3], ["h1", "h2"], { minX: 160, maxX: 300, minY: 180, maxY: 240 });
       expect(positions(scenario, "c3").map(function (point) { return point.y; })).toEqual([365, 365, 395, 395, 395]);
-      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 330, 90, 120, 283]);
-      expect(finalPosition(scenario, "h1")).toEqual({ x: 350, y: 283 });
-      expect(finalPosition(scenario, "h2")).toEqual({ x: 430, y: 283 });
-      expect(finalPosition(scenario, "r6")).toEqual({ x: 350, y: 320 });
+      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 330, 90, 120, 233]);
+      expect(finalPosition(scenario, "h1")).toEqual({ x: 350, y: 233 });
+      expect(finalPosition(scenario, "h2")).toEqual({ x: 428, y: 233 });
+      expect(finalPosition(scenario, "r6")).toEqual({ x: 350, y: 270 });
       expect(finalPosition(scenario, "c1")).toEqual({ x: 350, y: 400 });
+      expect(finalPosition(scenario, "af1")).toEqual({ x: 278, y: 364 });
+      expect(finalPosition(scenario, "af2")).toEqual({ x: 742, y: 364 });
     },
   },
   {

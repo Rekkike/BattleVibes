@@ -135,12 +135,11 @@ export function makeDoubleEnvelopment() {
       c4: m(590, 405, "maneuver", "3"), r4: m(590, 369, "enemy"),
       r6: m(350, 270, "enemy"), r7: m(430, 270, "enemy"), r8: m(510, 270, "enemy"),
       r9: m(590, 270, "enemy"), r10: m(670, 270, "enemy"),
-      h1: m(350, 120, "maneuver", "3"), h2: m(430, 150, "maneuver", "3"),
+      h1: m(350, 120, "maneuver", "3"), h2: m(420, 145, "maneuver", "3"),
     }),
     phase("The pocket sealed", {
-      h1: m(350, 283, "charge", "4"), h2: m(430, 283, "charge", "4"), n1: m(830, 330, "maneuver", "4"),
-      r6: m(350, 320, "enemy"), r7: m(430, 320, "enemy"), r8: m(510, 320, "enemy"),
-      r9: m(590, 320, "enemy"), r10: m(670, 320, "enemy"),
+      h1: m(350, 233, "charge", "4"), h2: m(428, 233, "charge", "4"), n1: m(830, 330, "maneuver", "4"),
+      af1: m(278, 364, "maneuver", "4"), af2: m(742, 364, "maneuver", "4"),
     }),
   ]);
 }

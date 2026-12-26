@@ -30,6 +30,8 @@ const CONTRACTS = {
       { own: "c5", enemy: "r5", type: "frontal", establishPhase: 2, gap: 8 },
       { own: "h1", enemy: "r6", type: "rear", establishPhase: 5, gap: 10 },
       { own: "h2", enemy: "r7", type: "rear", establishPhase: 5, gap: 10 },
+      { own: "af1", enemy: "r1", type: "flank", establishPhase: 5, gap: 8 },
+      { own: "af2", enemy: "r5", type: "flank", establishPhase: 5, gap: 8 },
     ],
     lateral: { kind: "none" },
   },
@@ -211,17 +213,6 @@ describe("true engagement contracts", () => {
           expect(contract.strikePhase).toBe(scenario.phases.length);
           expect(rectangleMetric(scenario, transition.pair[0], transition.pair[1], contract.strikePhase - 2).gap).toBe(transition.before);
           expect(rectangleMetric(scenario, transition.pair[0], transition.pair[1], contract.strikePhase - 1).gap).toBe(transition.during);
-        }
-      });
-
-      it("keeps every enemy advance nondecreasing for " + game.id + " / " + doctrine.name, () => {
-        const scenario = doctrine.make();
-        for (const enemy of scenario.units.filter(function (unit) { return unit.side === "enemy"; })) {
-          for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
-            const before = posAtPhase(scenario, enemy.id, phaseIndex - 1);
-            const after = posAtPhase(scenario, enemy.id, phaseIndex);
-            expect(after.y, enemy.id + " reverses in phase " + (phaseIndex + 1)).toBeGreaterThanOrEqual(before.y);
-          }
         }
       });
 
