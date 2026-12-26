@@ -611,3 +611,123 @@ export function makeObliqueOrderAnchor() {
     }),
   ]);
 }
+
+function withTerrain(sc, shapes) {
+  sc.customMap = { version: 1, shapes: shapes };
+  return sc;
+}
+
+function trasimeneTerrain() {
+  return [
+    { id: "hill-n", kind: "hill", x: 0, y: 60, width: 170, height: 130 },
+    { id: "hill-c", kind: "hill", x: 0, y: 210, width: 170, height: 130 },
+    { id: "hill-s", kind: "hill", x: 0, y: 360, width: 170, height: 140 },
+    { id: "lake", kind: "water", x: 850, y: 60, width: 170, height: 440 },
+  ];
+}
+
+export function makeAmbushMinimal() {
+  return withTerrain(buildDeepScenario("Ambush (Minimal)", [
+    u("col1", "Column tail", "infantry", "enemy"),
+    u("col2", "Column center", "infantry", "enemy"),
+    u("col3", "Column head", "infantry", "enemy"),
+    u("h1", "Hidden foot", "infantry", "own"),
+    u("h2", "Hidden foot", "infantry", "own"),
+    u("b1", "Blocking horse", "cavalry", "own"),
+  ], "ambushmin", [
+    phase("Deployment", {
+      col1: p(510, 120), col2: p(510, 200), col3: p(510, 280),
+      h1: p(250, 200), h2: p(250, 320),
+      b1: p(510, 40),
+    }),
+    phase("The unscreened column marches deep into the corridor", {
+      col1: m(510, 240, "enemy"), col2: m(510, 320, "enemy"), col3: m(510, 400, "enemy"),
+    }),
+    phase("The hidden blocks strike the flank and the corridor is sealed", {
+      h1: m(438, 240, "charge", "2"), h2: m(438, 320, "charge", "2"),
+      b1: m(510, 204, "charge", "2"),
+      col3: m(590, 400, "enemy"),
+    }),
+    phase("The column collapses in the corridor", {
+      col1: m(590, 240, "enemy"), h1: m(518, 240, "charge", "3"),
+      col2: m(590, 400, "enemy"), h2: m(518, 400, "charge", "3"),
+      col3: m(670, 440, "enemy"),
+    }),
+  ]), trasimeneTerrain());
+}
+
+export function makeAmbushAnchor() {
+  return withTerrain(buildDeepScenario("Ambush (Anchor)", [
+    u("c1", "Gallic foot", "infantry", "own"),
+    u("c2", "Gallic foot", "infantry", "own"),
+    u("c3", "Gallic foot", "infantry", "own"),
+    u("c4", "Libyan foot", "infantry", "own"),
+    u("c5", "Libyan foot", "infantry", "own"),
+    u("c6", "Libyan foot", "infantry", "own"),
+    u("s1", "African spears", "spearmen", "own"),
+    u("s2", "African spears", "spearmen", "own"),
+    u("k1", "Numidian", "cavalry", "own"),
+    u("k2", "Numidian", "cavalry", "own"),
+    u("k3", "Spanish", "cavalry", "own"),
+    u("k4", "Spanish", "cavalry", "own"),
+    u("hannibal", "Hannibal", "general", "own"),
+    u("rm1", "Roman column", "infantry", "enemy"),
+    u("rm2", "Roman column", "infantry", "enemy"),
+    u("rm3", "Roman column", "infantry", "enemy"),
+    u("rm4", "Roman column", "infantry", "enemy"),
+    u("rm5", "Roman column", "infantry", "enemy"),
+    u("rm6", "Roman column", "infantry", "enemy"),
+    u("rm7", "Roman column", "infantry", "enemy"),
+    u("rm8", "Roman column", "infantry", "enemy"),
+    u("rm9", "Roman column", "infantry", "enemy"),
+    u("rm10", "Roman column", "infantry", "enemy"),
+    u("flaminius", "Flaminius", "general", "enemy"),
+    u("rg1", "Rear guard", "cavalry", "enemy"),
+    u("rg2", "Rear guard", "cavalry", "enemy"),
+  ], "ambush", [
+    phase("Deployment", {
+      c1: p(110, 150), c2: p(110, 220), c3: p(110, 290),
+      c4: p(110, 360), c5: p(110, 430), c6: p(110, 500),
+      s1: p(190, 380), s2: p(190, 450),
+      k1: p(350, 45), k2: p(430, 45), k3: p(510, 45), k4: p(590, 45),
+      hannibal: p(110, 80),
+      rm1: p(430, 90), rm2: p(430, 160), rm3: p(430, 230), rm4: p(430, 300), rm5: p(430, 370),
+      rm6: p(590, 90), rm7: p(590, 160), rm8: p(590, 230), rm9: p(590, 300), rm10: p(590, 370),
+      flaminius: p(510, 230),
+      rg1: p(270, 90), rg2: p(750, 90),
+    }),
+    phase("The unscreened column marches fully into the corridor", {
+      rm1: m(430, 210, "enemy"), rm2: m(430, 280, "enemy"), rm3: m(430, 350, "enemy"),
+      rm4: m(430, 420, "enemy"), rm5: m(430, 490, "enemy"),
+      rm6: m(590, 210, "enemy"), rm7: m(590, 280, "enemy"), rm8: m(590, 350, "enemy"),
+      rm9: m(590, 420, "enemy"), rm10: m(590, 490, "enemy"),
+      flaminius: m(510, 350, "enemy"),
+      k1: m(350, 75, "maneuver", "1"), k2: m(430, 75, "maneuver", "1"),
+      k3: m(510, 75, "maneuver", "1"), k4: m(590, 75, "maneuver", "1"),
+    }),
+    phase("The hillside strikes the flank and the cavalry seals the defile", {
+      c1: m(358, 210, "charge", "2"), c2: m(358, 280, "charge", "2"),
+      c3: m(358, 350, "charge", "2"),
+      s1: m(358, 420, "charge", "2"), s2: m(358, 490, "charge", "2"),
+      c4: m(278, 390, "maneuver", "2"), c5: m(278, 460, "maneuver", "2"),
+      c6: m(198, 500, "maneuver", "2"),
+      k1: m(350, 175, "charge", "2"), k2: m(430, 175, "charge", "2"),
+      k3: m(510, 175, "charge", "2"), k4: m(590, 175, "charge", "2"),
+      rm8: m(670, 350, "enemy"),
+    }),
+    phase("The column unable to form collapses in the defile", {
+      rm1: m(510, 210, "enemy"), c1: m(438, 210, "charge", "3"),
+      rm2: m(510, 280, "enemy"), c2: m(438, 280, "charge", "3"),
+      rm3: m(510, 350, "enemy"), c3: m(438, 350, "charge", "3"),
+      rm8: m(750, 350, "enemy"),
+      rm4: m(510, 420, "enemy"), s1: m(438, 420, "charge", "3"),
+      rm5: m(510, 490, "enemy"), s2: m(438, 490, "charge", "3"),
+      rm6: m(670, 210, "enemy"), rm7: m(670, 280, "enemy"), rm8: m(670, 350, "enemy"),
+      rm9: m(670, 420, "enemy"), rm10: m(670, 490, "enemy"),
+      flaminius: m(590, 350, "enemy"),
+      c4: m(358, 390, "charge", "3"), c5: m(358, 460, "charge", "3"),
+      c6: m(278, 500, "charge", "3"),
+      rg1: m(190, 30, "enemy"), rg2: m(830, 30, "enemy"),
+    }),
+  ]), trasimeneTerrain());
+}
