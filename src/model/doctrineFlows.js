@@ -731,3 +731,101 @@ export function makeAmbushAnchor() {
     }),
   ]), trasimeneTerrain());
 }
+
+function riverTerrain() {
+  return [
+    { id: "far-bank", kind: "water", x: 0, y: 60, width: 1020, height: 50 },
+    { id: "near-bank", kind: "water", x: 0, y: 490, width: 1020, height: 50 },
+  ];
+}
+
+export function makeFireAttackMinimal() {
+  return withTerrain(buildDeepScenario("Fire Attack (Minimal)", [
+    u("h1", "Fireships", "cavalry", "own"),
+    u("h2", "Fireships", "cavalry", "own"),
+    u("m1", "Marines", "infantry", "own"),
+    u("m2", "Marines", "infantry", "own"),
+    u("f1", "Lashed fleet", "infantry", "enemy"),
+    u("f2", "Lashed fleet", "infantry", "enemy"),
+    u("f3", "Lashed fleet", "infantry", "enemy"),
+    u("f4", "Lashed fleet", "infantry", "enemy"),
+  ], "firemin", [
+    phase("Deployment", {
+      h1: p(470, 420), h2: p(538, 420),
+      m1: p(480, 480), m2: p(610, 480),
+      f1: p(470, 200), f2: p(538, 200), f3: p(470, 268), f4: p(538, 268),
+    }),
+    phase("The fire squadron closes under the feigned surrender", {
+      h1: m(470, 360, "maneuver", "1"), h2: m(538, 360, "maneuver", "1"),
+    }),
+    phase("Fire strikes the mass and disorder spreads through it", {
+      h1: m(400, 275, "charge", "2"), h2: m(608, 275, "charge", "2"),
+      f1: m(420, 170, "enemy"), f2: m(588, 170, "enemy"),
+      f3: m(400, 240, "enemy"), f4: m(608, 240, "enemy"),
+    }),
+    phase("The follow-up assault rides in and the mass collapses", {
+      m1: m(472, 240, "charge", "3"), m2: m(588, 206, "charge", "3"),
+      f1: m(340, 130, "enemy"), f4: m(688, 200, "enemy"),
+      h2: m(688, 235, "charge", "3"),
+    }),
+  ]), riverTerrain());
+}
+
+export function makeFireAttackAnchor() {
+  return withTerrain(buildDeepScenario("Fire Attack (Anchor)", [
+    u("h1", "Fireships", "cavalry", "own"),
+    u("h2", "Fireships", "cavalry", "own"),
+    u("m1", "Marines", "infantry", "own"),
+    u("m2", "Marines", "infantry", "own"),
+    u("m3", "Marines", "infantry", "own"),
+    u("m4", "Marines", "infantry", "own"),
+    u("a1", "Fire archers", "archers", "own"),
+    u("a2", "Fire archers", "archers", "own"),
+    u("zhouyu", "Zhou Yu", "general", "own"),
+    u("f1", "Cao fleet", "infantry", "enemy"),
+    u("f2", "Cao fleet", "infantry", "enemy"),
+    u("f3", "Cao fleet", "infantry", "enemy"),
+    u("f4", "Cao fleet", "infantry", "enemy"),
+    u("f5", "Cao fleet", "infantry", "enemy"),
+    u("f6", "Cao fleet", "infantry", "enemy"),
+    u("f7", "Cao fleet", "infantry", "enemy"),
+    u("f8", "Cao fleet", "infantry", "enemy"),
+    u("g1", "Guard ships", "guard", "enemy"),
+    u("g2", "Guard ships", "guard", "enemy"),
+    u("b1", "Fleet bows", "archers", "enemy"),
+    u("b2", "Fleet bows", "archers", "enemy"),
+    u("cao", "Cao Cao", "general", "enemy"),
+  ], "fire", [
+    phase("Deployment", {
+      h1: p(750, 450), h2: p(910, 450),
+      m1: p(350, 420), m2: p(430, 420), m3: p(510, 420), m4: p(590, 420),
+      a1: p(270, 490), a2: p(430, 490),
+      zhouyu: p(350, 490),
+      f1: p(350, 210), f2: p(430, 210), f3: p(510, 210), f4: p(590, 210),
+      f5: p(350, 280), f6: p(430, 280), f7: p(510, 280), f8: p(590, 280),
+      g1: p(270, 210), g2: p(670, 210),
+      b1: p(430, 140), b2: p(510, 140),
+      cao: p(510, 70),
+    }),
+    phase("The Huang Gai squadron feigns surrender and closes", {
+      h1: m(750, 360, "maneuver", "1"), h2: m(910, 360, "maneuver", "1"),
+      g1: m(270, 245, "enemy"), g2: m(830, 245, "enemy"),
+    }),
+    phase("The fireships strike and the fire spreads through the fleet", {
+      h1: m(662, 290, "charge", "2"), h2: m(662, 210, "charge", "2"),
+      f1: m(280, 170, "enemy"), f2: m(360, 170, "enemy"), f3: m(440, 170, "enemy"),
+      f5: m(280, 320, "enemy"), f6: m(360, 320, "enemy"), f7: m(440, 320, "enemy"),
+    }),
+    phase("The follow-up assault hits the disordered fleet and the enemy retreats", {
+      m1: m(352, 320, "charge", "3"), m2: m(432, 296, "charge", "3"),
+      m3: m(510, 296, "charge", "3"), m4: m(590, 316, "charge", "3"),
+      a1: m(270, 450, "maneuver", "3"), a2: m(430, 450, "maneuver", "3"),
+      zhouyu: m(350, 450, "maneuver", "3"),
+      f1: m(210, 130, "enemy"), f2: m(290, 130, "enemy"), f3: m(370, 130, "enemy"),
+      f6: m(430, 260, "enemy"), f7: m(510, 260, "enemy"),
+      g1: m(190, 185, "enemy"), g2: m(910, 185, "enemy"),
+      b1: m(350, 80, "enemy"), b2: m(430, 80, "enemy"),
+      cao: m(430, 30, "enemy"),
+    }),
+  ]), riverTerrain());
+}
