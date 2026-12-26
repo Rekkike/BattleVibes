@@ -231,3 +231,116 @@ export function makeReserveCounterchargeAnchor() {
     }),
   ]);
 }
+
+export function makeCrescentWingMinimal() {
+  return buildDeepScenario("Crescent Wing (Minimal)", [
+    u("c1", "Crescent wing", "infantry", "own"),
+    u("c2", "Crescent foot", "infantry", "own"),
+    u("c3", "Crescent foot", "infantry", "own"),
+    u("c4", "Crescent foot", "infantry", "own"),
+    u("c5", "Crescent wing", "infantry", "own"),
+    u("e", "Enemy mass", "infantry", "enemy"),
+  ], "crescentmin", [
+    phase("Deployment", {
+      c1: p(350, 400), c2: p(430, 375), c3: p(510, 365), c4: p(590, 375),
+      c5: p(670, 400),
+      e: p(510, 140),
+    }),
+    phase("The enemy charge crashes into the crescent", {
+      e: m(510, 329, "enemy"),
+    }),
+    phase("The center yields and the bow bends", {
+      c2: m(430, 405, "maneuver", "2"), c3: m(510, 425, "maneuver", "2"),
+      c4: m(590, 405, "maneuver", "2"),
+      e: m(510, 389, "enemy"),
+    }),
+    phase("The wings curve inward around the mass", {
+      c1: m(390, 340, "charge", "3"), c5: m(630, 340, "charge", "3"),
+      c3: m(510, 455, "maneuver", "3"),
+      e: m(510, 419, "enemy"),
+    }),
+    phase("The crescent closes and the mass collapses inside", {
+      e: m(510, 359, "enemy"),
+      c1: m(438, 359, "charge", "4"), c5: m(582, 359, "charge", "4"),
+      c3: m(510, 395, "charge", "4"),
+    }),
+  ]);
+}
+
+export function makeCrescentWingAnchor() {
+  return buildDeepScenario("Crescent Wing (Anchor)", [
+    u("b1", "Crescent foot", "infantry", "own"),
+    u("b2", "Crescent foot", "infantry", "own"),
+    u("b3", "Crescent foot", "infantry", "own"),
+    u("b4", "Crescent foot", "infantry", "own"),
+    u("b5", "Crescent foot", "infantry", "own"),
+    u("b6", "Crescent foot", "infantry", "own"),
+    u("af1", "African vets", "guard", "own"),
+    u("af2", "African vets", "guard", "own"),
+    u("w1", "Punic horse", "cavalry", "own"),
+    u("w2", "Punic horse", "cavalry", "own"),
+    u("w3", "Punic horse", "cavalry", "own"),
+    u("w4", "Punic horse", "cavalry", "own"),
+    u("hannibal", "Hannibal", "general", "own"),
+    u("m1", "Legion front", "infantry", "enemy"),
+    u("m2", "Legion front", "infantry", "enemy"),
+    u("m3", "Legion front", "infantry", "enemy"),
+    u("m4", "Legion front", "infantry", "enemy"),
+    u("m5", "Second line", "infantry", "enemy"),
+    u("m6", "Second line", "infantry", "enemy"),
+    u("m7", "Second line", "infantry", "enemy"),
+    u("m8", "Second line", "infantry", "enemy"),
+    u("consuls", "Consuls", "general", "enemy"),
+    u("e1", "Roman horse", "cavalry", "enemy"),
+    u("e2", "Roman horse", "cavalry", "enemy"),
+    u("e3", "Roman horse", "cavalry", "enemy"),
+    u("e4", "Roman horse", "cavalry", "enemy"),
+  ], "crescent", [
+    phase("Deployment", {
+      b1: p(300, 420), b2: p(390, 390), b3: p(510, 375), b4: p(630, 390),
+      b5: p(720, 420), b6: p(510, 480),
+      af1: p(230, 490), af2: p(790, 490),
+      w1: p(110, 450), w2: p(190, 450), w3: p(830, 450), w4: p(910, 450),
+      hannibal: p(590, 490),
+      m1: p(390, 210), m2: p(470, 210), m3: p(550, 210), m4: p(630, 210),
+      m5: p(390, 140), m6: p(470, 140), m7: p(550, 140), m8: p(630, 140),
+      consuls: p(510, 70),
+      e1: p(270, 210), e2: p(190, 210), e3: p(750, 210), e4: p(830, 210),
+    }),
+    phase("The Roman charge crashes into the crescent", {
+      m1: m(390, 354, "enemy"), m2: m(470, 339, "enemy"), m3: m(550, 339, "enemy"),
+      m4: m(630, 354, "enemy"),
+      m5: m(390, 180, "enemy"), m6: m(470, 180, "enemy"), m7: m(550, 180, "enemy"),
+      m8: m(630, 180, "enemy"),
+      consuls: m(510, 100, "enemy"),
+      w1: m(190, 244, "charge", "1"), w2: m(270, 244, "charge", "1"),
+      w3: m(750, 244, "charge", "1"), w4: m(830, 244, "charge", "1"),
+    }),
+    phase("The crescent bows back into the concave pocket", {
+      b2: m(390, 420, "maneuver", "2"), b3: m(510, 435, "maneuver", "2"),
+      b4: m(630, 420, "maneuver", "2"), b6: m(510, 512, "maneuver", "2"),
+      m1: m(390, 384, "enemy"), m2: m(470, 399, "enemy"), m3: m(550, 399, "enemy"),
+      m4: m(630, 384, "enemy"),
+      m5: m(390, 230, "enemy"), m6: m(470, 230, "enemy"), m7: m(550, 230, "enemy"),
+      m8: m(630, 230, "enemy"),
+      consuls: m(510, 130, "enemy"),
+    }),
+    phase("The wings curve inward and the Africans close", {
+      b1: m(350, 310, "charge", "3"), b5: m(670, 310, "charge", "3"),
+      af1: m(318, 430, "charge", "3"), af2: m(702, 430, "charge", "3"),
+      b2: m(390, 450, "maneuver", "3"), b3: m(510, 465, "maneuver", "3"),
+      b4: m(630, 450, "maneuver", "3"),
+      m1: m(390, 414, "enemy"), m2: m(470, 429, "enemy"), m3: m(550, 429, "enemy"),
+      m4: m(630, 414, "enemy"),
+    }),
+    phase("The crescent closes and the mass collapses inside", {
+      m5: m(390, 260, "enemy"), m6: m(470, 260, "enemy"), m7: m(550, 260, "enemy"),
+      m8: m(630, 260, "enemy"),
+      consuls: m(510, 60, "enemy"),
+      e1: m(190, 120, "enemy"), e2: m(110, 120, "enemy"),
+      e3: m(830, 120, "enemy"), e4: m(910, 120, "enemy"),
+      w1: m(110, 154, "charge", "4"), w2: m(190, 154, "charge", "4"),
+      w3: m(830, 154, "charge", "4"), w4: m(910, 154, "charge", "4"),
+    }),
+  ]);
+}
