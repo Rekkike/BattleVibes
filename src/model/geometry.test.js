@@ -84,10 +84,10 @@ describe("preset layout geometry", () => {
       const clOut = posAtPhase(sc, "cl", 3);
       const clEnd = posAtPhase(sc, "cl", 4);
       expect(clEnd.y > clOut.y).toBe(true);
-      expect(clEnd).toEqual({ x: 510, y: 260 });
+      expect(clEnd).toEqual({ x: 510, y: 320 });
       expect(clEnd.y).toBeLessThan(rearEdge);
       expect(Math.abs(clEnd.y - rearEdge)).toBeLessThanOrEqual(30);
-      expect(clEnd.x).toBeLessThan(riPos.x);
+      expect(clEnd.x).toBe(riPos.x);
     });
 
     it("starts the charge arrow behind the enemy and points it into the rear", () => {
