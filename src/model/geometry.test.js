@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { W, H, UNIT_TYPES, unitPos, posAtPhase } from "./scenario.js";
+import { unitTypeFor } from "./genericCards.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./presets.js";
 
 const PRESETS = [
@@ -24,7 +25,7 @@ describe("preset layout geometry", () => {
       it("has no interpolated unit overlap at any sampled frame", () => {
         for (const f of samples) {
           const boxes = sc.units.map((u) => {
-            const t = UNIT_TYPES[u.type];
+            const t = unitTypeFor(u.type);
             const p = unitPos(sc, u.id, f);
             return { name: u.name, x0: p.x - t.w / 2, x1: p.x + t.w / 2, y0: p.y - t.h / 2, y1: p.y + t.h / 2 };
           });
@@ -43,7 +44,7 @@ describe("preset layout geometry", () => {
       it("keeps all units in bounds, including their labels", () => {
         for (const f of samples) {
           for (const u of sc.units) {
-            const t = UNIT_TYPES[u.type];
+            const t = unitTypeFor(u.type);
             const p = unitPos(sc, u.id, f);
             const x0 = p.x - t.w / 2;
             const x1 = p.x + t.w / 2;
@@ -71,29 +72,33 @@ describe("preset layout geometry", () => {
 
   describe("hammer and anvil doctrine geometry", () => {
     const sc = makeHammerAnvil();
-    const riPos = posAtPhase(sc, "ri", 4);
-    const riT = UNIT_TYPES.infantry;
-    const rearEdge = riPos.y - riT.h / 2;
+    const pi8Pos = posAtPhase(sc, "pi8", 4);
+    const pi8T = UNIT_TYPES.infantry;
+    const rearEdge = pi8Pos.y - pi8T.h / 2;
 
-    it("maneuvers the single hammer behind the enemy infantry line", () => {
-      const clOut = posAtPhase(sc, "cl", 3);
-      expect(clOut.y < riPos.y - 40).toBe(true);
+    it("fixes the Persian front rank with the phalanx at a frontal gap of eight", () => {
+      for (const [ownId, enemyId] of [["ph1", "pi1"], ["ph2", "pi2"], ["ph3", "pi3"], ["hyp2", "pi4"]]) {
+        const own = posAtPhase(sc, ownId, 4);
+        const enemy = posAtPhase(sc, enemyId, 4);
+        expect(own.x).toBe(enemy.x);
+        expect(own.y - enemy.y).toBe(36);
+      }
     });
 
-    it("charges the single hammer into the enemy rear", () => {
-      const clOut = posAtPhase(sc, "cl", 3);
-      const clEnd = posAtPhase(sc, "cl", 4);
-      expect(clEnd.y > clOut.y).toBe(true);
-      expect(clEnd).toEqual({ x: 510, y: 320 });
-      expect(clEnd.y).toBeLessThan(rearEdge);
-      expect(Math.abs(clEnd.y - rearEdge)).toBeLessThanOrEqual(30);
-      expect(clEnd.x).toBe(riPos.x);
+    it("wheels the Companions behind the Persian second rank and charges into its rear", () => {
+      const wheel = posAtPhase(sc, "comp", 3);
+      expect(wheel.y).toBeLessThan(rearEdge - 40);
+      const end = posAtPhase(sc, "comp", 4);
+      expect(end.x).toBe(pi8Pos.x);
+      expect(end.y).toBeLessThan(rearEdge);
+      expect(rearEdge - (end.y + 13)).toBe(10);
     });
 
-    it("starts the charge arrow behind the enemy and points it into the rear", () => {
-      const charge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-cl");
+    it("starts the wedge charge arrow above the second rank and points it down into the rear", () => {
+      const charge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-comp");
       expect(charge.y1).toBeLessThan(rearEdge);
       expect(charge.y2).toBeGreaterThan(charge.y1);
+      expect(charge.label).toBe("4");
     });
   });
 });

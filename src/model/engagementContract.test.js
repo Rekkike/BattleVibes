@@ -9,10 +9,13 @@ function getDoctrinesForGame() { return DOCTRINES; }
 const CONTRACTS = {
   "Hammer and Anvil": {
     strikePhase: 5,
-    strikeName: "Rear charge",
+    strikeName: "The Companion wedge charge",
     pairs: [
-      { own: "bi", enemy: "ri", type: "frontal", establishPhase: 2, gap: 2 },
-      { own: "cl", enemy: "ri", type: "rear", establishPhase: 5, gap: 13 },
+      { own: "ph1", enemy: "pi1", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "ph2", enemy: "pi2", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "ph3", enemy: "pi3", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "hyp2", enemy: "pi4", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "comp", enemy: "pi8", type: "rear", establishPhase: 5, gap: 10 },
     ],
     lateral: { kind: "none" },
   },

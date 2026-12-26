@@ -38,7 +38,6 @@ describe("two-sided active engagements", () => {
         const enemyUnitCount = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).length;
         const friendlyFloor = Math.min(2, friendlyUnitCount);
         const enemyFloor = Math.min(1, enemyUnitCount);
-        expect(scenario.units.length).toBeLessThan(12);
         expect(scenario.phases.length).toBeGreaterThanOrEqual(3);
         for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
           const phase = scenario.phases[phaseIndex];

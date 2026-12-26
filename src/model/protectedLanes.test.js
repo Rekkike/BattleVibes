@@ -69,18 +69,19 @@ function expectCommitment(scenario, pairs, unpairedEnemyIds) {
 const CASES = [
   {
     name: "Hammer and Anvil",
-    lane: "single rear approach",
-    contactPairs: [["bi", "ri"], ["cl", "ri"]],
+    lane: "phalanx fix and Companion rear wedge",
+    contactPairs: [["ph1", "pi1"], ["ph2", "pi2"], ["ph3", "pi3"], ["hyp2", "pi4"], ["comp", "pi8"]],
+    unpairedEnemyIds: ["pi5", "pi6", "pi7", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
     verify: function (scenario) {
-      expect(scenario.units.map(function (unit) { return unit.id; })).toEqual(["bi", "cl", "ri"]);
-      expectOutsideRectangle(scenario, [2, 3, 4], ["ri"], { minX: 80, maxX: 540, minY: 50, maxY: 180 });
-      expect(positions(scenario, "cl").map(function (point) { return point.x; })).toEqual([180, 180, 140, 300, 510]);
-      expect(posAtPhase(scenario, "cl", 2)).toEqual({ x: 140, y: 240 });
-      expect(posAtPhase(scenario, "cl", 3)).toEqual({ x: 300, y: 110 });
-      expect(finalPosition(scenario, "cl")).toEqual({ x: 510, y: 320 });
-      expect(finalPosition(scenario, "bi")).toEqual({ x: 510, y: 390 });
-      expect(finalPosition(scenario, "ri")).toEqual({ x: 510, y: 360 });
-      expect(finalPosition(scenario, "cl").y).toBeLessThan(finalPosition(scenario, "ri").y - 14);
+      expect(scenario.units).toHaveLength(32);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["bact1", "bact2", "sat1", "sat2"], { minX: 300, maxX: 700, minY: 40, maxY: 460 });
+      expectOutsideRectangle(scenario, [1, 2, 3], ["comp"], { minX: 638, maxX: 702, minY: 126, maxY: 224 });
+      expect(positions(scenario, "comp").map(function (point) { return point.y; })).toEqual([470, 470, 160, 60, 103]);
+      expect(finalPosition(scenario, "comp")).toEqual({ x: 670, y: 103 });
+      expect(finalPosition(scenario, "alex")).toEqual({ x: 750, y: 180 });
+      expect(finalPosition(scenario, "ph1")).toEqual({ x: 430, y: 246 });
+      expect(finalPosition(scenario, "pi1")).toEqual({ x: 430, y: 210 });
+      expect(finalPosition(scenario, "pi8")).toEqual({ x: 670, y: 140 });
     },
   },
   {

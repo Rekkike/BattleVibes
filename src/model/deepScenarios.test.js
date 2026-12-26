@@ -28,12 +28,12 @@ function getDoctrinesForGame() { return DOCTRINES; }
 
 const EXPECTED = {
   "Hammer and Anvil": {
-    units: 3,
-    roster: ["bi", "cl", "ri"],
-    digest: "33b0d588eaeca6a778b05037da46cc93f296abe08caa506d44684caa6b72f9b2",
-    phases: ["Deployment", "Fix the front", "Press the anvil", "Rear approach", "Rear charge"],
-    arrows: 12,
-    maneuvers: 3,
+    units: 32,
+    roster: ["ph1", "ph2", "ph3", "ph4", "ph5", "ph6", "hyp1", "hyp2", "ally1", "ally2", "alex", "comp", "thess", "agr", "gar", "pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
+    digest: "05160479ca64c9b9feeba10fa387adbdbd549f86d6c19e637b187518661a7642",
+    phases: ["Deployment", "The phalanx fixes the center", "Alexander draws the Persian left", "The wedge forms", "The Companion wedge charge"],
+    arrows: 30,
+    maneuvers: 7,
   },
   "Double Envelopment": {
     units: 7,
@@ -166,14 +166,16 @@ describe("enlarged battlefield and deep doctrine layouts", () => {
 });
 
 describe("deep doctrine tactical intent", () => {
-  it("uses one anvil and one hammer for the single envelopment", () => {
+  it("fixes the Persian center with the phalanx and wedges the Companions into the rear", () => {
     const scenario = makeHammerAnvil();
-    expect(scenario.units).toHaveLength(3);
-    expect(posAtPhase(scenario, "cl", 2)).toEqual({ x: 140, y: 240 });
-    expect(posAtPhase(scenario, "cl", 3)).toEqual({ x: 300, y: 110 });
-    expect(posAtPhase(scenario, "cl", 4)).toEqual({ x: 510, y: 320 });
-    expect(posAtPhase(scenario, "bi", 4)).toEqual({ x: 510, y: 390 });
-    expect(posAtPhase(scenario, "ri", 4)).toEqual({ x: 510, y: 360 });
+    expect(scenario.units).toHaveLength(32);
+    expect(posAtPhase(scenario, "ph1", 1)).toEqual({ x: 430, y: 246 });
+    expect(posAtPhase(scenario, "ph1", 4)).toEqual({ x: 430, y: 246 });
+    expect(posAtPhase(scenario, "comp", 2)).toEqual({ x: 830, y: 160 });
+    expect(posAtPhase(scenario, "comp", 3)).toEqual({ x: 670, y: 60 });
+    expect(posAtPhase(scenario, "comp", 4)).toEqual({ x: 670, y: 103 });
+    expect(posAtPhase(scenario, "alex", 4)).toEqual({ x: 750, y: 180 });
+    expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 670, y: 140 });
   });
 
   it("yields the center while the wings and single cavalry close the pocket", () => {
