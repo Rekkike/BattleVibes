@@ -14,6 +14,10 @@ function finalPosition(scenario, id) {
   return posAtPhase(scenario, id, scenario.phases.length - 1);
 }
 
+function enemyIds(scenario) {
+  return scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
+}
+
 function rectangleGap(scenario, ownId, enemyId) {
   const phaseIndex = scenario.phases.length - 1;
   const a = posAtPhase(scenario, ownId, phaseIndex);
@@ -38,210 +42,164 @@ function expectOutsideRectangle(scenario, phaseIndexes, ids, rectangle) {
   }
 }
 
+function expectContacts(scenario, pairs) {
+  for (const pair of pairs) {
+    expect(rectangleGap(scenario, pair[0], pair[1]), pair[0] + "/" + pair[1]).toBeLessThanOrEqual(20);
+  }
+}
+
+function expectCommitment(scenario, pairs) {
+  const ids = enemyIds(scenario);
+  for (const id of ids) {
+    const series = positions(scenario, id);
+    for (let phaseIndex = 1; phaseIndex < series.length; phaseIndex++) {
+      expect(series[phaseIndex].y, id + " reverses upfield in phase " + phaseIndex).toBeGreaterThanOrEqual(series[phaseIndex - 1].y);
+    }
+  }
+  expect([...new Set(pairs.map(function (pair) { return pair[1]; }))].sort()).toEqual([...ids].sort());
+  expectContacts(scenario, pairs);
+}
+
 const CASES = [
   {
     name: "Hammer and Anvil",
-    lane: "rear approach",
+    lane: "single rear approach",
+    contactPairs: [["bi", "ri"], ["cl", "ri"]],
     verify: function (scenario) {
-      const lineIds = ["ri", "rl", "rr", "rs"];
-      for (const id of lineIds) {
-        for (const point of positions(scenario, id)) {
-          expect(point.y).toBeGreaterThanOrEqual(150);
-        }
-      }
-      expect(positions(scenario, "rl").every(function (point) { return point.x === 330; })).toBe(true);
-      expect(positions(scenario, "rs").every(function (point) { return point.x === 870; })).toBe(true);
-      expectOutsideRectangle(scenario, [2, 3, 4], lineIds, { minX: 80, maxX: 980, minY: 50, maxY: 140 });
-      expect(finalPosition(scenario, "cl")).toEqual({ x: 450, y: 125 });
-      expect(finalPosition(scenario, "cr")).toEqual({ x: 570, y: 125 });
-      expect(finalPosition(scenario, "ri")).toEqual({ x: 510, y: 150 });
+      expect(scenario.units.map(function (unit) { return unit.id; })).toEqual(["bi", "cl", "ri"]);
+      expectOutsideRectangle(scenario, [2, 3, 4], ["ri"], { minX: 80, maxX: 540, minY: 50, maxY: 180 });
+      expect(posAtPhase(scenario, "cl", 2)).toEqual({ x: 100, y: 240 });
+      expect(posAtPhase(scenario, "cl", 3)).toEqual({ x: 100, y: 80 });
+      expect(finalPosition(scenario, "cl")).toEqual({ x: 510, y: 260 });
+      expect(finalPosition(scenario, "bi")).toEqual({ x: 510, y: 300 });
+      expect(finalPosition(scenario, "ri")).toEqual({ x: 580, y: 300 });
       expect(finalPosition(scenario, "cl").y).toBeLessThan(finalPosition(scenario, "ri").y - 14);
-      expect(finalPosition(scenario, "cr").y).toBeLessThan(finalPosition(scenario, "ri").y - 14);
-      expect(rectangleGap(scenario, "cl", "ri")).toBeLessThanOrEqual(20);
-      expect(rectangleGap(scenario, "cr", "ri")).toBeLessThanOrEqual(20);
     },
   },
   {
     name: "Double Envelopment",
-    lane: "outer lanes",
+    lane: "outer wings and rear reserve",
+    contactPairs: [["lw", "el"], ["lc", "ec"], ["rw", "er"]],
     verify: function (scenario) {
-      const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      for (const id of enemyIds) {
-        for (const point of positions(scenario, id)) {
-          expect(point.x).toBeGreaterThan(220);
-          expect(point.x).toBeLessThan(800);
-        }
-      }
-      expect(positions(scenario, "es1").every(function (point) { return point.x === 270; })).toBe(true);
-      expect(positions(scenario, "es2").every(function (point) { return point.x === 750; })).toBe(true);
-      for (const id of ["el", "ec", "er", "es1", "es2"]) {
-        for (const point of positions(scenario, id)) {
-          expect(point.y).toBeGreaterThanOrEqual(170);
-        }
-        expect(finalPosition(scenario, id).y).toBeLessThanOrEqual(220);
-      }
-      expect(finalPosition(scenario, "lw")).toEqual({ x: 400, y: 120 });
-      expect(finalPosition(scenario, "rw")).toEqual({ x: 620, y: 120 });
-      expect(finalPosition(scenario, "lc")).toEqual({ x: 450, y: 60 });
-      expect(finalPosition(scenario, "rc")).toEqual({ x: 570, y: 60 });
-      expect(finalPosition(scenario, "lc").x).toBeLessThan(finalPosition(scenario, "ea").x);
-      expect(finalPosition(scenario, "rc").x).toBeGreaterThan(finalPosition(scenario, "ea").x);
-      expect(rectangleGap(scenario, "lc", "ea")).toBeLessThanOrEqual(20);
-      expect(rectangleGap(scenario, "rc", "ea")).toBeLessThanOrEqual(20);
+      const ids = enemyIds(scenario);
+      expectOutsideRectangle(scenario, [2, 3], ids, { minX: 40, maxX: 180, minY: 40, maxY: 320 });
+      expectOutsideRectangle(scenario, [2, 3], ids, { minX: 840, maxX: 980, minY: 40, maxY: 320 });
+      expect(positions(scenario, "c").map(function (point) { return point.y; })).toEqual([300, 340, 380, 420, 480]);
+      expect(posAtPhase(scenario, "lc", 2)).toEqual({ x: 80, y: 100 });
+      expect(posAtPhase(scenario, "lc", 3)).toEqual({ x: 500, y: 70 });
+      expect(finalPosition(scenario, "lw")).toEqual({ x: 334, y: 320 });
+      expect(finalPosition(scenario, "rw")).toEqual({ x: 686, y: 320 });
+      expect(finalPosition(scenario, "lc")).toEqual({ x: 510, y: 320 });
+      expect(finalPosition(scenario, "c")).toEqual({ x: 510, y: 480 });
     },
   },
   {
     name: "Reserve Countercharge",
-    lane: "rear route",
+    lane: "reserve passing lane",
+    contactPairs: [["own-inf", "enemy-inf"], ["reserve", "enemy-right"]],
     verify: function (scenario) {
-      const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      for (const id of enemyIds) {
-        for (const point of positions(scenario, id)) {
-          expect(point.x).toBeLessThanOrEqual(870);
-        }
-      }
-      expect(positions(scenario, "enemy-reserve").every(function (point) {
-        return point.x === 870 && point.y >= 170;
-      })).toBe(true);
-      expect(posAtPhase(scenario, "reserve", 2)).toEqual({ x: 940, y: 300 });
-      expect(posAtPhase(scenario, "reserve", 3)).toEqual({ x: 940, y: 70 });
-      expect(finalPosition(scenario, "reserve")).toEqual({ x: 800, y: 120 });
-      expect(finalPosition(scenario, "reserve").y).toBeLessThan(finalPosition(scenario, "enemy-inf").y);
-      for (const pair of [["own-inf", "enemy-inf"], ["own-left", "enemy-left"], ["own-right", "enemy-right"]]) {
-        expect(finalPosition(scenario, pair[0]).y - finalPosition(scenario, pair[1]).y).toBe(30);
-        expect(rectangleGap(scenario, pair[0], pair[1])).toBeLessThanOrEqual(20);
-      }
+      const ids = enemyIds(scenario);
+      expectOutsideRectangle(scenario, [2, 3], ids, { minX: 520, maxX: 640, minY: 280, maxY: 380 });
+      expect(posAtPhase(scenario, "own-inf", 2)).toEqual({ x: 440, y: 300 });
+      expect(posAtPhase(scenario, "reserve", 1)).toEqual({ x: 510, y: 430 });
+      expect(posAtPhase(scenario, "reserve", 2)).toEqual({ x: 610, y: 340 });
+      expect(finalPosition(scenario, "own-inf")).toEqual({ x: 440, y: 280 });
+      expect(finalPosition(scenario, "reserve")).toEqual({ x: 670, y: 310 });
+      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 670, y: 280 });
     },
   },
   {
     name: "Crescent Wing",
-    lane: "closing lanes",
+    lane: "concave closing bow",
+    contactPairs: [["left", "enemy-left"], ["center", "enemy-center"], ["right", "enemy-right"]],
     verify: function (scenario) {
-      const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      for (const id of enemyIds) {
+      for (const id of enemyIds(scenario)) {
         for (const point of positions(scenario, id)) {
-          expect(point.x).toBeGreaterThan(220);
-          expect(point.x).toBeLessThan(800);
+          expect(point.x).toBeGreaterThan(330);
+          expect(point.x).toBeLessThan(690);
         }
       }
-      expect(positions(scenario, "enemy-far-left").every(function (point) { return point.x === 230; })).toBe(true);
-      expect(positions(scenario, "enemy-far-right").every(function (point) { return point.x === 790; })).toBe(true);
-      for (const id of ["enemy-left", "enemy-center", "enemy-right", "enemy-far-left", "enemy-far-right"]) {
-        for (const point of positions(scenario, id)) {
-          expect(point.y).toBeGreaterThanOrEqual(170);
-        }
-      }
-      expect(posAtPhase(scenario, "left", 2).x).toBeGreaterThan(posAtPhase(scenario, "left", 1).x);
-      expect(posAtPhase(scenario, "right", 2).x).toBeLessThan(posAtPhase(scenario, "right", 1).x);
-      expect(finalPosition(scenario, "left")).toEqual({ x: 380, y: 215 });
-      expect(finalPosition(scenario, "right")).toEqual({ x: 640, y: 215 });
-      expect(finalPosition(scenario, "left-cav")).toEqual({ x: 280, y: 210 });
-      expect(finalPosition(scenario, "right-cav")).toEqual({ x: 740, y: 210 });
-      for (const pair of [["left", "enemy-left"], ["right", "enemy-right"], ["center", "enemy-center"], ["left-cav", "enemy-far-left"], ["right-cav", "enemy-far-right"]]) {
-        expect(rectangleGap(scenario, pair[0], pair[1])).toBeLessThanOrEqual(20);
-      }
+      expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([300, 330, 390, 400]);
+      expect(posAtPhase(scenario, "center", 0).y).toBeLessThan(posAtPhase(scenario, "left", 0).y);
+      expect(finalPosition(scenario, "center").y).toBeGreaterThan(finalPosition(scenario, "left").y);
+      expect(finalPosition(scenario, "center")).toEqual({ x: 510, y: 400 });
+      expect(finalPosition(scenario, "left")).toEqual({ x: 334, y: 320 });
+      expect(finalPosition(scenario, "right")).toEqual({ x: 686, y: 320 });
     },
   },
   {
     name: "Feigned Retreat",
-    lane: "encirclement",
+    lane: "two pursuits and outer turns",
+    contactPairs: [["left", "enemy-left"], ["center", "enemy-left"], ["right", "enemy-right"], ["cavalry", "enemy-right"]],
     verify: function (scenario) {
-      expect(positions(scenario, "enemy-far-left").every(function (point) { return point.x === 230; })).toBe(true);
-      expect(positions(scenario, "enemy-far-right").every(function (point) { return point.x === 790; })).toBe(true);
-      for (const id of ["enemy-far-left", "enemy-far-right"]) {
-        for (const point of positions(scenario, id).slice(1)) {
-          expect(point.y).toBeGreaterThanOrEqual(200);
-        }
-      }
-      for (const id of ["enemy-left", "enemy-center", "enemy-right"]) {
-        for (const point of positions(scenario, id).slice(1)) {
-          expect(point.y).toBeGreaterThanOrEqual(240);
-        }
-      }
-      const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      expectOutsideRectangle(scenario, [3, 4], enemyIds, { minX: 80, maxX: 400, minY: 80, maxY: 220 });
-      expect(finalPosition(scenario, "cavalry")).toEqual({ x: 400, y: 110 });
-      expect(finalPosition(scenario, "left")).toEqual({ x: 330, y: 290 });
-      expect(finalPosition(scenario, "right")).toEqual({ x: 690, y: 290 });
-      expect(finalPosition(scenario, "left").x).toBeLessThan(finalPosition(scenario, "enemy-left").x);
-      expect(finalPosition(scenario, "right").x).toBeGreaterThan(finalPosition(scenario, "enemy-right").x);
-      expect(finalPosition(scenario, "cavalry").y).toBeLessThan(finalPosition(scenario, "enemy-left").y);
-      expect(finalPosition(scenario, "cavalry").y).toBeLessThan(finalPosition(scenario, "enemy-right").y);
-      expect(finalPosition(scenario, "center")).toEqual({ x: 510, y: 350 });
-      expect(finalPosition(scenario, "enemy-center")).toEqual({ x: 510, y: 320 });
-      for (const pair of [["left", "enemy-left"], ["right", "enemy-right"], ["center", "enemy-center"]]) {
-        expect(rectangleGap(scenario, pair[0], pair[1])).toBeLessThanOrEqual(20);
-      }
+      const ids = enemyIds(scenario);
+      expectOutsideRectangle(scenario, [3, 4], ids, { minX: 240, maxX: 360, minY: 360, maxY: 440 });
+      expectOutsideRectangle(scenario, [3, 4], ids, { minX: 660, maxX: 780, minY: 360, maxY: 440 });
+      expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([330, 390, 350, 410, 370]);
+      expect(positions(scenario, "cavalry").map(function (point) { return point.y; })).toEqual([470, 430, 370, 480, 445]);
+      expect(positions(scenario, "enemy-left").map(function (point) { return point.y; })).toEqual([170, 230, 290, 350, 410]);
+      expect(positions(scenario, "enemy-right").map(function (point) { return point.y; })).toEqual([170, 230, 290, 350, 410]);
+      expect(finalPosition(scenario, "left")).toEqual({ x: 374, y: 410 });
+      expect(finalPosition(scenario, "right")).toEqual({ x: 646, y: 410 });
+      expect(finalPosition(scenario, "cavalry")).toEqual({ x: 580, y: 445 });
     },
   },
   {
     name: "Oblique Order",
-    lane: "rolling lane",
+    lane: "refused flank and rolling contact",
+    contactPairs: [["refused", "enemy-left"], ["support", "enemy-center"], ["lead", "enemy-right"]],
     verify: function (scenario) {
-      expect(posAtPhase(scenario, "enemy-right", 2)).toEqual({ x: 690, y: 210 });
-      expect(posAtPhase(scenario, "enemy-far-right", 2)).toEqual({ x: 810, y: 210 });
-      for (const id of ["enemy-right", "enemy-far-right"]) {
-        for (const point of positions(scenario, id)) {
-          expect(point.y).toBeGreaterThanOrEqual(170);
-        }
+      for (const point of positions(scenario, "refused")) {
+        expect(point).toEqual({ x: 330, y: 330 });
       }
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 770, y: 180 });
-      expect(finalPosition(scenario, "enemy-far-right")).toEqual({ x: 850, y: 170 });
-      expect(finalPosition(scenario, "lead")).toEqual({ x: 750, y: 220 });
-      expect(finalPosition(scenario, "support")).toEqual({ x: 660, y: 230 });
-      expect(finalPosition(scenario, "cavalry")).toEqual({ x: 870, y: 200 });
-      expect(finalPosition(scenario, "lead").x).toBeGreaterThan(posAtPhase(scenario, "lead", 2).x);
-      expect(Math.abs(finalPosition(scenario, "lead").x - finalPosition(scenario, "enemy-right").x)).toBeLessThanOrEqual(20);
-      expect(rectangleGap(scenario, "lead", "enemy-right")).toBeLessThanOrEqual(20);
-      expect(rectangleGap(scenario, "cavalry", "enemy-far-right")).toBeLessThanOrEqual(20);
+      for (const point of positions(scenario, "enemy-left")) {
+        expect(point.x).toBe(330);
+      }
+      expect(positions(scenario, "lead").map(function (point) { return point.x; })).toEqual([750, 750, 770, 720]);
+      expect(positions(scenario, "support").map(function (point) { return point.y; })).toEqual([430, 390, 350, 320]);
+      expect(finalPosition(scenario, "lead")).toEqual({ x: 720, y: 250 });
+      expect(finalPosition(scenario, "support")).toEqual({ x: 620, y: 320 });
+      expect(finalPosition(scenario, "enemy-center")).toEqual({ x: 550, y: 290 });
+      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 650, y: 280 });
+      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-center", 0).x)).toBe(180);
+      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-center").x)).toBe(100);
     },
   },
   {
     name: "Ambush",
-    lane: "kill zone",
+    lane: "column kill zone and sealed rear",
+    contactPairs: [["forward", "enemy-lead"], ["hidden-left", "enemy-lead"], ["hidden-right", "enemy-lead"], ["blocker", "enemy-rear"]],
     verify: function (scenario) {
-      const expectedX = {
-        "enemy-far-left": 270,
-        "enemy-left": 350,
-        "enemy-center": 510,
-        "enemy-right": 670,
-        "enemy-far-right": 750,
-      };
-      for (const [id, x] of Object.entries(expectedX)) {
-        expect(posAtPhase(scenario, id, 2).x).toBe(x);
-        expect(posAtPhase(scenario, id, 3).x).toBe(x);
-        expect(posAtPhase(scenario, id, 3).y).toBe(320);
+      const ids = enemyIds(scenario);
+      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 120, maxX: 300, minY: 300, maxY: 450 });
+      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 720, maxX: 900, minY: 300, maxY: 450 });
+      for (const id of ids) {
+        expect(positions(scenario, id).every(function (point) { return point.x === 510; })).toBe(true);
       }
-      expect(finalPosition(scenario, "hidden-left")).toEqual({ x: 200, y: 280 });
-      expect(finalPosition(scenario, "hidden-right")).toEqual({ x: 820, y: 280 });
-      expect(finalPosition(scenario, "forward-left")).toEqual({ x: 430, y: 280 });
-      expect(finalPosition(scenario, "forward-right")).toEqual({ x: 590, y: 280 });
-      for (const pair of [["hidden-left", "enemy-far-left"], ["hidden-right", "enemy-far-right"], ["forward-left", "enemy-left"], ["forward-right", "enemy-right"]]) {
-        expect(rectangleGap(scenario, pair[0], pair[1])).toBeLessThanOrEqual(20);
-      }
+      expect(positions(scenario, "enemy-lead").map(function (point) { return point.y; })).toEqual([180, 240, 300, 360]);
+      expect(positions(scenario, "enemy-rear").map(function (point) { return point.y; })).toEqual([100, 160, 220, 280]);
+      expect(finalPosition(scenario, "forward")).toEqual({ x: 510, y: 400 });
+      expect(finalPosition(scenario, "hidden-left")).toEqual({ x: 444, y: 360 });
+      expect(finalPosition(scenario, "hidden-right")).toEqual({ x: 576, y: 360 });
+      expect(finalPosition(scenario, "blocker")).toEqual({ x: 446, y: 240 });
     },
   },
   {
     name: "Fire Attack",
-    lane: "assault lanes",
+    lane: "fire corridor and immediate follow-up",
+    contactPairs: [["main-center", "enemy-left"], ["exploit", "enemy-right"]],
     verify: function (scenario) {
-      const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
-        for (const id of enemyIds) {
-          expect(posAtPhase(scenario, id, phaseIndex).x).toBeLessThanOrEqual(700);
-        }
-      }
-      expect(posAtPhase(scenario, "enemy-right", 2)).toEqual({ x: 600, y: 270 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 600, y: 220 });
-      expect(finalPosition(scenario, "enemy-far-right")).toEqual({ x: 700, y: 190 });
-      expect(finalPosition(scenario, "fire-wing")).toEqual({ x: 800, y: 250 });
-      expect(finalPosition(scenario, "fire-support")).toEqual({ x: 740, y: 270 });
-      expect(finalPosition(scenario, "main-left")).toEqual({ x: 300, y: 260 });
-      expect(finalPosition(scenario, "main-center")).toEqual({ x: 510, y: 260 });
-      expect(finalPosition(scenario, "main-right")).toEqual({ x: 630, y: 260 });
-      for (const pair of [["main-left", "enemy-left"], ["main-center", "enemy-center"], ["main-right", "enemy-right"]]) {
-        expect(rectangleGap(scenario, pair[0], pair[1])).toBeLessThanOrEqual(20);
-      }
+      const ids = enemyIds(scenario);
+      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 680, maxX: 900, minY: 180, maxY: 320 });
+      expect(positions(scenario, "fire-wing").map(function (point) { return point.x; })).toEqual([850, 850, 800, 700]);
+      expect(positions(scenario, "main-center").map(function (point) { return point.y; })).toEqual([450, 390, 330, 300]);
+      expect(finalPosition(scenario, "fire-wing")).toEqual({ x: 700, y: 220 });
+      expect(finalPosition(scenario, "main-center")).toEqual({ x: 510, y: 300 });
+      expect(finalPosition(scenario, "exploit")).toEqual({ x: 570, y: 340 });
+      expect(finalPosition(scenario, "enemy-left")).toEqual({ x: 430, y: 320 });
+      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 630, y: 310 });
+      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-left", 0).x)).toBe(120);
+      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-left").x)).toBe(200);
     },
   },
 ];
@@ -254,7 +212,17 @@ describe("protected maneuver lanes and successful objectives", () => {
           return entry.name === testCase.name;
         });
         expect(doctrine).toBeDefined();
-        testCase.verify(doctrine.make());
+        const scenario = doctrine.make();
+        testCase.verify(scenario);
+        expectContacts(scenario, testCase.contactPairs);
+      });
+
+      it("keeps every enemy committed through the final frame for " + game.id + " / " + testCase.name, () => {
+        const doctrine = getDoctrinesForGame(game.id).find(function (entry) {
+          return entry.name === testCase.name;
+        });
+        expect(doctrine).toBeDefined();
+        expectCommitment(doctrine.make(), testCase.contactPairs);
       });
     }
   }
