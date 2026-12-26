@@ -203,13 +203,15 @@ const CASES = [
     unpairedEnemyIds: ["f1", "f2", "f3", "f4", "g1", "g2", "b1", "b2", "cao"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(22);
-      expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
+      expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 245, 245, 245, 245]);
       expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+      expect(positions(scenario, "f1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
       expect(finalPosition(scenario, "h1")).toEqual({ x: 430, y: 315 });
       expect(finalPosition(scenario, "f6")).toEqual({ x: 430, y: 280 });
       expect(finalPosition(scenario, "m1")).toEqual({ x: 510, y: 316 });
+      expect(finalPosition(scenario, "m4")).toEqual({ x: 750, y: 316 });
       expect(finalPosition(scenario, "f7")).toEqual({ x: 510, y: 280 });
-      expect(finalPosition(scenario, "cao")).toEqual({ x: 510, y: 70 });
+      expect(finalPosition(scenario, "cao")).toEqual({ x: 450, y: 70 });
     },
   },
 ];

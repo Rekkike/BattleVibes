@@ -518,7 +518,7 @@ export function makeFireAttack() {
   ], "fire", [
     phase("Deployment", {
       h1: p(270, 450), h2: p(190, 450),
-      m1: p(510, 420), m2: p(590, 420), m3: p(750, 420), m4: p(830, 420),
+      m1: p(510, 420), m2: p(590, 420), m3: p(670, 420), m4: p(750, 420),
       a1: p(430, 490), a2: p(590, 490),
       zhouyu: p(510, 490),
       f1: p(350, 210), f2: p(430, 210), f3: p(510, 210), f4: p(590, 210),
@@ -529,23 +529,18 @@ export function makeFireAttack() {
     }),
     phase("The feigned surrender", {
       h1: m(430, 390, "maneuver", "1"), h2: m(350, 390, "maneuver", "1"),
-      g1: m(270, 240, "enemy"), g2: m(670, 240, "enemy"),
+      g1: m(270, 245, "enemy"), g2: m(670, 245, "enemy"),
     }),
     phase("The fireships strike", {
       h1: m(430, 315, "charge", "2"), h2: m(350, 315, "charge", "2"),
-      g1: m(270, 270, "enemy"), g2: m(670, 270, "enemy"),
     }),
     phase("The fleet in flames", {
-      m1: m(510, 356, "maneuver", "3"), m2: m(590, 356, "maneuver", "3"),
-      m3: m(750, 350, "maneuver", "3"), m4: m(830, 350, "maneuver", "3"),
-      a1: m(430, 450, "maneuver", "3"),
-      g1: m(270, 300, "enemy"), g2: m(670, 300, "enemy"),
+      a1: m(430, 450, "maneuver", "3"), a2: m(590, 450, "maneuver", "3"),
+      cao: m(450, 70, "enemy"),
     }),
     phase("The follow-up attack", {
       m1: m(510, 316, "charge", "4"), m2: m(590, 316, "charge", "4"),
-      m3: m(750, 280, "maneuver", "4"), m4: m(830, 280, "maneuver", "4"),
-      a2: m(590, 450, "maneuver", "4"),
-      g1: m(270, 330, "enemy"), g2: m(670, 330, "enemy"),
+      m3: m(670, 316, "charge", "4"), m4: m(750, 316, "charge", "4"),
     }),
   ]);
 }

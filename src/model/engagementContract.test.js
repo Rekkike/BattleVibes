@@ -131,7 +131,10 @@ const CONTRACTS = {
       { own: "m1", enemy: "f7", type: "frontal", establishPhase: 5, gap: 8 },
       { own: "m2", enemy: "f8", type: "frontal", establishPhase: 5, gap: 8 },
     ],
-    lateral: { kind: "none" },
+    lateral: {
+      kind: "convergence",
+      pairs: [["cao", "h1"]],
+    },
   },
 };
 

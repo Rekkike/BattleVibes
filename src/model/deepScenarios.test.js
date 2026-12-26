@@ -86,10 +86,10 @@ const EXPECTED = {
   "Fire Attack": {
     units: 22,
     roster: ["h1", "h2", "m1", "m2", "m3", "m4", "a1", "a2", "zhouyu", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "g1", "g2", "b1", "b2", "cao"],
-    digest: "c88bda30fee5825aa8dd5852fda998ddf59da25c9718b6f10daa2b11b6229e87",
+    digest: "71658855d947d43798b73c18f718c79c61bbd5bef299263e81d7c017d0214e7f",
     phases: ["Deployment", "The feigned surrender", "The fireships strike", "The fleet in flames", "The follow-up attack"],
-    arrows: 22,
-    maneuvers: 8,
+    arrows: 13,
+    maneuvers: 2,
   },
 };
 
@@ -255,13 +255,12 @@ describe("deep doctrine tactical intent", () => {
   it("lands the fireship strike and follows up into the burning fleet", () => {
     const scenario = makeFireAttack();
     expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+    expect(positions(scenario, "f1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 245, 245, 245, 245]);
     expect(posAtPhase(scenario, "h1", 2)).toEqual({ x: 430, y: 315 });
-    expect(posAtPhase(scenario, "f6", 2)).toEqual({ x: 430, y: 280 });
-    expect(posAtPhase(scenario, "m1", 3)).toEqual({ x: 510, y: 356 });
     expect(posAtPhase(scenario, "m1", 4)).toEqual({ x: 510, y: 316 });
-    expect(posAtPhase(scenario, "f7", 4)).toEqual({ x: 510, y: 280 });
-    expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
-    expect(posAtPhase(scenario, "cao", 4)).toEqual({ x: 510, y: 70 });
+    expect(posAtPhase(scenario, "m4", 4)).toEqual({ x: 750, y: 316 });
+    expect(posAtPhase(scenario, "cao", 4)).toEqual({ x: 450, y: 70 });
   });
 });
 
