@@ -59,16 +59,16 @@ describe("single doctrine library", () => {
     expect(hammer.units).toHaveLength(32);
     expect(posAtPhase(hammer, "ph1", 0)).toEqual({ x: 430, y: 420 });
     expect(posAtPhase(hammer, "ph1", 1)).toEqual({ x: 430, y: 246 });
-    expect(posAtPhase(hammer, "comp", 2)).toEqual({ x: 830, y: 160 });
-    expect(posAtPhase(hammer, "comp", 3)).toEqual({ x: 670, y: 60 });
-    expect(posAtPhase(hammer, "comp", 4)).toEqual({ x: 670, y: 103 });
+    expect(posAtPhase(hammer, "comp", 2)).toEqual({ x: 910, y: 150 });
+    expect(posAtPhase(hammer, "comp", 3)).toEqual({ x: 750, y: 105 });
+    expect(posAtPhase(hammer, "comp", 4)).toEqual({ x: 590, y: 105 });
     expect(double.units).toHaveLength(28);
     expect(posAtPhase(double, "c3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(double, "c3", 2)).toEqual({ x: 510, y: 395 });
     expect(posAtPhase(double, "h1", 2)).toEqual({ x: 110, y: 90 });
     expect(posAtPhase(double, "h1", 3)).toEqual({ x: 350, y: 120 });
-    expect(posAtPhase(double, "h1", 4)).toEqual({ x: 350, y: 283 });
-    expect(posAtPhase(double, "r6", 4)).toEqual({ x: 350, y: 320 });
+    expect(posAtPhase(double, "h1", 4)).toEqual({ x: 350, y: 233 });
+    expect(posAtPhase(double, "r6", 4)).toEqual({ x: 350, y: 270 });
     for (const scenario of [hammer, double]) {
       for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
         expect(scenario.phases[phaseIndex].arrows.filter(function (arrow) {
@@ -87,11 +87,11 @@ describe("single doctrine library", () => {
       "The dragoons ride the flank",
       "The Bayreuth countercharge",
     ]);
-    expect(posAtPhase(reserve, "d1", 0)).toEqual({ x: 590, y: 490 });
-    expect(posAtPhase(reserve, "d1", 1)).toEqual({ x: 990, y: 450 });
-    expect(posAtPhase(reserve, "d1", 2)).toEqual({ x: 990, y: 210 });
-    expect(posAtPhase(reserve, "d1", 3)).toEqual({ x: 902, y: 210 });
-    expect(posAtPhase(reserve, "d2", 3)).toEqual({ x: 838, y: 310 });
+    expect(posAtPhase(reserve, "d1", 0)).toEqual({ x: 700, y: 490 });
+    expect(posAtPhase(reserve, "d1", 1)).toEqual({ x: 820, y: 490 });
+    expect(posAtPhase(reserve, "d1", 2)).toEqual({ x: 780, y: 330 });
+    expect(posAtPhase(reserve, "d1", 3)).toEqual({ x: 842, y: 310 });
+    expect(posAtPhase(reserve, "d2", 3)).toEqual({ x: 842, y: 390 });
     expect(posAtPhase(reserve, "l1", 3)).toEqual({ x: 270, y: 246 });
     const crescent = makeCrescentWing();
     expect(crescent.title).toBe("Crescent Wing");
@@ -104,9 +104,9 @@ describe("single doctrine library", () => {
     ]);
     expect(posAtPhase(crescent, "b3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(crescent, "b3", 2)).toEqual({ x: 510, y: 425 });
-    expect(posAtPhase(crescent, "w1", 3)).toEqual({ x: 42, y: 210 });
-    expect(posAtPhase(crescent, "w1", 4)).toEqual({ x: 122, y: 210 });
-    expect(posAtPhase(crescent, "w4", 4)).toEqual({ x: 898, y: 210 });
+    expect(posAtPhase(crescent, "w1", 3)).toEqual({ x: 300, y: 360 });
+    expect(posAtPhase(crescent, "w1", 4)).toEqual({ x: 362, y: 360 });
+    expect(posAtPhase(crescent, "w4", 4)).toEqual({ x: 738, y: 360 });
     expect(makeReserveCountercharge()).not.toBe(reserve);
     expect(makeCrescentWing()).not.toBe(crescent);
   });

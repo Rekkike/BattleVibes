@@ -93,13 +93,13 @@ function surfaceGap(scenario, aId, bId, f) {
 }
 
 const FINAL_PAIRS = {
-  "Hammer and Anvil": ["ph1/pi1", "ph2/pi2", "ph3/pi3", "hyp2/pi4", "comp/pi8"],
-  "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7"],
-  "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/a8", "d2/sx1"],
-  "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/e2", "w4/e4"],
-  "Feigned Retreat": ["n1/f3", "n2/h1", "n3/h2", "n4/h3", "n5/h4", "n6/h5"],
-  "Oblique Order": ["fi1/a9", "fi2/a10", "o1/a1"],
-  Ambush: ["c2/rm3", "c3/rm2", "c4/rm7", "c5/rm8", "k1/flaminius"],
+  "Hammer and Anvil": ["hyp1/pi1", "ph1/pi2", "ph2/pi3", "ph3/pi4", "hyp2/sat2", "hyp2/sat1", "thess/bact2", "ally2/bact1", "comp/apple2", "comp/pi8"],
+  "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7", "af1/r1", "af2/r5"],
+  "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/sx1", "d2/sx2", "lw1/wh1", "lw2/wh2"],
+  "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/m1", "w2/m5", "w3/m8", "w4/m4"],
+  "Feigned Retreat": ["n3/h1", "n4/h2", "n1/f2", "n2/f3", "n5/f4", "n6/f5", "k4/h3", "k2/h4", "k3/h5", "k1/f1"],
+  "Oblique Order": ["fi1/a9", "fi2/a10", "o1/a1", "o2/a1"],
+  Ambush: ["c1/rm1", "c2/rm2", "c3/rm3", "s1/rm4", "c4/rm6", "c5/rm7", "c6/rm8", "s2/rm9", "k2/rm1", "k4/rm6"],
   "Fire Attack": ["h1/f6", "h2/f5", "m1/f7", "m2/f8"],
 };
 

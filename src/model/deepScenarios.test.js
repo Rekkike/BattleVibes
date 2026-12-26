@@ -30,66 +30,66 @@ const EXPECTED = {
   "Hammer and Anvil": {
     units: 32,
     roster: ["ph1", "ph2", "ph3", "ph4", "ph5", "ph6", "hyp1", "hyp2", "ally1", "ally2", "alex", "comp", "thess", "agr", "gar", "pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
-    digest: "05160479ca64c9b9feeba10fa387adbdbd549f86d6c19e637b187518661a7642",
+    digest: "af741d80e5b555237ffa64e2f729d3d4c8dba553e9c2dc48513aaae09a21d35b",
     phases: ["Deployment", "The phalanx fixes the center", "Alexander draws the Persian left", "The wedge forms", "The Companion wedge charge"],
-    arrows: 30,
-    maneuvers: 7,
+    arrows: 20,
+    maneuvers: 4,
   },
   "Double Envelopment": {
     units: 28,
     roster: ["c1", "c2", "c3", "c4", "c5", "c6", "af1", "af2", "h1", "h2", "n1", "hannibal", "sling", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
-    digest: "019ee48451bb2700e4e0fcf2a52b1e27de83f55239393caf65d025da648eb506",
+    digest: "8212533f19facddedf22a54d3a945c4dd9e821acc2998d487ce2c2d0f65ba9ac",
     phases: ["Deployment", "The legions press the crescent", "The crescent yields", "The horse crosses the rear", "The pocket sealed"],
-    arrows: 36,
+    arrows: 33,
     maneuvers: 8,
   },
   "Reserve Countercharge": {
     units: 30,
     roster: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "frederick", "rw1", "rw2", "d1", "d2", "lw1", "lw2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "sx1", "sx2", "wh1", "wh2", "wh3", "wh4"],
-    digest: "320998e4f9dcc11f500ca5c8c2a86f5268ea1ad158ca25390e6010901d6cbd18",
+    digest: "81969645d57e9638f72b56cfd8a109150656b45661994502a6caad7702d45681",
     phases: ["Deployment", "The line fixes the center", "The dragoons ride the flank", "The Bayreuth countercharge"],
-    arrows: 19,
-    maneuvers: 3,
+    arrows: 18,
+    maneuvers: 4,
   },
   "Crescent Wing": {
     units: 26,
     roster: ["b1", "b2", "b3", "b4", "b5", "b6", "af1", "af2", "w1", "w2", "w3", "w4", "hannibal", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "consuls", "e1", "e2", "e3", "e4"],
-    digest: "5c87ab3f6aaabea4c7c32db00095465208561b4e78c9df4b7c23c4b0a1cce683",
+    digest: "21bee66a3e1ab12f7dbb607dd20d02bd1ecf46d90dfde0a18ebff355b632560f",
     phases: ["Deployment", "The convex bow receives the charge", "The center bends", "The wings wheel inward", "The bow closes"],
-    arrows: 29,
-    maneuvers: 10,
+    arrows: 39,
+    maneuvers: 11,
   },
   "Feigned Retreat": {
     units: 27,
     roster: ["n1", "n2", "n3", "n4", "n5", "n6", "a1", "a2", "a3", "k1", "k2", "k3", "k4", "william", "h1", "h2", "h3", "h4", "h5", "h6", "f1", "f2", "f3", "f4", "f5", "f6", "harold"],
-    digest: "1f13cf6c927a18fa692a4c9d3b42a1d975485694e0be5464ef0016d7d9656494",
+    digest: "48e9e527e9b85cce5dad651ab4175518c7891ef2c8f0c5728560c7b13fffe8a5",
     phases: ["Deployment", "The assaults break on the wall", "The Bretons feign flight", "The turn upon the pursuers", "The final assault"],
-    arrows: 30,
+    arrows: 22,
     maneuvers: 6,
   },
   "Oblique Order": {
     units: 32,
     roster: ["fi1", "fi2", "fh1", "fh2", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "frederick", "z1", "z2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
-    digest: "282335c3e21f5f39741a0ea64e6f8edb7fc0f8500d0cccceb1983c6ba897c50f",
+    digest: "6ff0e93948b47c7c200346a038804162497696c88e1207e9169087981445bcb7",
     phases: ["Deployment", "The feint fixes the right", "The oblique march", "The mass forms on the flank", "The roll-up"],
-    arrows: 20,
-    maneuvers: 9,
+    arrows: 48,
+    maneuvers: 32,
   },
   Ambush: {
     units: 26,
     roster: ["c1", "c2", "c3", "c4", "c5", "c6", "s1", "s2", "k1", "k2", "k3", "k4", "hannibal", "rm1", "rm2", "rm3", "rm4", "rm5", "rm6", "rm7", "rm8", "rm9", "rm10", "flaminius", "rg1", "rg2"],
-    digest: "b7316d177a1508158b69a35d56cf9d196be4387e9ddcf77ad82463b9f80d1695",
-    phases: ["Deployment", "The column enters the defile", "The hillside line closes", "The trap springs", "The box closes"],
-    arrows: 52,
-    maneuvers: 3,
+    digest: "16bda70ef769586bfb950a12e10ac2b0cd2d0108e9b89bf90039c2976fcb5452",
+    phases: ["Deployment", "The column enters the defile", "The column fills the corridor", "The trap springs", "The box closes"],
+    arrows: 42,
+    maneuvers: 0,
   },
   "Fire Attack": {
     units: 22,
     roster: ["h1", "h2", "m1", "m2", "m3", "m4", "a1", "a2", "zhouyu", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "g1", "g2", "b1", "b2", "cao"],
-    digest: "c88bda30fee5825aa8dd5852fda998ddf59da25c9718b6f10daa2b11b6229e87",
+    digest: "71658855d947d43798b73c18f718c79c61bbd5bef299263e81d7c017d0214e7f",
     phases: ["Deployment", "The feigned surrender", "The fireships strike", "The fleet in flames", "The follow-up attack"],
-    arrows: 22,
-    maneuvers: 8,
+    arrows: 13,
+    maneuvers: 2,
   },
 };
 
@@ -166,16 +166,18 @@ describe("enlarged battlefield and deep doctrine layouts", () => {
 });
 
 describe("deep doctrine tactical intent", () => {
-  it("fixes the Persian center with the phalanx and wedges the Companions into the rear", () => {
+  it("fixes the Persian center with the phalanx and drives the wedge into the Persian left", () => {
     const scenario = makeHammerAnvil();
     expect(scenario.units).toHaveLength(32);
     expect(posAtPhase(scenario, "ph1", 1)).toEqual({ x: 430, y: 246 });
     expect(posAtPhase(scenario, "ph1", 4)).toEqual({ x: 430, y: 246 });
-    expect(posAtPhase(scenario, "comp", 2)).toEqual({ x: 830, y: 160 });
-    expect(posAtPhase(scenario, "comp", 3)).toEqual({ x: 670, y: 60 });
-    expect(posAtPhase(scenario, "comp", 4)).toEqual({ x: 670, y: 103 });
-    expect(posAtPhase(scenario, "alex", 4)).toEqual({ x: 750, y: 180 });
-    expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 670, y: 140 });
+    expect(posAtPhase(scenario, "ph4", 1)).toEqual({ x: 430, y: 316 });
+    expect(posAtPhase(scenario, "comp", 2)).toEqual({ x: 910, y: 150 });
+    expect(posAtPhase(scenario, "comp", 3)).toEqual({ x: 750, y: 105 });
+    expect(posAtPhase(scenario, "comp", 4)).toEqual({ x: 590, y: 105 });
+    expect(posAtPhase(scenario, "alex", 4)).toEqual({ x: 670, y: 105 });
+    expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 590, y: 140 });
+    expect(posAtPhase(scenario, "apple2", 4)).toEqual({ x: 590, y: 70 });
   });
 
   it("yields the crescent center in lockstep while the heavy horse seals the rear", () => {
@@ -185,72 +187,80 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "r3", 2)).toEqual({ x: 510, y: 359 });
     expect(posAtPhase(scenario, "c2", 3)).toEqual({ x: 430, y: 405 });
     expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 120 });
-    expect(posAtPhase(scenario, "h1", 4)).toEqual({ x: 350, y: 283 });
-    expect(posAtPhase(scenario, "h2", 4)).toEqual({ x: 430, y: 283 });
-    expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 320 });
+    expect(posAtPhase(scenario, "h1", 4)).toEqual({ x: 350, y: 233 });
+    expect(posAtPhase(scenario, "h2", 4)).toEqual({ x: 428, y: 233 });
+    expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 270 });
+    expect(posAtPhase(scenario, "af1", 4)).toEqual({ x: 278, y: 364 });
+    expect(posAtPhase(scenario, "af2", 4)).toEqual({ x: 742, y: 364 });
   });
 
-  it("rides the Bayreuth dragoons around the flank before the countercharge", () => {
+  it("rides the Bayreuth pair around the flank in step before the countercharge", () => {
     const scenario = makeReserveCountercharge();
-    expect(posAtPhase(scenario, "d1", 1)).toEqual({ x: 990, y: 450 });
-    expect(posAtPhase(scenario, "d1", 2)).toEqual({ x: 990, y: 210 });
-    expect(posAtPhase(scenario, "d1", 3)).toEqual({ x: 902, y: 210 });
-    expect(posAtPhase(scenario, "d2", 2)).toEqual({ x: 770, y: 310 });
-    expect(posAtPhase(scenario, "d2", 3)).toEqual({ x: 838, y: 310 });
+    expect(posAtPhase(scenario, "d1", 1)).toEqual({ x: 820, y: 490 });
+    expect(posAtPhase(scenario, "d1", 2)).toEqual({ x: 780, y: 330 });
+    expect(posAtPhase(scenario, "d1", 3)).toEqual({ x: 842, y: 310 });
+    expect(posAtPhase(scenario, "d2", 2)).toEqual({ x: 780, y: 410 });
+    expect(posAtPhase(scenario, "d2", 3)).toEqual({ x: 842, y: 390 });
     expect(posAtPhase(scenario, "l1", 3)).toEqual({ x: 270, y: 246 });
     expect(posAtPhase(scenario, "a8", 3)).toEqual({ x: 830, y: 210 });
+    expect(posAtPhase(scenario, "wh1", 3)).toEqual({ x: 110, y: 416 });
   });
 
-  it("bends the convex center concave while the wings close on the Roman horse", () => {
+  it("bends the convex center concave while the wings close on the Roman flanks as bodies", () => {
     const scenario = makeCrescentWing();
     expect(posAtPhase(scenario, "b3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(scenario, "b3", 2)).toEqual({ x: 510, y: 425 });
     expect(posAtPhase(scenario, "m2", 2)).toEqual({ x: 510, y: 389 });
     expect(posAtPhase(scenario, "b1", 4)).toEqual({ x: 350, y: 400 });
     expect(posAtPhase(scenario, "b3", 4).y).toBeGreaterThan(posAtPhase(scenario, "b1", 4).y);
-    expect(posAtPhase(scenario, "w1", 4)).toEqual({ x: 122, y: 210 });
-    expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 898, y: 210 });
+    expect(posAtPhase(scenario, "w1", 4)).toEqual({ x: 362, y: 360 });
+    expect(posAtPhase(scenario, "w2", 4)).toEqual({ x: 362, y: 280 });
+    expect(posAtPhase(scenario, "w3", 4)).toEqual({ x: 738, y: 280 });
+    expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 738, y: 360 });
+    expect(posAtPhase(scenario, "m5", 4)).toEqual({ x: 430, y: 280 });
   });
 
-  it("feigns the Breton flight, draws the pursuit, and turns upon it", () => {
+  it("feigns the Breton flight twice, holds the wall, and turns upon the pursuers", () => {
     const scenario = makeFeignedRetreat();
-    expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([420, 330, 430, 346, 346]);
-    expect(positions(scenario, "f3").map(function (point) { return point.y; })).toEqual([210, 210, 310, 310, 310]);
-    expect(posAtPhase(scenario, "n2", 3)).toEqual({ x: 350, y: 376 });
-    expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 340 });
-    expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 430, y: 276 });
-    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 110, y: 330 });
+    expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([410, 330, 480, 396, 396]);
+    expect(positions(scenario, "f2").map(function (point) { return point.y; })).toEqual([210, 210, 360, 360, 360]);
+    expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(posAtPhase(scenario, "n5", 4)).toEqual({ x: 830, y: 396 });
+    expect(posAtPhase(scenario, "f1", 3)).toEqual({ x: 110, y: 510 });
+    expect(posAtPhase(scenario, "k2", 4)).toEqual({ x: 590, y: 245 });
+    expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 350, y: 246 });
   });
 
-  it("refuses the flank with the feint while the oblique mass rolls up the line end", () => {
+  it("marches all eight oblique blocks in stepped echelon and rolls up the line end as a body", () => {
     const scenario = makeObliqueOrder();
-    expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
-    expect(posAtPhase(scenario, "fi1", 4)).toEqual({ x: 830, y: 246 });
-    expect(posAtPhase(scenario, "r2", 4)).toEqual({ x: 830, y: 140 });
-    expect(posAtPhase(scenario, "o1", 4)).toEqual({ x: 116, y: 210 });
-    expect(posAtPhase(scenario, "a1", 4)).toEqual({ x: 190, y: 210 });
+    expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([430, 318, 198, 118, 118]);
+    expect(positions(scenario, "o8").map(function (point) { return point.x; })).toEqual([360, 248, 128, 48, 48]);
+    expect(positions(scenario, "a1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(posAtPhase(scenario, "r1", 4)).toEqual({ x: 510, y: 140 });
+    expect(posAtPhase(scenario, "o1", 4)).toEqual({ x: 118, y: 210 });
+    expect(posAtPhase(scenario, "o2", 4)).toEqual({ x: 188, y: 246 });
+    expect(posAtPhase(scenario, "z1", 4)).toEqual({ x: 48, y: 367 });
   });
 
-  it("closes the hillside flanks and seals the defile behind the column", () => {
+  it("springs the trap on the marching column and seals the defile behind its rear", () => {
     const scenario = makeAmbush();
-    expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
-    expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
-    expect(posAtPhase(scenario, "c3", 4)).toEqual({ x: 356, y: 250 });
-    expect(posAtPhase(scenario, "c2", 4)).toEqual({ x: 356, y: 320 });
-    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 510, y: 447 });
-    expect(posAtPhase(scenario, "flaminius", 4)).toEqual({ x: 510, y: 490 });
+    expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 130, 170, 170, 170]);
+    expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 410, 450, 450, 450]);
+    expect(positions(scenario, "c1").map(function (point) { return point.x; })).toEqual([110, 110, 110, 358, 358]);
+    expect(posAtPhase(scenario, "k2", 4)).toEqual({ x: 430, y: 135 });
+    expect(posAtPhase(scenario, "s2", 4)).toEqual({ x: 662, y: 380 });
+    expect(posAtPhase(scenario, "rg1", 4)).toEqual({ x: 270, y: 90 });
   });
 
   it("lands the fireship strike and follows up into the burning fleet", () => {
     const scenario = makeFireAttack();
     expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+    expect(positions(scenario, "f1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 245, 245, 245, 245]);
     expect(posAtPhase(scenario, "h1", 2)).toEqual({ x: 430, y: 315 });
-    expect(posAtPhase(scenario, "f6", 2)).toEqual({ x: 430, y: 280 });
-    expect(posAtPhase(scenario, "m1", 3)).toEqual({ x: 510, y: 356 });
     expect(posAtPhase(scenario, "m1", 4)).toEqual({ x: 510, y: 316 });
-    expect(posAtPhase(scenario, "f7", 4)).toEqual({ x: 510, y: 280 });
-    expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
-    expect(posAtPhase(scenario, "cao", 4)).toEqual({ x: 510, y: 70 });
+    expect(posAtPhase(scenario, "m4", 4)).toEqual({ x: 750, y: 316 });
+    expect(posAtPhase(scenario, "cao", 4)).toEqual({ x: 450, y: 70 });
   });
 });
 

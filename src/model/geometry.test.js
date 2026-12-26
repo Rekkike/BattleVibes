@@ -72,12 +72,9 @@ describe("preset layout geometry", () => {
 
   describe("hammer and anvil doctrine geometry", () => {
     const sc = makeHammerAnvil();
-    const pi8Pos = posAtPhase(sc, "pi8", 4);
-    const pi8T = UNIT_TYPES.infantry;
-    const rearEdge = pi8Pos.y - pi8T.h / 2;
 
     it("fixes the Persian front rank with the phalanx at a frontal gap of eight", () => {
-      for (const [ownId, enemyId] of [["ph1", "pi1"], ["ph2", "pi2"], ["ph3", "pi3"], ["hyp2", "pi4"]]) {
+      for (const [ownId, enemyId] of [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"]]) {
         const own = posAtPhase(sc, ownId, 4);
         const enemy = posAtPhase(sc, enemyId, 4);
         expect(own.x).toBe(enemy.x);
@@ -85,19 +82,23 @@ describe("preset layout geometry", () => {
       }
     });
 
-    it("wheels the Companions behind the Persian second rank and charges into its rear", () => {
-      const wheel = posAtPhase(sc, "comp", 3);
-      expect(wheel.y).toBeLessThan(rearEdge - 40);
-      const end = posAtPhase(sc, "comp", 4);
-      expect(end.x).toBe(pi8Pos.x);
-      expect(end.y).toBeLessThan(rearEdge);
-      expect(rearEdge - (end.y + 13)).toBe(10);
+    it("drives the wedge into the Persian left between the guard row and the second rank", () => {
+      const comp = posAtPhase(sc, "comp", 4);
+      const pi8 = posAtPhase(sc, "pi8", 4);
+      const apple2 = posAtPhase(sc, "apple2", 4);
+      expect(comp.x).toBe(pi8.x);
+      expect(comp.x).toBe(apple2.x);
+      expect(comp.y + 13).toBeLessThan(pi8.y - 14);
+      expect(comp.y - 13).toBeGreaterThan(apple2.y + 14);
+      expect(pi8.y - (comp.y + 13) - 14).toBe(8);
+      expect(comp.y - 13 - (apple2.y + 14)).toBe(8);
     });
 
-    it("starts the wedge charge arrow above the second rank and points it down into the rear", () => {
+    it("starts the wedge charge arrow in the band and points it left into the flank", () => {
       const charge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-comp");
-      expect(charge.y1).toBeLessThan(rearEdge);
-      expect(charge.y2).toBeGreaterThan(charge.y1);
+      expect(charge.y1).toBe(105);
+      expect(charge.y2).toBe(105);
+      expect(charge.x2).toBeLessThan(charge.x1);
       expect(charge.label).toBe("4");
     });
   });
