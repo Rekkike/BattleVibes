@@ -87,11 +87,11 @@ describe("single doctrine library", () => {
       "The dragoons ride the flank",
       "The Bayreuth countercharge",
     ]);
-    expect(posAtPhase(reserve, "d1", 0)).toEqual({ x: 590, y: 490 });
-    expect(posAtPhase(reserve, "d1", 1)).toEqual({ x: 990, y: 450 });
-    expect(posAtPhase(reserve, "d1", 2)).toEqual({ x: 990, y: 210 });
-    expect(posAtPhase(reserve, "d1", 3)).toEqual({ x: 902, y: 210 });
-    expect(posAtPhase(reserve, "d2", 3)).toEqual({ x: 838, y: 310 });
+    expect(posAtPhase(reserve, "d1", 0)).toEqual({ x: 700, y: 490 });
+    expect(posAtPhase(reserve, "d1", 1)).toEqual({ x: 820, y: 490 });
+    expect(posAtPhase(reserve, "d1", 2)).toEqual({ x: 780, y: 330 });
+    expect(posAtPhase(reserve, "d1", 3)).toEqual({ x: 842, y: 310 });
+    expect(posAtPhase(reserve, "d2", 3)).toEqual({ x: 842, y: 390 });
     expect(posAtPhase(reserve, "l1", 3)).toEqual({ x: 270, y: 246 });
     const crescent = makeCrescentWing();
     expect(crescent.title).toBe("Crescent Wing");

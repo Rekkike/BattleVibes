@@ -178,8 +178,8 @@ export function makeReserveCountercharge() {
       l1: p(270, 420), l2: p(350, 420), l3: p(430, 420), l4: p(510, 420),
       l5: p(590, 420), l6: p(670, 420), l7: p(750, 420), l8: p(830, 420),
       frederick: p(510, 470),
-      rw1: p(910, 510), rw2: p(990, 510),
-      d1: p(590, 490), d2: p(830, 510),
+      rw1: p(990, 430), rw2: p(990, 510),
+      d1: p(700, 490), d2: p(780, 490),
       lw1: p(110, 450), lw2: p(190, 450),
       a1: p(270, 210), a2: p(350, 210), a3: p(430, 210), a4: p(510, 210),
       a5: p(590, 210), a6: p(670, 210), a7: p(750, 210), a8: p(830, 210),
@@ -191,16 +191,15 @@ export function makeReserveCountercharge() {
       l1: m(270, 246, "charge", "1"), l2: m(350, 246, "charge", "1"), l3: m(430, 246, "charge", "1"),
       l4: m(510, 246, "charge", "1"), l5: m(590, 246, "charge", "1"), l6: m(670, 246, "charge", "1"),
       l7: m(750, 246, "charge", "1"), l8: m(830, 246, "charge", "1"),
-      d1: m(990, 450, "maneuver", "1"),
-      wh1: m(110, 290, "enemy"), wh2: m(190, 290, "enemy"),
-    }),
-    phase("The dragoons ride the flank", {
-      d1: m(990, 210, "maneuver", "2"), d2: m(770, 310, "maneuver", "2"),
+      d1: m(820, 490, "maneuver", "1"), d2: m(900, 490, "maneuver", "1"),
       wh1: m(110, 330, "enemy"), wh2: m(190, 330, "enemy"),
     }),
+    phase("The dragoons ride the flank", {
+      d1: m(780, 330, "maneuver", "2"), d2: m(780, 410, "maneuver", "2"),
+      wh1: m(110, 416, "enemy"), wh2: m(190, 416, "enemy"),
+    }),
     phase("The Bayreuth countercharge", {
-      d1: m(902, 210, "charge", "3"), d2: m(838, 310, "charge", "3"),
-      wh1: m(110, 370, "enemy"), wh2: m(190, 370, "enemy"),
+      d1: m(842, 310, "charge", "3"), d2: m(842, 390, "charge", "3"),
     }),
   ]);
 }

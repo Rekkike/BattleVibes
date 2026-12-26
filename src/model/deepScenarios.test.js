@@ -46,10 +46,10 @@ const EXPECTED = {
   "Reserve Countercharge": {
     units: 30,
     roster: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "frederick", "rw1", "rw2", "d1", "d2", "lw1", "lw2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "sx1", "sx2", "wh1", "wh2", "wh3", "wh4"],
-    digest: "320998e4f9dcc11f500ca5c8c2a86f5268ea1ad158ca25390e6010901d6cbd18",
+    digest: "81969645d57e9638f72b56cfd8a109150656b45661994502a6caad7702d45681",
     phases: ["Deployment", "The line fixes the center", "The dragoons ride the flank", "The Bayreuth countercharge"],
-    arrows: 19,
-    maneuvers: 3,
+    arrows: 18,
+    maneuvers: 4,
   },
   "Crescent Wing": {
     units: 26,
@@ -194,15 +194,16 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "af2", 4)).toEqual({ x: 742, y: 364 });
   });
 
-  it("rides the Bayreuth dragoons around the flank before the countercharge", () => {
+  it("rides the Bayreuth pair around the flank in step before the countercharge", () => {
     const scenario = makeReserveCountercharge();
-    expect(posAtPhase(scenario, "d1", 1)).toEqual({ x: 990, y: 450 });
-    expect(posAtPhase(scenario, "d1", 2)).toEqual({ x: 990, y: 210 });
-    expect(posAtPhase(scenario, "d1", 3)).toEqual({ x: 902, y: 210 });
-    expect(posAtPhase(scenario, "d2", 2)).toEqual({ x: 770, y: 310 });
-    expect(posAtPhase(scenario, "d2", 3)).toEqual({ x: 838, y: 310 });
+    expect(posAtPhase(scenario, "d1", 1)).toEqual({ x: 820, y: 490 });
+    expect(posAtPhase(scenario, "d1", 2)).toEqual({ x: 780, y: 330 });
+    expect(posAtPhase(scenario, "d1", 3)).toEqual({ x: 842, y: 310 });
+    expect(posAtPhase(scenario, "d2", 2)).toEqual({ x: 780, y: 410 });
+    expect(posAtPhase(scenario, "d2", 3)).toEqual({ x: 842, y: 390 });
     expect(posAtPhase(scenario, "l1", 3)).toEqual({ x: 270, y: 246 });
     expect(posAtPhase(scenario, "a8", 3)).toEqual({ x: 830, y: 210 });
+    expect(posAtPhase(scenario, "wh1", 3)).toEqual({ x: 110, y: 416 });
   });
 
   it("bends the convex center concave while the wings close on the Roman horse", () => {

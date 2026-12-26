@@ -107,18 +107,20 @@ const CASES = [
   },
   {
     name: "Reserve Countercharge",
-    lane: "line fix and Bayreuth flank countercharge",
-    contactPairs: [["l1", "a1"], ["l2", "a2"], ["l3", "a3"], ["l4", "a4"], ["l5", "a5"], ["l6", "a6"], ["l7", "a7"], ["l8", "a8"], ["d1", "a8"], ["d2", "sx1"]],
-    unpairedEnemyIds: ["charles", "sx2", "wh1", "wh2", "wh3", "wh4"],
+    lane: "line fix and Bayreuth pair countercharge into the open Saxon flank",
+    contactPairs: [["l1", "a1"], ["l2", "a2"], ["l3", "a3"], ["l4", "a4"], ["l5", "a5"], ["l6", "a6"], ["l7", "a7"], ["l8", "a8"], ["d1", "sx1"], ["d2", "sx2"], ["lw1", "wh1"], ["lw2", "wh2"]],
+    unpairedEnemyIds: ["charles", "wh3", "wh4"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(30);
       expectOutsideRectangle(scenario, [1, 2, 3], ["wh1", "wh2"], { minX: 240, maxX: 860, minY: 180, maxY: 400 });
-      expect(positions(scenario, "d1").map(function (point) { return point.x; })).toEqual([590, 990, 990, 902]);
-      expect(finalPosition(scenario, "d1")).toEqual({ x: 902, y: 210 });
-      expect(finalPosition(scenario, "d2")).toEqual({ x: 838, y: 310 });
+      expect(positions(scenario, "d1").map(function (point) { return point.x; })).toEqual([700, 820, 780, 842]);
+      expect(finalPosition(scenario, "d1")).toEqual({ x: 842, y: 310 });
+      expect(finalPosition(scenario, "d2")).toEqual({ x: 842, y: 390 });
       expect(finalPosition(scenario, "l1")).toEqual({ x: 270, y: 246 });
       expect(finalPosition(scenario, "a8")).toEqual({ x: 830, y: 210 });
       expect(finalPosition(scenario, "sx1")).toEqual({ x: 910, y: 310 });
+      expect(finalPosition(scenario, "wh1")).toEqual({ x: 110, y: 416 });
+      expect(finalPosition(scenario, "lw1")).toEqual({ x: 110, y: 450 });
     },
   },
   {
