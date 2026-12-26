@@ -344,3 +344,125 @@ export function makeCrescentWingAnchor() {
     }),
   ]);
 }
+
+export function makeFeignedRetreatMinimal() {
+  return buildDeepScenario("Feigned Retreat (Minimal)", [
+    u("w", "Feinting wing", "infantry", "own"),
+    u("c", "Center foot", "infantry", "own"),
+    u("r", "Right wing", "infantry", "own"),
+    u("e1", "Wall foot", "infantry", "enemy"),
+    u("e2", "Wall foot", "infantry", "enemy"),
+    u("e3", "Wall foot", "infantry", "enemy"),
+  ], "feignedmin", [
+    phase("Deployment", {
+      w: p(350, 400), c: p(510, 400), r: p(670, 400),
+      e1: p(350, 180), e2: p(510, 180), e3: p(670, 180),
+    }),
+    phase("The frontal assault breaks against the wall", {
+      c: m(510, 216, "charge", "1"), r: m(670, 216, "charge", "1"),
+    }),
+    phase("The feinting wing flees down the slope", {
+      w: m(350, 500, "maneuver", "2"),
+      e1: m(350, 340, "enemy"),
+      c: m(510, 300, "maneuver", "2"), r: m(670, 300, "maneuver", "2"),
+    }),
+    phase("The wing turns and cuts down the pursuer", {
+      w: m(350, 376, "charge", "3"),
+    }),
+    phase("The feint is drawn a second time", {
+      r: m(670, 460, "maneuver", "4"),
+      e3: m(670, 340, "enemy"), e2: m(430, 340, "enemy"),
+      c: m(430, 440, "maneuver", "4"),
+    }),
+    phase("The second turn and the final assault", {
+      r: m(670, 376, "charge", "5"), c: m(430, 376, "charge", "5"),
+      e1: m(270, 260, "enemy"), w: m(270, 296, "charge", "5"),
+    }),
+    phase("The depleted line breaks", {
+      e2: m(430, 240, "enemy"), c: m(430, 276, "charge", "6"),
+      e3: m(750, 260, "enemy"), r: m(750, 296, "charge", "6"),
+    }),
+  ]);
+}
+
+export function makeFeignedRetreatAnchor() {
+  return buildDeepScenario("Feigned Retreat (Anchor)", [
+    u("n1", "Breton foot", "infantry", "own"),
+    u("n2", "Breton foot", "infantry", "own"),
+    u("n3", "Norman foot", "infantry", "own"),
+    u("n4", "Norman foot", "infantry", "own"),
+    u("n5", "Flemish foot", "infantry", "own"),
+    u("n6", "Flemish foot", "infantry", "own"),
+    u("a1", "Norman bows", "archers", "own"),
+    u("a2", "Norman bows", "archers", "own"),
+    u("a3", "Norman bows", "archers", "own"),
+    u("k1", "Knights", "cavalry", "own"),
+    u("k2", "Knights", "cavalry", "own"),
+    u("k3", "Knights", "cavalry", "own"),
+    u("k4", "Knights", "cavalry", "own"),
+    u("william", "William", "general", "own"),
+    u("h1", "Housecarls", "guard", "enemy"),
+    u("h2", "Housecarls", "guard", "enemy"),
+    u("h3", "Housecarls", "guard", "enemy"),
+    u("h4", "Housecarls", "guard", "enemy"),
+    u("h5", "Housecarls", "guard", "enemy"),
+    u("h6", "Housecarls", "guard", "enemy"),
+    u("f1", "Fyrd levy", "infantry", "enemy"),
+    u("f2", "Fyrd levy", "infantry", "enemy"),
+    u("f3", "Fyrd levy", "infantry", "enemy"),
+    u("f4", "Fyrd levy", "infantry", "enemy"),
+    u("f5", "Fyrd levy", "infantry", "enemy"),
+    u("f6", "Fyrd levy", "infantry", "enemy"),
+    u("harold", "Harold", "general", "enemy"),
+  ], "feigned", [
+    phase("Deployment", {
+      n1: p(190, 410), n2: p(270, 410), n3: p(350, 420), n4: p(430, 420),
+      n5: p(830, 410), n6: p(910, 410),
+      a1: p(430, 480), a2: p(750, 480), a3: p(990, 480),
+      k1: p(350, 480), k2: p(590, 480), k3: p(670, 480), k4: p(510, 480),
+      william: p(750, 440),
+      h1: p(350, 210), h2: p(430, 210), h3: p(510, 210), h4: p(590, 210),
+      h5: p(670, 210), h6: p(750, 210),
+      f1: p(110, 210), f2: p(190, 210), f3: p(270, 210),
+      f4: p(830, 210), f5: p(910, 210), f6: p(110, 140),
+      harold: p(510, 70),
+    }),
+    phase("The archer and infantry assault breaks against the wall", {
+      n3: m(350, 246, "charge", "1"), n4: m(430, 246, "charge", "1"),
+    }),
+    phase("The Breton left gives way and flees down the slope", {
+      n1: m(190, 500, "maneuver", "2"), n2: m(270, 500, "maneuver", "2"),
+      f2: m(190, 340, "enemy"), f3: m(270, 340, "enemy"),
+      n3: m(350, 320, "maneuver", "2"), n4: m(430, 320, "maneuver", "2"),
+    }),
+    phase("The fleeing Normans turn and cut down the pursuers", {
+      n1: m(190, 376, "charge", "3"), n2: m(270, 376, "charge", "3"),
+    }),
+    phase("The feint is drawn a second time", {
+      n5: m(830, 500, "maneuver", "4"), n6: m(910, 500, "maneuver", "4"),
+      f4: m(830, 340, "enemy"), f5: m(910, 340, "enemy"), h6: m(750, 340, "enemy"),
+      k2: m(590, 440, "maneuver", "4"), k3: m(670, 440, "maneuver", "4"),
+    }),
+    phase("The second turn and the final assault begins", {
+      n5: m(830, 376, "charge", "5"), n6: m(910, 376, "charge", "5"),
+      k2: m(590, 246, "charge", "5"), k3: m(670, 246, "charge", "5"),
+      k4: m(510, 246, "charge", "5"), k1: m(350, 380, "maneuver", "5"),
+      william: m(750, 400, "maneuver", "5"),
+      f2: m(110, 260, "enemy"), f3: m(190, 260, "enemy"),
+      n1: m(110, 296, "charge", "5"), n2: m(190, 296, "charge", "5"),
+    }),
+    phase("The final combined assault breaks the line", {
+      a1: m(430, 440, "maneuver", "6"), a2: m(750, 440, "maneuver", "6"),
+      a3: m(990, 440, "maneuver", "6"),
+      h1: m(270, 130, "enemy"), h2: m(350, 130, "enemy"),
+      h3: m(510, 120, "enemy"), h4: m(670, 130, "enemy"), h5: m(750, 130, "enemy"),
+      h6: m(670, 260, "enemy"),
+      f1: m(110, 130, "enemy"), f4: m(750, 260, "enemy"), f5: m(830, 260, "enemy"),
+      f6: m(110, 80, "enemy"),
+      harold: m(430, 120, "enemy"),
+      k4: m(510, 156, "charge", "6"), k2: m(670, 166, "charge", "6"),
+      k3: m(750, 166, "charge", "6"),
+      n5: m(750, 296, "charge", "6"), n6: m(830, 296, "charge", "6"),
+    }),
+  ]);
+}
