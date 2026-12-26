@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { W, H, UNIT_TYPES, unitPos, posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
-import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./presets.js";
+import { makeHammerAnvil, makeHammerAnvilMinimal, makeDoubleEnvelopment, makeBlank } from "./presets.js";
 
 const PRESETS = [
   ["hammer", makeHammerAnvil],
+  ["hammer-minimal", makeHammerAnvilMinimal],
   ["double", makeDoubleEnvelopment],
   ["blank", makeBlank],
 ];
@@ -70,36 +71,76 @@ describe("preset layout geometry", () => {
     });
   }
 
-  describe("hammer and anvil doctrine geometry", () => {
+  describe("hammer and anvil anchor doctrine geometry", () => {
     const sc = makeHammerAnvil();
 
-    it("fixes the Persian front rank with the phalanx at a frontal gap of eight", () => {
+    it("pins the Persian front rank against the phalanx at a frontal gap of eight", () => {
       for (const [ownId, enemyId] of [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"]]) {
-        const own = posAtPhase(sc, ownId, 4);
-        const enemy = posAtPhase(sc, enemyId, 4);
+        const own = posAtPhase(sc, ownId, 2);
+        const enemy = posAtPhase(sc, enemyId, 2);
         expect(own.x).toBe(enemy.x);
         expect(own.y - enemy.y).toBe(36);
       }
     });
 
-    it("drives the wedge into the Persian left between the guard row and the second rank", () => {
+    it("lands the wedge in rear contact with the Persian center at a gap of eight", () => {
       const comp = posAtPhase(sc, "comp", 4);
+      const pi7 = posAtPhase(sc, "pi7", 4);
+      const alex = posAtPhase(sc, "alex", 4);
       const pi8 = posAtPhase(sc, "pi8", 4);
-      const apple2 = posAtPhase(sc, "apple2", 4);
-      expect(comp.x).toBe(pi8.x);
-      expect(comp.x).toBe(apple2.x);
-      expect(comp.y + 13).toBeLessThan(pi8.y - 14);
-      expect(comp.y - 13).toBeGreaterThan(apple2.y + 14);
-      expect(pi8.y - (comp.y + 13) - 14).toBe(8);
-      expect(comp.y - 13 - (apple2.y + 14)).toBe(8);
+      expect(comp.x).toBe(pi7.x + 1);
+      expect(comp.y).toBe(pi7.y - 35);
+      expect(alex.x).toBe(pi8.x);
+      expect(alex.y).toBe(pi8.y - 42);
     });
 
-    it("starts the wedge charge arrow in the band and points it left into the flank", () => {
-      const charge = sc.phases[4].arrows.find((a) => a.id === "hammer-4-comp");
-      expect(charge.y1).toBe(105);
-      expect(charge.y2).toBe(105);
-      expect(charge.x2).toBeLessThan(charge.x1);
-      expect(charge.label).toBe("4");
+    it("keeps the wedge outside the enemy formation before the stroke lands", () => {
+      for (const phaseIndex of [0, 1, 2, 3]) {
+        for (const id of ["comp", "alex"]) {
+          const p = posAtPhase(sc, id, phaseIndex);
+          const insideFormation = p.x >= 238 && p.x <= 650 && p.y >= 40 && p.y <= 320;
+          expect(insideFormation, id + " inside the enemy formation in phase " + (phaseIndex + 1)).toBe(false);
+        }
+      }
+    });
+
+    it("shows the recorded victory: the center broken, Darius fled, the wedge in pursuit", () => {
+      const finalPhase = sc.phases.length - 1;
+      expect(posAtPhase(sc, "darius", finalPhase)).toEqual({ x: 510, y: 30 });
+      expect(posAtPhase(sc, "pi7", finalPhase).y).toBeLessThan(posAtPhase(sc, "pi7", 4).y);
+      expect(posAtPhase(sc, "comp", finalPhase)).toEqual({ x: 511, y: 85 });
+      expect(posAtPhase(sc, "ph1", finalPhase)).toEqual({ x: 430, y: 334 });
+    });
+  });
+
+  describe("hammer and anvil minimal doctrine geometry", () => {
+    const sc = makeHammerAnvilMinimal();
+
+    it("pins the enemy frontally against the anvil at a gap of eight", () => {
+      const anvil = posAtPhase(sc, "anvil", 2);
+      const foe = posAtPhase(sc, "foe", 2);
+      expect(anvil.x).toBe(foe.x);
+      expect(anvil.y - foe.y).toBe(36);
+    });
+
+    it("lands the hammer straight in from the back at a rear gap of eight", () => {
+      const hammer = posAtPhase(sc, "hammer", 4);
+      const foe = posAtPhase(sc, "foe", 4);
+      expect(hammer.x).toBe(foe.x);
+      expect(foe.y - hammer.y).toBe(35);
+      const charge = sc.phases[4].arrows.find((a) => a.id === "minimal-4-hammer");
+      expect(charge.x1).toBe(charge.x2);
+      expect(charge.y2).toBeGreaterThan(charge.y1);
+      expect(charge.style).toBe("charge");
+    });
+
+    it("shows the recorded victory: the enemy broken and fled with the hammer in pursuit", () => {
+      const finalPhase = sc.phases.length - 1;
+      const foe = posAtPhase(sc, "foe", finalPhase);
+      const hammer = posAtPhase(sc, "hammer", finalPhase);
+      expect(foe).toEqual({ x: 250, y: 90 });
+      expect(hammer).toEqual({ x: 250, y: 55 });
+      expect(posAtPhase(sc, "anvil", finalPhase)).toEqual({ x: 510, y: 370 });
     });
   });
 });

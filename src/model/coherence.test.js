@@ -2,9 +2,15 @@ import { describe, expect, it } from "vitest";
 import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase, unitPos } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+import { makeHammerAnvilAnchor, makeHammerAnvilMinimal } from "./deepScenarios.js";
 
-// Pass 19 formation coherence contract (directive item 1), pinned per doctrine.
-// Each doctrine declares:
+// Pass 19 formation coherence contract (directive item 1), pinned per legacy doctrine.
+// The Hammer and Anvil entry was replaced in pass 21 by the battle-flow contract
+// below, which pins the four beats, the opening, and the victory end state of the
+// delivered Minimal and Anchor versions. The seven legacy doctrines keep their
+// current scenarios and their station-holding pins unchanged.
+//
+// Each legacy doctrine declares:
 // - strikePhase (1-based) and strokeArrows: the decisive stroke's charge arrows; no other
 //   arrow in the strike phase may be longer than the stroke's longest arrow (item 1f).
 // - bodies: formation bodies that move in step (item 1c). kind "spacing" pins the declared
@@ -26,47 +32,11 @@ import { unitTypeFor } from "./genericCards.js";
 //   rear bound (item 1b) and the lateral cap (item 1e), each with its source in the gate
 //   report. Every enemy unit is covered by exactly one of stations, pressPairs, advancing.
 
+const LEGACY_DOCTRINES = DOCTRINES.filter(function (entry) {
+  return entry.versions.every(function (version) { return version.legacy; });
+});
+
 const COHERENCE = {
-  "Hammer and Anvil": {
-    strikePhase: 5,
-    strokeArrows: ["hammer-4-comp", "hammer-4-alex"],
-    bodies: [
-      { kind: "spacing", pairs: [["alex", "comp"]], max: 80 },
-      { kind: "together", ids: ["alex", "comp"] },
-      { kind: "in-step", ids: ["hyp1", "ph1", "ph2", "ph3", "ph4", "ph5", "ph6", "hyp2"], mirror: false },
-      { kind: "spacing", pairs: [["hyp1", "ph1"], ["ph1", "ph2"], ["ph2", "ph3"], ["ph3", "hyp2"], ["ph4", "ph5"], ["ph5", "ph6"], ["ph1", "ph4"], ["ph2", "ph5"], ["ph3", "ph6"]], max: 80 },
-    ],
-    lines: [
-      { ids: ["hyp1", "ph1", "ph2", "ph3", "hyp2"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["ph4", "ph5", "ph6"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["pi1", "pi2", "pi3", "pi4"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["pi5", "pi6", "pi7", "pi8"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["apple1", "darius", "apple2"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "pi1", quietFrom: 2 },
-      { id: "pi2", quietFrom: 2 },
-      { id: "pi3", quietFrom: 2 },
-      { id: "pi4", quietFrom: 2 },
-      { id: "pi5", quietFrom: 2 },
-      { id: "pi6", quietFrom: 2 },
-      { id: "pi7", quietFrom: 2 },
-      { id: "pi8", quietFrom: 2 },
-      { id: "darius", quietFrom: 2 },
-      { id: "apple1", quietFrom: 2 },
-      { id: "apple2", quietFrom: 2 },
-      { id: "mar1", quietFrom: 2 },
-      { id: "mar2", quietFrom: 2 },
-      { id: "bact1", quietFrom: 4 },
-      { id: "bact2", quietFrom: 4 },
-      { id: "sat1", quietFrom: 3 },
-      { id: "sat2", quietFrom: 3 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
   "Reserve Countercharge": {
     strikePhase: 4,
     strokeArrows: ["reserve-3-d1", "reserve-3-d2"],
@@ -357,13 +327,13 @@ function delta(scenario, id, phase) {
 }
 
 describe("formation coherence contract", () => {
-  it("declares coherence data for every doctrine", () => {
-    for (const doctrine of DOCTRINES) {
+  it("declares coherence data for every legacy doctrine", () => {
+    for (const doctrine of LEGACY_DOCTRINES) {
       expect(COHERENCE[doctrine.name], doctrine.name + " has no coherence contract data").toBeDefined();
     }
   });
 
-  for (const doctrine of DOCTRINES) {
+  for (const doctrine of LEGACY_DOCTRINES) {
     const contract = COHERENCE[doctrine.name];
     if (!contract) continue;
 
@@ -496,4 +466,197 @@ describe("formation coherence contract", () => {
       expect(enemyMovements, doctrine.name + " active enemy across the animation").toBeGreaterThanOrEqual(3);
     });
   }
+});
+
+// Pass 21 battle-flow contract (directive item 3), pinned for the delivered versions.
+// Station holding, the no-break rule, and the rear bound are retired for these versions:
+// the enemy is free to advance, overextend, break, and flee as the record prescribes.
+// The pins below assert the four visible beats, the opening that creates the opportunity,
+// the amplified decisive stroke, the recorded victory end state, and physical honesty.
+
+function expectInStep(scenario, ids) {
+  const phaseSets = ids.map(function (id) { return movePhases(scenario, id).join(","); });
+  for (const set of phaseSets) {
+    expect(set, ids.join("/") + " does not move in step").toBe(phaseSets[0]);
+  }
+  const phases = movePhases(scenario, ids[0]);
+  for (const phase of phases) {
+    const first = delta(scenario, ids[0], phase);
+    for (const id of ids.slice(1)) {
+      const other = delta(scenario, id, phase);
+      expect(other.dx, id + " in-step dx in phase " + phase).toBeCloseTo(first.dx, 9);
+      expect(other.dy, id + " in-step dy in phase " + phase).toBeCloseTo(first.dy, 9);
+    }
+  }
+}
+
+function expectFloors(scenario, options) {
+  const sides = Object.fromEntries(scenario.units.map(function (unit) { return [unit.id, unit.side]; }));
+  let enemyMovements = 0;
+  for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
+    const phase = scenario.phases[phaseIndex];
+    const ids = Object.keys(phase.units);
+    const friendlyIds = ids.filter(function (id) { return sides[id] === "own"; });
+    const enemyIds = ids.filter(function (id) { return sides[id] === "enemy"; });
+    expect(ids.length, phase.name + " no static phase").toBeGreaterThanOrEqual(1);
+    if (options.openingPhaseIndex !== phaseIndex) {
+      expect(friendlyIds.length, phase.name + " friendly floor").toBeGreaterThanOrEqual(options.friendlyFloor);
+    }
+    enemyMovements += enemyIds.length;
+    for (const arrow of phase.arrows) {
+      if (arrow.style !== "enemy") continue;
+      expect(arrowLength(arrow), arrow.id).toBeGreaterThanOrEqual(30);
+    }
+    expect(phase.arrows, phase.name + " arrows derive from waypoints").toHaveLength(ids.length);
+  }
+  expect(enemyMovements, "active enemy across the animation").toBeGreaterThanOrEqual(options.enemyMovements);
+}
+
+function expectStrokeDominance(scenario, strikePhaseIndex, strokeArrowIds) {
+  const strike = scenario.phases[strikePhaseIndex];
+  const stroke = strokeArrowIds.map(function (id) {
+    const arrow = strike.arrows.find(function (entry) { return entry.id === id; });
+    expect(arrow, id + " missing from the strike phase").toBeDefined();
+    expect(arrow.style, id + " is not a charge arrow").toBe("charge");
+    return arrow;
+  });
+  const longest = Math.max.apply(null, stroke.map(arrowLength));
+  for (const arrow of strike.arrows) {
+    expect(arrowLength(arrow), arrow.id + " outstrips the decisive stroke in the strike phase").toBeLessThanOrEqual(longest + 1e-9);
+  }
+  return longest;
+}
+
+describe("battle flow contract: Hammer and Anvil (Anchor)", () => {
+  const scenario = makeHammerAnvilAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual([
+      "Deployment",
+      "The Persian line advances",
+      "The anvil pins and the Persian horse overextends",
+      "The wedge drives through the gap",
+      "The wedge strikes the center",
+      "The center collapses and Darius flees",
+    ]);
+  });
+
+  it("pins the opening: the Persian advance and the cavalry surge that opens the gap", () => {
+    expect(posAtPhase(scenario, "pi1", 1)).toEqual({ x: 350, y: 260 });
+    expect(posAtPhase(scenario, "sat1", 1)).toEqual({ x: 880, y: 280 });
+    expect(posAtPhase(scenario, "sat1", 2)).toEqual({ x: 950, y: 190 });
+    expect(posAtPhase(scenario, "sat2", 2)).toEqual({ x: 920, y: 120 });
+    expect(posAtPhase(scenario, "alex", 1)).toEqual({ x: 960, y: 333 });
+    expect(posAtPhase(scenario, "comp", 1)).toEqual({ x: 881, y: 340 });
+    const gapAt = function (phaseIndex) {
+      return rectangleMetric(scenario, "sat1", "pi8", phaseIndex).gap;
+    };
+    expect(gapAt(2)).toBeGreaterThan(gapAt(0));
+    expect(gapAt(2)).toBeGreaterThan(250);
+  });
+
+  it("pins the stroke: the pin holds, the wedge drives through the gap and strikes the center amplified", () => {
+    for (const [ownId, enemyId] of [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"]]) {
+      for (const phaseIndex of [2, 3, 4]) {
+        expect(rectangleMetric(scenario, ownId, enemyId, phaseIndex).gap).toBeCloseTo(8, 9);
+      }
+    }
+    for (const phaseIndex of [0, 1, 2, 3]) {
+      for (const id of ["comp", "alex"]) {
+        const p = posAtPhase(scenario, id, phaseIndex);
+        const inside = p.x >= 238 && p.x <= 650 && p.y >= 40 && p.y <= 320;
+        expect(inside, id + " inside the enemy formation in phase " + (phaseIndex + 1)).toBe(false);
+      }
+    }
+    expect(rectangleMetric(scenario, "comp", "pi7", 4).gap).toBeCloseTo(8, 9);
+    expect(rectangleMetric(scenario, "alex", "pi8", 4).gap).toBeCloseTo(8, 9);
+    const longest = expectStrokeDominance(scenario, 4, ["hammer-4-comp", "hammer-4-alex"]);
+    expect(longest).toBeGreaterThanOrEqual(150);
+    expectInStep(scenario, ["comp", "alex"]);
+    expectInStep(scenario, ["ph1", "ph2", "ph3", "hyp1", "hyp2"]);
+    expectInStep(scenario, ["ph4", "ph5", "ph6"]);
+    expectInStep(scenario, ["pi1", "pi2", "pi3", "pi4"]);
+    expectInStep(scenario, ["pi5", "pi6", "pi7", "pi8"]);
+    expectInStep(scenario, ["darius", "apple1", "apple2", "mar1", "mar2"]);
+  });
+
+  it("pins the victory: the center collapses, Darius flees, and the army breaks", () => {
+    expect(posAtPhase(scenario, "darius", finalIndex)).toEqual({ x: 510, y: 30 });
+    for (const id of ["pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8"]) {
+      expect(posAtPhase(scenario, id, finalIndex).y).toBeLessThan(posAtPhase(scenario, id, 4).y);
+    }
+    for (const [ownId, enemyId] of [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"]]) {
+      expect(rectangleMetric(scenario, ownId, enemyId, finalIndex).gap).toBeGreaterThan(13);
+    }
+    expect(rectangleMetric(scenario, "comp", "pi7", finalIndex).gap).toBeCloseTo(8, 9);
+    expect(rectangleMetric(scenario, "alex", "pi8", finalIndex).gap).toBeCloseTo(8, 9);
+    expect(posAtPhase(scenario, "ph1", finalIndex)).toEqual({ x: 430, y: 334 });
+    const victory = scenario.phases[finalIndex];
+    const enemyIds = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
+    for (const id of enemyIds) {
+      expect(victory.units[id], id + " does not break in the victory").toBeDefined();
+    }
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 3 });
+  });
+});
+
+describe("battle flow contract: Hammer and Anvil (Minimal)", () => {
+  const scenario = makeHammerAnvilMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual([
+      "Deployment",
+      "The enemy advances",
+      "The anvil pins",
+      "The hammer sweeps wide",
+      "The hammer charges home",
+      "The enemy breaks and flees",
+    ]);
+  });
+
+  it("pins the opening: the enemy advances aggressively on the anvil", () => {
+    expect(posAtPhase(scenario, "foe", 0)).toEqual({ x: 510, y: 130 });
+    expect(posAtPhase(scenario, "foe", 1)).toEqual({ x: 510, y: 334 });
+    const advance = scenario.phases[1].arrows.find(function (arrow) { return arrow.id === "minimal-1-foe"; });
+    expect(advance.style).toBe("enemy");
+    expect(arrowLength(advance)).toBeGreaterThanOrEqual(150);
+    expect(rectangleMetric(scenario, "anvil", "foe", 1).gap).toBeGreaterThan(13);
+  });
+
+  it("pins the stroke: the anvil receives and pins, the hammer sweeps wide and charges straight in from the back", () => {
+    for (const phaseIndex of [2, 3, 4]) {
+      expect(rectangleMetric(scenario, "anvil", "foe", phaseIndex).gap).toBeCloseTo(8, 9);
+    }
+    expect(posAtPhase(scenario, "hammer", 2)).toEqual({ x: 120, y: 240 });
+    expect(posAtPhase(scenario, "hammer", 3)).toEqual({ x: 510, y: 190 });
+    const sweep = scenario.phases[3].arrows.find(function (arrow) { return arrow.id === "minimal-3-hammer"; });
+    expect(arrowLength(sweep)).toBeGreaterThanOrEqual(300);
+    expect(rectangleMetric(scenario, "hammer", "foe", 4).gap).toBeCloseTo(8, 9);
+    const charge = scenario.phases[4].arrows.find(function (arrow) { return arrow.id === "minimal-4-hammer"; });
+    expect(charge.style).toBe("charge");
+    expect(charge.x1).toBe(charge.x2);
+    expect(charge.y2).toBeGreaterThan(charge.y1);
+    expectStrokeDominance(scenario, 4, ["minimal-4-hammer"]);
+  });
+
+  it("pins the victory: the enemy breaks and flees with the hammer in pursuit", () => {
+    expect(rectangleMetric(scenario, "anvil", "foe", finalIndex).gap).toBeGreaterThan(13);
+    expect(posAtPhase(scenario, "foe", finalIndex)).toEqual({ x: 250, y: 90 });
+    expect(posAtPhase(scenario, "hammer", finalIndex)).toEqual({ x: 250, y: 55 });
+    expect(rectangleMetric(scenario, "hammer", "foe", finalIndex).gap).toBeCloseTo(8, 9);
+    const foeDelta = delta(scenario, "foe", 6);
+    const hammerDelta = delta(scenario, "hammer", 6);
+    expect(hammerDelta.dx).toBeCloseTo(foeDelta.dx, 9);
+    expect(hammerDelta.dy).toBeCloseTo(foeDelta.dy, 9);
+    expect(posAtPhase(scenario, "anvil", finalIndex)).toEqual({ x: 510, y: 370 });
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 1, enemyMovements: 2, openingPhaseIndex: 1 });
+  });
 });

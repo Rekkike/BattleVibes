@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+import { makeHammerAnvilAnchor, makeHammerAnvilMinimal } from "./deepScenarios.js";
 
 const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
 function getDoctrinesForGame() { return DOCTRINES; }
@@ -61,31 +62,6 @@ function expectCommitment(scenario, pairs, unpairedEnemyIds) {
 }
 
 const CASES = [
-  {
-    name: "Hammer and Anvil",
-    lane: "phalanx pin and Companion wedge into the Persian left",
-    contactPairs: [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"], ["hyp2", "sat2"], ["hyp2", "sat1"], ["thess", "bact2"], ["ally2", "bact1"], ["comp", "apple2"], ["comp", "pi8"]],
-    unpairedEnemyIds: ["pi5", "pi6", "pi7", "darius", "apple1", "mar1", "mar2"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(32);
-      expectOutsideRectangle(scenario, [1, 2], ["alex", "comp"], { minX: 350, maxX: 590, minY: 120, maxY: 230 });
-      expectOutsideRectangle(scenario, [3, 4], ["pi1", "pi2", "pi3", "pi4", "pi5", "pi6", "pi7", "pi8", "darius", "apple1", "apple2", "mar1", "mar2"], { minX: 590, maxX: 830, minY: 85, maxY: 125 });
-      expect(positions(scenario, "pi1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
-      expect(positions(scenario, "ph1").map(function (point) { return point.y; })).toEqual([420, 246, 246, 246, 246]);
-      expect(positions(scenario, "ph4").map(function (point) { return point.y; })).toEqual([490, 316, 316, 316, 316]);
-      expect(finalPosition(scenario, "comp")).toEqual({ x: 590, y: 105 });
-      expect(finalPosition(scenario, "alex")).toEqual({ x: 670, y: 105 });
-      expect(finalPosition(scenario, "pi8")).toEqual({ x: 590, y: 140 });
-      expect(finalPosition(scenario, "apple2")).toEqual({ x: 590, y: 70 });
-      expect(finalPosition(scenario, "bact2")).toEqual({ x: 270, y: 356 });
-      expect(finalPosition(scenario, "bact1")).toEqual({ x: 190, y: 455 });
-      expect(finalPosition(scenario, "sat1")).toEqual({ x: 738, y: 246 });
-      expect(finalPosition(scenario, "sat2")).toEqual({ x: 670, y: 211 });
-      expect(finalPosition(scenario, "hyp2")).toEqual({ x: 670, y: 246 });
-      expect(finalPosition(scenario, "ph1")).toEqual({ x: 430, y: 246 });
-      expect(finalPosition(scenario, "pi1")).toEqual({ x: 350, y: 210 });
-    },
-  },
   {
     name: "Double Envelopment",
     lane: "crescent yield and heavy horse rear seal",
@@ -238,4 +214,63 @@ describe("protected maneuver lanes and true engagement objectives", () => {
       });
     }
   }
+});
+
+// Pass 21 battle-flow protected lanes and victory end states for the delivered versions.
+// The enemy-commitment pin is replaced by the recorded end state: the opportunity lane
+// stays clear before the stroke, and the victory shows the recorded flight and rout.
+
+describe("battle flow lanes: Hammer and Anvil (Anchor)", () => {
+  const scenario = makeHammerAnvilAnchor();
+
+  it("keeps the wedge out of the enemy formation before the stroke lands", () => {
+    expect(scenario.units).toHaveLength(32);
+    expectOutsideRectangle(scenario, [0, 1, 2, 3], ["comp", "alex"], { minX: 238, maxX: 650, minY: 40, maxY: 320 });
+  });
+
+  it("keeps the opened gap clear between the overextended horse and the Persian center", () => {
+    expectOutsideRectangle(scenario, [2, 3, 4], ["sat1", "sat2"], { minX: 238, maxX: 650, minY: 40, maxY: 320 });
+    expect(finalPosition(scenario, "sat1")).toEqual({ x: 950, y: 90 });
+    expect(finalPosition(scenario, "sat2")).toEqual({ x: 920, y: 40 });
+  });
+
+  it("pins the opening advance and the pin lanes", () => {
+    expect(positions(scenario, "pi1").map(function (point) { return point.y; })).toEqual([210, 260, 298, 298, 298, 168]);
+    expect(positions(scenario, "ph1").map(function (point) { return point.y; })).toEqual([420, 380, 334, 334, 334, 334]);
+    expect(positions(scenario, "sat1").map(function (point) { return point.x; })).toEqual([800, 880, 950, 950, 950, 950]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "darius")).toEqual({ x: 510, y: 30 });
+    expect(finalPosition(scenario, "pi7")).toEqual({ x: 510, y: 120 });
+    expect(finalPosition(scenario, "comp")).toEqual({ x: 511, y: 85 });
+    expect(finalPosition(scenario, "alex")).toEqual({ x: 590, y: 78 });
+    expect(finalPosition(scenario, "ph1")).toEqual({ x: 430, y: 334 });
+    expect(rectangleGap(scenario, "comp", "pi7")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "alex", "pi8")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "ph1", "pi2")).toBeGreaterThan(13);
+  });
+});
+
+describe("battle flow lanes: Hammer and Anvil (Minimal)", () => {
+  const scenario = makeHammerAnvilMinimal();
+
+  it("keeps the hammer sweep lane clear of the pinned pair before the charge", () => {
+    expect(scenario.units).toHaveLength(3);
+    expectOutsideRectangle(scenario, [0, 1, 2, 3], ["hammer"], { minX: 478, maxX: 542, minY: 320, maxY: 384 });
+    expect(positions(scenario, "hammer").map(function (point) { return point.x; })).toEqual([200, 200, 120, 510, 510, 250]);
+  });
+
+  it("pins the opening advance and the pin lane", () => {
+    expect(positions(scenario, "foe").map(function (point) { return point.y; })).toEqual([130, 334, 334, 334, 334, 90]);
+    expect(positions(scenario, "anvil").map(function (point) { return point.y; })).toEqual([410, 410, 370, 370, 370, 370]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "foe")).toEqual({ x: 250, y: 90 });
+    expect(finalPosition(scenario, "hammer")).toEqual({ x: 250, y: 55 });
+    expect(finalPosition(scenario, "anvil")).toEqual({ x: 510, y: 370 });
+    expect(rectangleGap(scenario, "hammer", "foe")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "anvil", "foe")).toBeGreaterThan(13);
+  });
 });

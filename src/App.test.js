@@ -6,7 +6,7 @@ import { W, H, UNIT_TYPES, ARROW_STYLES } from "./model/scenario.js";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./model/presets.js";
 
 const PRESETS = [
-  { label: "Preset: Hammer and Anvil", make: makeHammerAnvil, title: "Hammer and Anvil" },
+  { label: "Preset: Hammer and Anvil", make: makeHammerAnvil, title: "Hammer and Anvil (Anchor)" },
   { label: "Preset: Double Envelopment", make: makeDoubleEnvelopment, title: "Double Envelopment" },
   { label: "Preset: Blank canvas", make: makeBlank, title: "Untitled Tactic" },
 ];
