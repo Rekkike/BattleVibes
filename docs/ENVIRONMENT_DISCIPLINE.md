@@ -1,6 +1,6 @@
 # Environment Discipline (Standing Rules)
 
-These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them. Amended 2026-12-25 by user decision: batch directive release and controller document commits.
+These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them. Amended 2026-12-25 by user decision: batch directive release and controller document commits. Amended 2026-12-26 by user decision: the checkpoint discipline, added after a builder session died and lost its work.
 
 ## Conduct
 
@@ -16,6 +16,7 @@ These are the standing working rules for the BattleVibes repository. Every contr
 ## Git discipline
 
 - Work happens on a branch per pass, named after the pass.
+- Checkpoint discipline (added 2026-12-26 by user decision): during a pass, the builder pushes work-in-progress commits to the pass branch at every meaningful milestone: immediately after the branch is created and the base verified, after each doctrine, component, or suite is authored and passing, and before any long or risky step. Checkpoint commit messages carry a WIP marker (for example, "WIP checkpoint: Gaugamela and Cannae rosters authored"). Intermediate WIP commits may have red checks; only the final branch state must be green. If a session dies, the next session resumes from the latest checkpoint on the pass branch, re-verifies the base commit and the frozen ground truths before continuing, and re-runs the full suite before grading. The merge discipline is unchanged: one squash commit onto main per pass, so checkpoints never alter main's history.
 - The close condition of every pass is continuous integration green on the pass branch.
 - Merge is a single squash commit directly above the main branch. The commit message format is: "<pass summary> vX.Y.Z (squash of the <pass name> pass)".
 - No force pushes to main. Direct commits to main are allowed only for the founding seed and for controller process documents (the directive list under docs/directives/ and amendments to this file); every such commit is recorded in the worksuite ledger.
