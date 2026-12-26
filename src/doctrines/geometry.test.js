@@ -45,6 +45,13 @@ describe("doctrine geometry validation", () => {
         expect(validateDoctrineGeometry(scenario)).toEqual([]);
         expectSampledGeometry(scenario);
       });
+      for (const version of doctrine.versions) {
+        it("accepts " + game.id + " / " + version.id + " continuously and at sampled frames", () => {
+          const scenario = version.make();
+          expect(validateDoctrineGeometry(scenario)).toEqual([]);
+          expectSampledGeometry(scenario);
+        });
+      }
     }
   }
 

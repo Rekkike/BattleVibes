@@ -3,6 +3,7 @@ import { DOCTRINES } from "../doctrines/registry.js";
 import { drawArrow, drawUnit } from "../draw.js";
 import { COL, posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+import { makeHammerAnvilMinimal } from "./deepScenarios.js";
 
 function recordingContext() {
   const log = [];
@@ -117,4 +118,13 @@ describe("pass 18 legibility gate", () => {
       }
     });
   }
+
+  it("keeps a numbered charge or maneuver arrow on the decisive-stroke unit for Hammer and Anvil (Minimal)", () => {
+    const scenario = makeHammerAnvilMinimal();
+    const arrows = arrowsForUnit(scenario, "hammer");
+    const stroke = arrows.filter(function (arrow) {
+      return (arrow.style === "charge" || arrow.style === "maneuver") && /^\d+$/.test(String(arrow.label));
+    });
+    expect(stroke.length, "hammer has no numbered charge or maneuver arrow").toBeGreaterThanOrEqual(1);
+  });
 });

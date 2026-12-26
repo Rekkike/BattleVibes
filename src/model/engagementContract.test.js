@@ -2,28 +2,15 @@ import { describe, expect, it } from "vitest";
 import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+import { makeHammerAnvilAnchor, makeHammerAnvilMinimal } from "./deepScenarios.js";
 
 const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
-function getDoctrinesForGame() { return DOCTRINES; }
+const LEGACY_DOCTRINES = DOCTRINES.filter(function (entry) {
+  return entry.versions.every(function (version) { return version.legacy; });
+});
+function getDoctrinesForGame() { return LEGACY_DOCTRINES; }
 
 const CONTRACTS = {
-  "Hammer and Anvil": {
-    strikePhase: 5,
-    strikeName: "The Companion wedge charge",
-    pairs: [
-      { own: "hyp1", enemy: "pi1", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "ph1", enemy: "pi2", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "ph2", enemy: "pi3", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "ph3", enemy: "pi4", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "hyp2", enemy: "sat2", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "hyp2", enemy: "sat1", type: "flank", establishPhase: 2, gap: 8 },
-      { own: "thess", enemy: "bact2", type: "frontal", establishPhase: 3, gap: 8 },
-      { own: "ally2", enemy: "bact1", type: "frontal", establishPhase: 3, gap: 8 },
-      { own: "comp", enemy: "apple2", type: "frontal", establishPhase: 5, gap: 8 },
-      { own: "comp", enemy: "pi8", type: "rear", establishPhase: 5, gap: 8 },
-    ],
-    lateral: { kind: "rideOut", units: ["bact1", "bact2", "sat1", "sat2"] },
-  },
   "Double Envelopment": {
     strikePhase: 5,
     strikeName: "The pocket sealed",
@@ -279,4 +266,74 @@ describe("true engagement contracts", () => {
       });
     }
   }
+});
+
+// Pass 21 battle-flow engagement pins for the delivered versions. The no-break rule is
+// retired: contact is established at the dictated beat, held through the stroke, and
+// broken only in the victory, where the record shows flight and rout.
+
+describe("battle flow engagements: Hammer and Anvil (Anchor)", () => {
+  const scenario = makeHammerAnvilAnchor();
+
+  it("establishes the phalanx pin at a frontal gap of eight and breaks it only in the victory", () => {
+    for (const [ownId, enemyId] of [["hyp1", "pi1"], ["ph1", "pi2"], ["ph2", "pi3"], ["ph3", "pi4"]]) {
+      for (const phaseIndex of [0, 1]) {
+        expect(meetsContact(rectangleMetric(scenario, ownId, enemyId, phaseIndex), "frontal"),
+          ownId + "/" + enemyId + " early contact in phase " + (phaseIndex + 1)).toBe(false);
+      }
+      for (const phaseIndex of [2, 3, 4]) {
+        const metric = rectangleMetric(scenario, ownId, enemyId, phaseIndex);
+        expect(meetsContact(metric, "frontal"), ownId + "/" + enemyId + " lost the pin in phase " + (phaseIndex + 1)).toBe(true);
+        expect(metric.gap).toBeCloseTo(8, 9);
+      }
+      const finalMetric = rectangleMetric(scenario, ownId, enemyId, 5);
+      expect(meetsContact(finalMetric, "frontal"), ownId + "/" + enemyId + " still pinned in the victory").toBe(false);
+      expect(finalMetric.gap).toBeGreaterThan(13);
+    }
+  });
+
+  it("lands the wedge in rear contact with the center only when the stroke lands", () => {
+    for (const [ownId, enemyId] of [["comp", "pi7"], ["alex", "pi8"]]) {
+      for (const phaseIndex of [0, 1, 2, 3]) {
+        expect(meetsContact(rectangleMetric(scenario, ownId, enemyId, phaseIndex), "rear"),
+          ownId + "/" + enemyId + " early contact in phase " + (phaseIndex + 1)).toBe(false);
+      }
+      for (const phaseIndex of [4, 5]) {
+        const metric = rectangleMetric(scenario, ownId, enemyId, phaseIndex);
+        expect(meetsContact(metric, "rear"), ownId + "/" + enemyId + " lost the strike in phase " + (phaseIndex + 1)).toBe(true);
+        expect(metric.gap).toBeCloseTo(8, 9);
+      }
+    }
+  });
+});
+
+describe("battle flow engagements: Hammer and Anvil (Minimal)", () => {
+  const scenario = makeHammerAnvilMinimal();
+
+  it("establishes the frontal pin at a gap of eight and breaks it only in the victory", () => {
+    for (const phaseIndex of [0, 1]) {
+      expect(meetsContact(rectangleMetric(scenario, "anvil", "foe", phaseIndex), "frontal"),
+        "early contact in phase " + (phaseIndex + 1)).toBe(false);
+    }
+    for (const phaseIndex of [2, 3, 4]) {
+      const metric = rectangleMetric(scenario, "anvil", "foe", phaseIndex);
+      expect(meetsContact(metric, "frontal"), "lost the pin in phase " + (phaseIndex + 1)).toBe(true);
+      expect(metric.gap).toBeCloseTo(8, 9);
+    }
+    const finalMetric = rectangleMetric(scenario, "anvil", "foe", 5);
+    expect(meetsContact(finalMetric, "frontal"), "still pinned in the victory").toBe(false);
+    expect(finalMetric.gap).toBeGreaterThan(13);
+  });
+
+  it("lands the hammer in rear contact only when the charge lands and holds it through the pursuit", () => {
+    for (const phaseIndex of [0, 1, 2, 3]) {
+      expect(meetsContact(rectangleMetric(scenario, "hammer", "foe", phaseIndex), "rear"),
+        "early contact in phase " + (phaseIndex + 1)).toBe(false);
+    }
+    for (const phaseIndex of [4, 5]) {
+      const metric = rectangleMetric(scenario, "hammer", "foe", phaseIndex);
+      expect(meetsContact(metric, "rear"), "lost the charge in phase " + (phaseIndex + 1)).toBe(true);
+      expect(metric.gap).toBeCloseTo(8, 9);
+    }
+  });
 });

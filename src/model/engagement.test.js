@@ -4,6 +4,7 @@ import { drawScene, drawEngagementMarker } from "../draw.js";
 import { COL, unitPos } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
 import { engagedPairs, ENGAGED_GAP, ENGAGED_DISC_RADIUS, ENGAGED_SWORD_HALF } from "./engagement.js";
+import { makeHammerAnvilMinimal } from "./deepScenarios.js";
 
 function recordingContext() {
   const log = [];
@@ -93,7 +94,7 @@ function surfaceGap(scenario, aId, bId, f) {
 }
 
 const FINAL_PAIRS = {
-  "Hammer and Anvil": ["hyp1/pi1", "ph1/pi2", "ph2/pi3", "ph3/pi4", "hyp2/sat2", "hyp2/sat1", "thess/bact2", "ally2/bact1", "comp/apple2", "comp/pi8"],
+  "Hammer and Anvil": ["alex/pi8", "comp/pi7"],
   "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7", "af1/r1", "af2/r5"],
   "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/sx1", "d2/sx2", "lw1/wh1", "lw2/wh2"],
   "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/m1", "w2/m5", "w3/m8", "w4/m4"],
@@ -102,6 +103,32 @@ const FINAL_PAIRS = {
   Ambush: ["c1/rm1", "c2/rm2", "c3/rm3", "s1/rm4", "c4/rm6", "c5/rm7", "c6/rm8", "s2/rm9", "k2/rm1", "k4/rm6"],
   "Fire Attack": ["h1/f6", "h2/f5", "m1/f7", "m2/f8"],
 };
+
+function expectMarkerContract(scenario, expectedPairs, label) {
+  const finalFrame = scenario.phases.length - 1;
+  const finalPairs = engagedPairs(scenario, finalFrame);
+  const keys = finalPairs.map(function (pair) { return pair.own + "/" + pair.enemy; });
+  expect(new Set(keys).size).toBe(keys.length);
+  expect([...keys].sort()).toEqual([...expectedPairs].sort());
+  for (let f = 0; f <= finalFrame + 1e-9; f += 0.02) {
+    const pairs = engagedPairs(scenario, f);
+    const seen = new Set();
+    for (const pair of pairs) {
+      const key = pair.own + "/" + pair.enemy;
+      expect(seen.has(key), key + " marked twice at frame " + f.toFixed(2)).toBe(false);
+      seen.add(key);
+      expect(surfaceGap(scenario, pair.own, pair.enemy, f)).toBeLessThanOrEqual(ENGAGED_GAP + 1e-9);
+      for (const id of [pair.own, pair.enemy]) {
+        const unit = scenario.units.find(function (entry) { return entry.id === id; });
+        const rect = nameplateRect(unit, unitPos(scenario, id, f));
+        expect(
+          discHitsRect(pair.x, pair.y, ENGAGED_DISC_RADIUS, rect),
+          key + " glyph clips the " + id + " nameplate at frame " + f.toFixed(2)
+        ).toBe(false);
+      }
+    }
+  }
+}
 
 describe("crossed swords engagement marker", () => {
   it("pins the single shared threshold and marker dimensions", () => {
@@ -186,30 +213,11 @@ describe("crossed swords engagement marker", () => {
 
   for (const doctrine of DOCTRINES) {
     it("marks exactly the contracted pairs and clears every nameplate for " + doctrine.name, () => {
-      const scenario = doctrine.make();
-      const finalFrame = scenario.phases.length - 1;
-      const finalPairs = engagedPairs(scenario, finalFrame);
-      const keys = finalPairs.map(function (pair) { return pair.own + "/" + pair.enemy; });
-      expect(new Set(keys).size).toBe(keys.length);
-      expect([...keys].sort()).toEqual([...FINAL_PAIRS[doctrine.name]].sort());
-      for (let f = 0; f <= finalFrame + 1e-9; f += 0.02) {
-        const pairs = engagedPairs(scenario, f);
-        const seen = new Set();
-        for (const pair of pairs) {
-          const key = pair.own + "/" + pair.enemy;
-          expect(seen.has(key), key + " marked twice at frame " + f.toFixed(2)).toBe(false);
-          seen.add(key);
-          expect(surfaceGap(scenario, pair.own, pair.enemy, f)).toBeLessThanOrEqual(ENGAGED_GAP + 1e-9);
-          for (const id of [pair.own, pair.enemy]) {
-            const unit = scenario.units.find(function (entry) { return entry.id === id; });
-            const rect = nameplateRect(unit, unitPos(scenario, id, f));
-            expect(
-              discHitsRect(pair.x, pair.y, ENGAGED_DISC_RADIUS, rect),
-              key + " glyph clips the " + id + " nameplate at frame " + f.toFixed(2)
-            ).toBe(false);
-          }
-        }
-      }
+      expectMarkerContract(doctrine.make(), FINAL_PAIRS[doctrine.name], doctrine.name);
     });
   }
+
+  it("marks exactly the contracted pairs and clears every nameplate for Hammer and Anvil (Minimal)", () => {
+    expectMarkerContract(makeHammerAnvilMinimal(), ["hammer/foe"], "Hammer and Anvil (Minimal)");
+  });
 });

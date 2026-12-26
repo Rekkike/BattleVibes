@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useReducer } from "react";
-import { W, H, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
+import { W, H, COL, PALETTE, UNIT_TYPES, unitPos } from "./model/scenario.js";
+import { fullscreenMapLayout, FULLSCREEN_CONTROLS_HEIGHT } from "./fullscreen.js";
 import { appendRosterUnitToScenario, appendUnitToScenario } from "./model/placement.js";
 import { ALL_UNIT_TYPES, GENERIC_CARDS, unitTypeFor } from "./model/genericCards.js";
 import { DOCTRINES } from "./doctrines/registry.js";
@@ -74,7 +75,7 @@ const PANEL_TABS = [
   { id: "doctrines", label: "Doctrines" },
 ];
 
-export const initialInterfaceState = { activePanel: "scenario", mapFocused: false };
+export const initialInterfaceState = { activePanel: "scenario", fullscreen: false };
 
 export const SINGLE_GAME = Object.freeze({ id: "custom-battle", name: "Custom battle" });
 
@@ -90,32 +91,131 @@ export function interfaceReducer(state, action) {
   if (action.type === "select-panel" && PANEL_TABS.some(function (tab) { return tab.id === action.panelId; })) {
     return { ...state, activePanel: action.panelId };
   }
-  if (action.type === "toggle-map-focus") {
-    return { ...state, mapFocused: !state.mapFocused };
+  if (action.type === "toggle-fullscreen") {
+    return { ...state, fullscreen: !state.fullscreen };
   }
   if (action.type === "enter-author-mode") {
-    return { ...state, mapFocused: false };
+    return { ...state, fullscreen: false };
   }
   return state;
 }
 
-export function mapWorkspaceClass(mapFocused) {
-  return mapFocused
-    ? "fixed inset-0 z-50 overflow-auto bg-slate-100 p-4 md:p-6 flex flex-col gap-4"
-    : "flex flex-col lg:flex-row gap-4 items-start";
-}
-
-export function MapFocusButton({ focused, disabled, onToggle }) {
+export function FullscreenButton({ fullscreen, disabled, onToggle }) {
   return (
     <button
-      data-map-focus-toggle
-      aria-pressed={focused}
+      data-fullscreen-toggle
+      aria-pressed={fullscreen}
       onClick={onToggle}
       disabled={disabled}
-      className={focused ? btnPrimary : btn}
+      className={fullscreen ? btnPrimary : btn}
     >
-      {focused ? "Exit focus" : "Focus map"}
+      {fullscreen ? "Exit fullscreen" : "Fullscreen"}
     </button>
+  );
+}
+
+export function FullscreenControls({ playing, f, nPh, speed, loopOn, onPlay, onScrub, onSpeedChange, onLoopChange, onExit }) {
+  return (
+    <div
+      data-fullscreen-controls
+      className="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-slate-300"
+      style={{ backgroundColor: COL.bg, minHeight: FULLSCREEN_CONTROLS_HEIGHT }}
+    >
+      <button onClick={onPlay} className={btnPrimary + " w-20"}>{playing ? "Pause" : "Play"}</button>
+      <input
+        type="range"
+        aria-label="Playback position"
+        min={0}
+        max={Math.max(0, nPh - 1)}
+        step={0.005}
+        value={f}
+        onChange={function (e) { onScrub(parseFloat(e.target.value)); }}
+        className="flex-1 min-w-[140px]"
+      />
+      <span className="text-xs font-medium text-slate-600 tabular-nums w-14 text-center">
+        {nPh > 1 ? (Math.floor(f) + 1) + " / " + nPh : "1 / 1"}
+      </span>
+      <select value={speed} onChange={function (e) { onSpeedChange(parseFloat(e.target.value)); }} className={inputCls}>
+        <option value={0.5}>0.5x</option>
+        <option value={1}>1x</option>
+        <option value={2}>2x</option>
+      </select>
+      <label className="flex items-center gap-1 text-xs text-slate-600">
+        <input type="checkbox" checked={loopOn} onChange={function (e) { onLoopChange(e.target.checked); }} />
+        Loop
+      </label>
+      <button data-fullscreen-exit onClick={onExit} className={btn}>Exit fullscreen</button>
+    </div>
+  );
+}
+
+export function FullscreenMap({
+  scenario,
+  f,
+  playing,
+  nPh,
+  speed,
+  loopOn,
+  gameId,
+  mapId,
+  onPlay,
+  onScrub,
+  onSpeedChange,
+  onLoopChange,
+  onExit,
+}) {
+  const [viewport, setViewport] = useState(function () {
+    if (typeof window === "undefined") return { width: W, height: H + FULLSCREEN_CONTROLS_HEIGHT };
+    return { width: window.innerWidth, height: window.innerHeight };
+  });
+  const canvasRef = useRef(null);
+
+  useEffect(function () {
+    if (typeof window === "undefined") return undefined;
+    const update = function () {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return function () {
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const layout = fullscreenMapLayout(viewport.width, viewport.height);
+
+  useEffect(function () {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    drawScene(ctx, scenario, f, { editor: false, gameId: gameId, mapId: mapId });
+  }, [scenario, f, gameId, mapId, layout.width, layout.height]);
+
+  return (
+    <div data-fullscreen-overlay className="fixed inset-0 z-50 flex flex-col" style={{ backgroundColor: COL.bg }}>
+      <div className="flex-1 flex items-center justify-center overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          data-fullscreen-canvas
+          width={W}
+          height={H}
+          className="select-none"
+          style={{ width: layout.width, height: layout.height }}
+        />
+      </div>
+      <FullscreenControls
+        playing={playing}
+        f={f}
+        nPh={nPh}
+        speed={speed}
+        loopOn={loopOn}
+        onPlay={onPlay}
+        onScrub={onScrub}
+        onSpeedChange={onSpeedChange}
+        onLoopChange={onLoopChange}
+        onExit={onExit}
+      />
+    </div>
   );
 }
 
@@ -195,30 +295,48 @@ export function DoctrineLibrary({ onLoad, onExport, exporting = false }) {
   return (
     <section data-doctrine-library className={card + " flex flex-col gap-2"}>
       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctrine library</label>
-      <p className="text-[11px] leading-snug text-slate-500">Load an animated example or export it directly.</p>
+      <p className="text-[11px] leading-snug text-slate-500">Load an animated example or export it directly. Each doctrine presents its versions.</p>
       <div className="flex flex-col gap-2">
         {doctrines.map(function (entry) {
           return (
             <div key={entry.id} className="flex flex-col gap-1 border border-slate-200 rounded-md p-2">
               <span className="text-xs font-medium">{entry.name}</span>
               <span className="text-[11px] leading-snug text-slate-500">{entry.description}</span>
-              <div className="flex gap-1.5">
-                <button
-                  data-doctrine-load={entry.id}
-                  onClick={function () { onLoad(entry); }}
-                  className={btn}
-                >
-                  Load doctrine
-                </button>
-                <button
-                  data-doctrine-export={entry.id}
-                  onClick={function () { onExport(entry); }}
-                  disabled={exporting}
-                  className={btnPrimary}
-                >
-                  Export GIF
-                </button>
-              </div>
+              {entry.versions.map(function (version) {
+                return (
+                  <div
+                    key={version.id}
+                    data-doctrine-version={version.id}
+                    data-legacy={version.legacy ? "true" : "false"}
+                    className="flex flex-col gap-1 border-t border-slate-100 pt-1"
+                  >
+                    <span className="text-[11px] font-medium text-slate-600">{version.label}: {version.name}</span>
+                    <span className="text-[11px] leading-snug text-slate-500">{version.description}</span>
+                    {version.legacy && (
+                      <span data-legacy-marking className="text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                        Legacy version. This scenario is unchanged.
+                      </span>
+                    )}
+                    <div className="flex gap-1.5">
+                      <button
+                        data-doctrine-load={version.id}
+                        onClick={function () { onLoad(version); }}
+                        className={btn}
+                      >
+                        Load doctrine
+                      </button>
+                      <button
+                        data-doctrine-export={version.id}
+                        onClick={function () { onExport(version); }}
+                        disabled={exporting}
+                        className={btnPrimary}
+                      >
+                        Export GIF
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })}
@@ -927,10 +1045,10 @@ export function Animator({ game }) {
 
       <div
         data-map-workspace
-        data-focus-mode={interfaceState.mapFocused ? "active" : "inactive"}
-        className={mapWorkspaceClass(interfaceState.mapFocused)}
+        data-fullscreen-active={interfaceState.fullscreen ? "true" : "false"}
+        className="flex flex-col lg:flex-row gap-4 items-start"
       >
-        <div className={card + " w-full lg:flex-1 flex flex-col gap-3"}>
+        <div data-map-dominant className={card + " w-full lg:flex-1 min-w-0 flex flex-col gap-3"}>
           <canvas
             ref={canvasRef}
             width={W}
@@ -957,10 +1075,10 @@ export function Animator({ game }) {
             >
               Author map
             </button>
-            <MapFocusButton
-              focused={interfaceState.mapFocused}
+            <FullscreenButton
+              fullscreen={interfaceState.fullscreen}
               disabled={mode === "author"}
-              onToggle={function () { dispatchInterface({ type: "toggle-map-focus" }); }}
+              onToggle={function () { dispatchInterface({ type: "toggle-fullscreen" }); }}
             />
             <button onClick={onPlay} disabled={mode === "author"} className={btnPrimary + " w-20"}>{playing ? "Pause" : "Play"}</button>
             <input
@@ -1032,7 +1150,7 @@ export function Animator({ game }) {
           )}
         </div>
 
-        <div className={interfaceState.mapFocused ? "hidden" : "w-full lg:w-80 flex flex-col gap-4"}>
+        <div className="w-full lg:w-72 xl:w-80 shrink-0 flex flex-col gap-4">
           {mode === "author" ? (
             <MapAuthoringPanel
               customMap={scenario.customMap || null}
@@ -1297,6 +1415,23 @@ export function Animator({ game }) {
           )}
         </div>
       </div>
+      {interfaceState.fullscreen && (
+        <FullscreenMap
+          scenario={scenario}
+          f={f}
+          playing={playing}
+          nPh={nPh}
+          speed={speed}
+          loopOn={loopOn}
+          gameId={game.id}
+          mapId={mapId}
+          onPlay={onPlay}
+          onScrub={scrub}
+          onSpeedChange={setSpeed}
+          onLoopChange={setLoopOn}
+          onExit={function () { dispatchInterface({ type: "toggle-fullscreen" }); }}
+        />
+      )}
     </div>
   );
 }
