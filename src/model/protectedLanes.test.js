@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
 import { makeHammerAnvilAnchor, makeHammerAnvilMinimal } from "./deepScenarios.js";
-
-const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
-function getDoctrinesForGame() { return DOCTRINES; }
+import {
+  makeDoubleEnvelopmentMinimal, makeDoubleEnvelopmentAnchor,
+  makeReserveCounterchargeMinimal, makeReserveCounterchargeAnchor,
+  makeCrescentWingMinimal, makeCrescentWingAnchor,
+  makeFeignedRetreatMinimal, makeFeignedRetreatAnchor,
+  makeObliqueOrderMinimal, makeObliqueOrderAnchor,
+  makeAmbushMinimal, makeAmbushAnchor,
+  makeFireAttackMinimal, makeFireAttackAnchor,
+} from "./doctrineFlows.js";
 
 function positions(scenario, id) {
   return scenario.phases.map(function (_, phaseIndex) {
@@ -15,10 +20,6 @@ function positions(scenario, id) {
 
 function finalPosition(scenario, id) {
   return posAtPhase(scenario, id, scenario.phases.length - 1);
-}
-
-function enemyIds(scenario) {
-  return scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
 }
 
 function rectangleGap(scenario, ownId, enemyId) {
@@ -51,169 +52,447 @@ function expectContacts(scenario, pairs) {
   }
 }
 
-function expectCommitment(scenario, pairs, unpairedEnemyIds) {
-  const ids = enemyIds(scenario);
-  const covered = new Set([
-    ...pairs.map(function (pair) { return pair[1]; }),
-    ...(unpairedEnemyIds || []),
-  ]);
-  expect([...covered].sort()).toEqual([...ids].sort());
-  expectContacts(scenario, pairs);
-}
+// Pass 22 battle-flow protected lanes and victory end states for the fourteen
+// re-founded versions. The enemy-commitment pin is replaced by the recorded end
+// state: the opportunity lane stays clear before the stroke, and the victory shows
+// the recorded flight, rout, collapse, or annihilation.
 
-const CASES = [
-  {
-    name: "Double Envelopment",
-    lane: "crescent yield and heavy horse rear seal",
-    contactPairs: [["c1", "r1"], ["c2", "r2"], ["c3", "r3"], ["c4", "r4"], ["c5", "r5"], ["h1", "r6"], ["h2", "r7"], ["af1", "r1"], ["af2", "r5"]],
-    unpairedEnemyIds: ["r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(28);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["r6", "r7", "r8", "r9", "r10"], { minX: 300, maxX: 720, minY: 340, maxY: 460 });
-      expectOutsideRectangle(scenario, [1, 2, 3], ["h1", "h2"], { minX: 160, maxX: 300, minY: 180, maxY: 240 });
-      expect(positions(scenario, "c3").map(function (point) { return point.y; })).toEqual([365, 365, 395, 395, 395]);
-      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 330, 90, 120, 233]);
-      expect(finalPosition(scenario, "h1")).toEqual({ x: 350, y: 233 });
-      expect(finalPosition(scenario, "h2")).toEqual({ x: 428, y: 233 });
-      expect(finalPosition(scenario, "r6")).toEqual({ x: 350, y: 270 });
-      expect(finalPosition(scenario, "c1")).toEqual({ x: 350, y: 400 });
-      expect(finalPosition(scenario, "af1")).toEqual({ x: 278, y: 364 });
-      expect(finalPosition(scenario, "af2")).toEqual({ x: 742, y: 364 });
-    },
-  },
-  {
-    name: "Reserve Countercharge",
-    lane: "line fix and Bayreuth pair countercharge into the open Saxon flank",
-    contactPairs: [["l1", "a1"], ["l2", "a2"], ["l3", "a3"], ["l4", "a4"], ["l5", "a5"], ["l6", "a6"], ["l7", "a7"], ["l8", "a8"], ["d1", "sx1"], ["d2", "sx2"], ["lw1", "wh1"], ["lw2", "wh2"]],
-    unpairedEnemyIds: ["charles", "wh3", "wh4"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(30);
-      expectOutsideRectangle(scenario, [1, 2, 3], ["wh1", "wh2"], { minX: 240, maxX: 860, minY: 180, maxY: 400 });
-      expect(positions(scenario, "d1").map(function (point) { return point.x; })).toEqual([700, 820, 780, 842]);
-      expect(finalPosition(scenario, "d1")).toEqual({ x: 842, y: 310 });
-      expect(finalPosition(scenario, "d2")).toEqual({ x: 842, y: 390 });
-      expect(finalPosition(scenario, "l1")).toEqual({ x: 270, y: 246 });
-      expect(finalPosition(scenario, "a8")).toEqual({ x: 830, y: 210 });
-      expect(finalPosition(scenario, "sx1")).toEqual({ x: 910, y: 310 });
-      expect(finalPosition(scenario, "wh1")).toEqual({ x: 110, y: 416 });
-      expect(finalPosition(scenario, "lw1")).toEqual({ x: 110, y: 450 });
-    },
-  },
-  {
-    name: "Crescent Wing",
-    lane: "concave bend and wings closing on the Roman flanks",
-    contactPairs: [["b2", "m1"], ["b3", "m2"], ["b4", "m3"], ["b5", "m4"], ["w1", "m1"], ["w2", "m5"], ["w3", "m8"], ["w4", "m4"]],
-    unpairedEnemyIds: ["m6", "m7", "consuls", "e1", "e2", "e3", "e4"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(26);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["e1", "e2", "e3", "e4"], { minX: 300, maxX: 720, minY: 300, maxY: 460 });
-      expect(positions(scenario, "b3").map(function (point) { return point.y; })).toEqual([365, 365, 425, 425, 425]);
-      expect(positions(scenario, "m5").map(function (point) { return point.y; })).toEqual([140, 180, 230, 280, 280]);
-      expect(finalPosition(scenario, "b3")).toEqual({ x: 510, y: 425 });
-      expect(finalPosition(scenario, "b1")).toEqual({ x: 350, y: 400 });
-      expect(finalPosition(scenario, "w1")).toEqual({ x: 362, y: 360 });
-      expect(finalPosition(scenario, "w2")).toEqual({ x: 362, y: 280 });
-      expect(finalPosition(scenario, "w3")).toEqual({ x: 738, y: 280 });
-      expect(finalPosition(scenario, "w4")).toEqual({ x: 738, y: 360 });
-      expect(finalPosition(scenario, "m5")).toEqual({ x: 430, y: 280 });
-      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b1").y);
-      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b5").y);
-    },
-  },
-  {
-    name: "Feigned Retreat",
-    lane: "feigned flight and the turn upon the pursuers",
-    contactPairs: [["n3", "h1"], ["n4", "h2"], ["n1", "f2"], ["n2", "f3"], ["n5", "f4"], ["n6", "f5"], ["k4", "h3"], ["k2", "h4"], ["k3", "h5"], ["k1", "f1"]],
-    unpairedEnemyIds: ["h6", "f6", "harold"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(27);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["h1", "h2", "h3", "h4", "h5", "h6"], { minX: 300, maxX: 800, minY: 230, maxY: 540 });
-      expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([410, 330, 480, 396, 396]);
-      expect(positions(scenario, "f2").map(function (point) { return point.y; })).toEqual([210, 210, 360, 360, 360]);
-      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
-      expect(finalPosition(scenario, "n1")).toEqual({ x: 190, y: 396 });
-      expect(finalPosition(scenario, "n5")).toEqual({ x: 830, y: 396 });
-      expect(finalPosition(scenario, "f1")).toEqual({ x: 110, y: 510 });
-      expect(finalPosition(scenario, "k2")).toEqual({ x: 590, y: 245 });
-      expect(finalPosition(scenario, "k1")).toEqual({ x: 178, y: 502 });
-      expect(finalPosition(scenario, "n3")).toEqual({ x: 350, y: 246 });
-    },
-  },
-  {
-    name: "Oblique Order",
-    lane: "refused feint and the oblique roll-up",
-    contactPairs: [["fi1", "a9"], ["fi2", "a10"], ["o1", "a1"], ["o2", "a1"]],
-    unpairedEnemyIds: ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(32);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["a1", "a2", "a3"], { minX: 0, maxX: 160, minY: 240, maxY: 520 });
-      expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([430, 318, 198, 118, 118]);
-      expect(positions(scenario, "a1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
-      expect(finalPosition(scenario, "o1")).toEqual({ x: 118, y: 210 });
-      expect(finalPosition(scenario, "o2")).toEqual({ x: 188, y: 246 });
-      expect(finalPosition(scenario, "fi1")).toEqual({ x: 830, y: 246 });
-      expect(finalPosition(scenario, "r2")).toEqual({ x: 590, y: 140 });
-      expect(finalPosition(scenario, "a1")).toEqual({ x: 190, y: 210 });
-    },
-  },
-  {
-    name: "Ambush",
-    lane: "hillside flank charges and the defile seal",
-    contactPairs: [["c1", "rm1"], ["c2", "rm2"], ["c3", "rm3"], ["s1", "rm4"], ["c4", "rm6"], ["c5", "rm7"], ["c6", "rm8"], ["s2", "rm9"], ["k2", "rm1"], ["k4", "rm6"]],
-    unpairedEnemyIds: ["rm5", "rm10", "flaminius", "rg1", "rg2"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(26);
-      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["rg1", "rg2"], { minX: 240, maxX: 760, minY: 240, maxY: 520 });
-      expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 130, 170, 170, 170]);
-      expect(positions(scenario, "c1").map(function (point) { return point.x; })).toEqual([110, 110, 110, 358, 358]);
-      expect(finalPosition(scenario, "c1")).toEqual({ x: 358, y: 170 });
-      expect(finalPosition(scenario, "k2")).toEqual({ x: 430, y: 135 });
-      expect(finalPosition(scenario, "rm1")).toEqual({ x: 430, y: 170 });
-      expect(finalPosition(scenario, "rg1")).toEqual({ x: 270, y: 90 });
-    },
-  },
-  {
-    name: "Fire Attack",
-    lane: "fireship strike and the follow-up into the burning fleet",
-    contactPairs: [["h1", "f6"], ["h2", "f5"], ["m1", "f7"], ["m2", "f8"]],
-    unpairedEnemyIds: ["f1", "f2", "f3", "f4", "g1", "g2", "b1", "b2", "cao"],
-    verify: function (scenario) {
-      expect(scenario.units).toHaveLength(22);
-      expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 245, 245, 245, 245]);
-      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
-      expect(positions(scenario, "f1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
-      expect(finalPosition(scenario, "h1")).toEqual({ x: 430, y: 315 });
-      expect(finalPosition(scenario, "f6")).toEqual({ x: 430, y: 280 });
-      expect(finalPosition(scenario, "m1")).toEqual({ x: 510, y: 316 });
-      expect(finalPosition(scenario, "m4")).toEqual({ x: 750, y: 316 });
-      expect(finalPosition(scenario, "f7")).toEqual({ x: 510, y: 280 });
-      expect(finalPosition(scenario, "cao")).toEqual({ x: 450, y: 70 });
-    },
-  },
-];
+describe("battle flow lanes: Double Envelopment (Minimal)", () => {
+  const scenario = makeDoubleEnvelopmentMinimal();
+  const finalIndex = scenario.phases.length - 1;
 
-describe("protected maneuver lanes and true engagement objectives", () => {
-  for (const game of GAMES) {
-    for (const testCase of CASES) {
-      it("keeps the " + testCase.lane + " clear and completes the objective for " + game.id + " / " + testCase.name, () => {
-        const doctrine = getDoctrinesForGame(game.id).find(function (entry) {
-          return entry.name === testCase.name;
-        });
-        expect(doctrine).toBeDefined();
-        const scenario = doctrine.make();
-        testCase.verify(scenario);
-        expectContacts(scenario, testCase.contactPairs);
-      });
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "e")).toEqual([{ x: 510, y: 140 }, { x: 510, y: 300 }, { x: 510, y: 340 }, { x: 510, y: 340 }, { x: 510, y: 120 }]);
+    expect(positions(scenario, "c")).toEqual([{ x: 510, y: 380 }, { x: 510, y: 430 }, { x: 510, y: 430 }, { x: 510, y: 376 }, { x: 510, y: 376 }]);
+    expect(positions(scenario, "wl")).toEqual([{ x: 110, y: 470 }, { x: 110, y: 470 }, { x: 110, y: 120 }, { x: 460, y: 305 }, { x: 460, y: 85 }]);
+    expect(positions(scenario, "wr")).toEqual([{ x: 910, y: 470 }, { x: 910, y: 470 }, { x: 910, y: 120 }, { x: 560, y: 305 }, { x: 560, y: 85 }]);
+  });
 
-      it("keeps every enemy committed through the final frame for " + game.id + " / " + testCase.name, () => {
-        const doctrine = getDoctrinesForGame(game.id).find(function (entry) {
-          return entry.name === testCase.name;
-        });
-        expect(doctrine).toBeDefined();
-        expectCommitment(doctrine.make(), testCase.contactPairs, testCase.unpairedEnemyIds);
-      });
-    }
-  }
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["wl", "wr"], { minX: 400, maxX: 620, minY: 60, maxY: 340 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "wl")).toEqual({ x: 460, y: 85 });
+    expect(finalPosition(scenario, "wr")).toEqual({ x: 560, y: 85 });
+    expect(finalPosition(scenario, "e")).toEqual({ x: 510, y: 120 });
+    expect(finalPosition(scenario, "c")).toEqual({ x: 510, y: 376 });
+    expect(rectangleGap(scenario, "wl", "e")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "wr", "e")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Double Envelopment (Anchor)", () => {
+  const scenario = makeDoubleEnvelopmentAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "r3")).toEqual([{ x: 510, y: 210 }, { x: 510, y: 260 }, { x: 510, y: 300 }, { x: 510, y: 409 }, { x: 510, y: 409 }]);
+    expect(positions(scenario, "c3")).toEqual([{ x: 510, y: 365 }, { x: 510, y: 395 }, { x: 510, y: 445 }, { x: 510, y: 445 }, { x: 510, y: 445 }]);
+    expect(positions(scenario, "rc1")).toEqual([{ x: 190, y: 210 }, { x: 190, y: 210 }, { x: 60, y: 60 }, { x: 60, y: 60 }, { x: 60, y: 60 }]);
+    expect(positions(scenario, "h1")).toEqual([{ x: 110, y: 450 }, { x: 190, y: 244 }, { x: 190, y: 180 }, { x: 430, y: 245 }, { x: 430, y: 275 }]);
+    expect(positions(scenario, "h2")).toEqual([{ x: 110, y: 510 }, { x: 110, y: 320 }, { x: 110, y: 120 }, { x: 670, y: 245 }, { x: 670, y: 275 }]);
+    expect(positions(scenario, "af1")).toEqual([{ x: 270, y: 400 }, { x: 270, y: 400 }, { x: 270, y: 400 }, { x: 278, y: 280 }, { x: 278, y: 280 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["h1", "h2"], { minX: 300, maxX: 720, minY: 60, maxY: 200 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "r1")).toEqual({ x: 250, y: 330 });
+    expect(finalPosition(scenario, "r5")).toEqual({ x: 770, y: 330 });
+    expect(finalPosition(scenario, "consuls")).toEqual({ x: 510, y: 40 });
+    expect(finalPosition(scenario, "c3")).toEqual({ x: 510, y: 445 });
+    expect(finalPosition(scenario, "h1")).toEqual({ x: 430, y: 275 });
+    expect(finalPosition(scenario, "af1")).toEqual({ x: 278, y: 280 });
+    expect(rectangleGap(scenario, "c2", "r2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c3", "r3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c4", "r4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "af1", "r6")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "af2", "r10")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "h1", "r7")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "h2", "r10")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "n1", "rc3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "n1", "rc4")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Reserve Countercharge (Minimal)", () => {
+  const scenario = makeReserveCounterchargeMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "e")).toEqual([{ x: 510, y: 140 }, { x: 510, y: 350 }, { x: 510, y: 470 }, { x: 510, y: 300 }]);
+    expect(positions(scenario, "l")).toEqual([{ x: 430, y: 380 }, { x: 430, y: 440 }, { x: 430, y: 440 }, { x: 430, y: 400 }]);
+    expect(positions(scenario, "d")).toEqual([{ x: 760, y: 500 }, { x: 760, y: 500 }, { x: 578, y: 470 }, { x: 578, y: 300 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1], ["d"], { minX: 400, maxX: 620, minY: 200, maxY: 400 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "d")).toEqual({ x: 578, y: 300 });
+    expect(finalPosition(scenario, "e")).toEqual({ x: 510, y: 300 });
+    expect(finalPosition(scenario, "l")).toEqual({ x: 430, y: 400 });
+    expect(rectangleGap(scenario, "d", "e")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Reserve Countercharge (Anchor)", () => {
+  const scenario = makeReserveCounterchargeAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "rw1")).toEqual([{ x: 990, y: 430 }, { x: 990, y: 174 }, { x: 990, y: 174 }, { x: 990, y: 174 }, { x: 910, y: 94 }]);
+    expect(positions(scenario, "a1")).toEqual([{ x: 270, y: 210 }, { x: 270, y: 270 }, { x: 270, y: 310 }, { x: 270, y: 310 }, { x: 270, y: 310 }]);
+    expect(positions(scenario, "wh1")).toEqual([{ x: 110, y: 210 }, { x: 110, y: 260 }, { x: 110, y: 260 }, { x: 110, y: 260 }, { x: 110, y: 260 }]);
+    expect(positions(scenario, "d1")).toEqual([{ x: 700, y: 510 }, { x: 700, y: 510 }, { x: 990, y: 500 }, { x: 898, y: 363 }, { x: 978, y: 253 }]);
+    expect(positions(scenario, "d2")).toEqual([{ x: 780, y: 460 }, { x: 780, y: 460 }, { x: 780, y: 460 }, { x: 930, y: 490 }, { x: 818, y: 303 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["d1", "d2"], { minX: 240, maxX: 860, minY: 180, maxY: 400 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "a6")).toEqual({ x: 640, y: 190 });
+    expect(finalPosition(scenario, "a8")).toEqual({ x: 910, y: 250 });
+    expect(finalPosition(scenario, "sx1")).toEqual({ x: 750, y: 60 });
+    expect(finalPosition(scenario, "charles")).toEqual({ x: 510, y: 40 });
+    expect(finalPosition(scenario, "d1")).toEqual({ x: 978, y: 253 });
+    expect(finalPosition(scenario, "d2")).toEqual({ x: 818, y: 303 });
+    expect(finalPosition(scenario, "rw1")).toEqual({ x: 910, y: 94 });
+    expect(rectangleGap(scenario, "l1", "a1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "l2", "a2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "l3", "a3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "l4", "a4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "l5", "a5")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "l7", "a7")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "rw1", "wh4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "rw2", "wh3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "d1", "a8")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "d2", "a7")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Crescent Wing (Minimal)", () => {
+  const scenario = makeCrescentWingMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "e")).toEqual([{ x: 510, y: 140 }, { x: 510, y: 329 }, { x: 510, y: 389 }, { x: 510, y: 419 }, { x: 510, y: 359 }]);
+    expect(positions(scenario, "c3")).toEqual([{ x: 510, y: 365 }, { x: 510, y: 365 }, { x: 510, y: 425 }, { x: 510, y: 455 }, { x: 510, y: 395 }]);
+    expect(positions(scenario, "c1")).toEqual([{ x: 350, y: 400 }, { x: 350, y: 400 }, { x: 350, y: 400 }, { x: 390, y: 340 }, { x: 438, y: 359 }]);
+    expect(positions(scenario, "c5")).toEqual([{ x: 670, y: 400 }, { x: 670, y: 400 }, { x: 670, y: 400 }, { x: 630, y: 340 }, { x: 582, y: 359 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["c1", "c5"], { minX: 400, maxX: 620, minY: 280, maxY: 420 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "c1")).toEqual({ x: 438, y: 359 });
+    expect(finalPosition(scenario, "c3")).toEqual({ x: 510, y: 395 });
+    expect(finalPosition(scenario, "c5")).toEqual({ x: 582, y: 359 });
+    expect(finalPosition(scenario, "e")).toEqual({ x: 510, y: 359 });
+    expect(rectangleGap(scenario, "c1", "e")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c3", "e")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c5", "e")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Crescent Wing (Anchor)", () => {
+  const scenario = makeCrescentWingAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "m1")).toEqual([{ x: 390, y: 210 }, { x: 390, y: 354 }, { x: 390, y: 384 }, { x: 390, y: 414 }, { x: 390, y: 414 }]);
+    expect(positions(scenario, "b3")).toEqual([{ x: 510, y: 375 }, { x: 510, y: 375 }, { x: 510, y: 435 }, { x: 510, y: 465 }, { x: 510, y: 465 }]);
+    expect(positions(scenario, "w1")).toEqual([{ x: 110, y: 450 }, { x: 190, y: 244 }, { x: 190, y: 244 }, { x: 190, y: 244 }, { x: 110, y: 154 }]);
+    expect(positions(scenario, "af1")).toEqual([{ x: 230, y: 490 }, { x: 230, y: 490 }, { x: 230, y: 490 }, { x: 318, y: 430 }, { x: 318, y: 430 }]);
+    expect(positions(scenario, "b1")).toEqual([{ x: 300, y: 420 }, { x: 300, y: 420 }, { x: 300, y: 420 }, { x: 320, y: 310 }, { x: 320, y: 310 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["af1", "af2"], { minX: 300, maxX: 720, minY: 280, maxY: 460 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "m5")).toEqual({ x: 390, y: 260 });
+    expect(finalPosition(scenario, "consuls")).toEqual({ x: 510, y: 60 });
+    expect(finalPosition(scenario, "e1")).toEqual({ x: 190, y: 120 });
+    expect(finalPosition(scenario, "e4")).toEqual({ x: 910, y: 120 });
+    expect(finalPosition(scenario, "b3")).toEqual({ x: 510, y: 465 });
+    expect(finalPosition(scenario, "w1")).toEqual({ x: 110, y: 154 });
+    expect(finalPosition(scenario, "af1")).toEqual({ x: 318, y: 430 });
+    expect(rectangleGap(scenario, "b2", "m1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "b3", "m2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "b3", "m3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "b4", "m4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "af1", "m1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "af2", "m4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "w1", "e2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "w2", "e1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "w3", "e3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "w4", "e4")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Feigned Retreat (Minimal)", () => {
+  const scenario = makeFeignedRetreatMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "c")).toEqual([{ x: 510, y: 400 }, { x: 510, y: 216 }, { x: 510, y: 300 }, { x: 510, y: 300 }, { x: 430, y: 440 }, { x: 430, y: 376 }, { x: 430, y: 276 }]);
+    expect(positions(scenario, "w")).toEqual([{ x: 350, y: 400 }, { x: 350, y: 400 }, { x: 350, y: 500 }, { x: 350, y: 376 }, { x: 350, y: 376 }, { x: 270, y: 296 }, { x: 270, y: 296 }]);
+    expect(positions(scenario, "e1")).toEqual([{ x: 350, y: 180 }, { x: 350, y: 180 }, { x: 350, y: 340 }, { x: 350, y: 340 }, { x: 350, y: 340 }, { x: 270, y: 260 }, { x: 270, y: 260 }]);
+    expect(positions(scenario, "e2")).toEqual([{ x: 510, y: 180 }, { x: 510, y: 180 }, { x: 510, y: 180 }, { x: 510, y: 180 }, { x: 430, y: 340 }, { x: 430, y: 340 }, { x: 430, y: 240 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2, 3, 4, 5, 6], ["c", "r"], { minX: 280, maxX: 420, minY: 380, maxY: 540 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "w")).toEqual({ x: 270, y: 296 });
+    expect(finalPosition(scenario, "c")).toEqual({ x: 430, y: 276 });
+    expect(finalPosition(scenario, "r")).toEqual({ x: 750, y: 296 });
+    expect(finalPosition(scenario, "e1")).toEqual({ x: 270, y: 260 });
+    expect(finalPosition(scenario, "e2")).toEqual({ x: 430, y: 240 });
+    expect(finalPosition(scenario, "e3")).toEqual({ x: 750, y: 260 });
+    expect(rectangleGap(scenario, "w", "e1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c", "e2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "r", "e3")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Feigned Retreat (Anchor)", () => {
+  const scenario = makeFeignedRetreatAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "n3")).toEqual([{ x: 350, y: 420 }, { x: 350, y: 246 }, { x: 350, y: 320 }, { x: 350, y: 320 }, { x: 350, y: 320 }, { x: 350, y: 320 }, { x: 350, y: 320 }]);
+    expect(positions(scenario, "n1")).toEqual([{ x: 190, y: 410 }, { x: 190, y: 410 }, { x: 190, y: 500 }, { x: 190, y: 376 }, { x: 190, y: 376 }, { x: 110, y: 296 }, { x: 110, y: 296 }]);
+    expect(positions(scenario, "f2")).toEqual([{ x: 190, y: 210 }, { x: 190, y: 210 }, { x: 190, y: 340 }, { x: 190, y: 340 }, { x: 190, y: 340 }, { x: 110, y: 260 }, { x: 110, y: 260 }]);
+    expect(positions(scenario, "k2")).toEqual([{ x: 590, y: 480 }, { x: 590, y: 480 }, { x: 590, y: 480 }, { x: 590, y: 480 }, { x: 590, y: 440 }, { x: 590, y: 246 }, { x: 670, y: 166 }]);
+    expect(positions(scenario, "h1")).toEqual([{ x: 350, y: 210 }, { x: 350, y: 210 }, { x: 350, y: 210 }, { x: 350, y: 210 }, { x: 350, y: 210 }, { x: 350, y: 210 }, { x: 270, y: 130 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2, 3], ["h1", "h2", "h3", "h4", "h5", "h6"], { minX: 300, maxX: 800, minY: 230, maxY: 540 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "n1")).toEqual({ x: 110, y: 296 });
+    expect(finalPosition(scenario, "n5")).toEqual({ x: 750, y: 296 });
+    expect(finalPosition(scenario, "k2")).toEqual({ x: 670, y: 166 });
+    expect(finalPosition(scenario, "k4")).toEqual({ x: 510, y: 156 });
+    expect(finalPosition(scenario, "h1")).toEqual({ x: 270, y: 130 });
+    expect(finalPosition(scenario, "harold")).toEqual({ x: 430, y: 120 });
+    expect(finalPosition(scenario, "f1")).toEqual({ x: 110, y: 130 });
+    expect(rectangleGap(scenario, "n1", "f2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "n2", "f3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "n5", "f4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "n6", "f5")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "k2", "h4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "k3", "h5")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "k4", "h3")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Oblique Order (Minimal)", () => {
+  const scenario = makeObliqueOrderMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "f")).toEqual([{ x: 830, y: 400 }, { x: 830, y: 216 }, { x: 830, y: 216 }, { x: 830, y: 216 }, { x: 750, y: 136 }]);
+    expect(positions(scenario, "e1")).toEqual([{ x: 190, y: 420 }, { x: 150, y: 420 }, { x: 150, y: 300 }, { x: 198, y: 180 }, { x: 118, y: 100 }]);
+    expect(positions(scenario, "e2")).toEqual([{ x: 270, y: 460 }, { x: 230, y: 460 }, { x: 230, y: 340 }, { x: 430, y: 216 }, { x: 350, y: 136 }]);
+    expect(positions(scenario, "e3")).toEqual([{ x: 350, y: 500 }, { x: 310, y: 500 }, { x: 310, y: 380 }, { x: 598, y: 180 }, { x: 518, y: 100 }]);
+    expect(positions(scenario, "L1")).toEqual([{ x: 270, y: 180 }, { x: 270, y: 180 }, { x: 270, y: 180 }, { x: 270, y: 180 }, { x: 190, y: 100 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["e1", "e2", "e3"], { minX: 150, maxX: 800, minY: 140, maxY: 220 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "e1")).toEqual({ x: 118, y: 100 });
+    expect(finalPosition(scenario, "e2")).toEqual({ x: 350, y: 136 });
+    expect(finalPosition(scenario, "e3")).toEqual({ x: 518, y: 100 });
+    expect(finalPosition(scenario, "L1")).toEqual({ x: 190, y: 100 });
+    expect(finalPosition(scenario, "L4")).toEqual({ x: 830, y: 100 });
+    expect(finalPosition(scenario, "f")).toEqual({ x: 750, y: 136 });
+    expect(rectangleGap(scenario, "e1", "L1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "e2", "L2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "e3", "L3")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Oblique Order (Anchor)", () => {
+  const scenario = makeObliqueOrderAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "fi1")).toEqual([{ x: 830, y: 420 }, { x: 830, y: 246 }, { x: 830, y: 246 }, { x: 830, y: 246 }, { x: 830, y: 246 }, { x: 830, y: 156 }]);
+    expect(positions(scenario, "o1")).toEqual([{ x: 430, y: 330 }, { x: 318, y: 330 }, { x: 198, y: 330 }, { x: 190, y: 246 }, { x: 190, y: 206 }, { x: 110, y: 126 }]);
+    expect(positions(scenario, "o8")).toEqual([{ x: 360, y: 442 }, { x: 248, y: 442 }, { x: 48, y: 442 }, { x: 48, y: 358 }, { x: 48, y: 318 }, { x: 48, y: 278 }]);
+    expect(positions(scenario, "z1")).toEqual([{ x: 360, y: 487 }, { x: 248, y: 487 }, { x: 128, y: 487 }, { x: 118, y: 222 }, { x: 118, y: 182 }, { x: 38, y: 102 }]);
+    expect(positions(scenario, "a1")).toEqual([{ x: 190, y: 210 }, { x: 190, y: 210 }, { x: 190, y: 210 }, { x: 190, y: 210 }, { x: 190, y: 170 }, { x: 110, y: 90 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1, 2], ["o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "z1", "z2"], { minX: 150, maxX: 950, minY: 150, maxY: 270 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "o1")).toEqual({ x: 110, y: 126 });
+    expect(finalPosition(scenario, "z1")).toEqual({ x: 38, y: 102 });
+    expect(finalPosition(scenario, "z2")).toEqual({ x: 430, y: 210 });
+    expect(finalPosition(scenario, "a1")).toEqual({ x: 110, y: 90 });
+    expect(finalPosition(scenario, "a9")).toEqual({ x: 830, y: 120 });
+    expect(finalPosition(scenario, "charles")).toEqual({ x: 430, y: 40 });
+    expect(finalPosition(scenario, "wh1")).toEqual({ x: 30, y: 60 });
+    expect(finalPosition(scenario, "fi1")).toEqual({ x: 830, y: 156 });
+    expect(rectangleGap(scenario, "fi1", "a9")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "fi2", "a10")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "o1", "a1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "o2", "a2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "z1", "a1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "z2", "a4")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Ambush (Minimal)", () => {
+  const scenario = makeAmbushMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "col1")).toEqual([{ x: 510, y: 120 }, { x: 510, y: 240 }, { x: 510, y: 240 }, { x: 590, y: 240 }]);
+    expect(positions(scenario, "col3")).toEqual([{ x: 510, y: 280 }, { x: 510, y: 400 }, { x: 590, y: 400 }, { x: 670, y: 440 }]);
+    expect(positions(scenario, "h1")).toEqual([{ x: 250, y: 200 }, { x: 250, y: 200 }, { x: 438, y: 240 }, { x: 518, y: 240 }]);
+    expect(positions(scenario, "h2")).toEqual([{ x: 250, y: 320 }, { x: 250, y: 320 }, { x: 438, y: 320 }, { x: 518, y: 400 }]);
+    expect(positions(scenario, "b1")).toEqual([{ x: 510, y: 40 }, { x: 510, y: 40 }, { x: 510, y: 204 }, { x: 510, y: 204 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1], ["h1", "h2", "b1"], { minX: 400, maxX: 620, minY: 100, maxY: 460 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "h1")).toEqual({ x: 518, y: 240 });
+    expect(finalPosition(scenario, "h2")).toEqual({ x: 518, y: 400 });
+    expect(finalPosition(scenario, "col1")).toEqual({ x: 590, y: 240 });
+    expect(finalPosition(scenario, "col2")).toEqual({ x: 590, y: 400 });
+    expect(finalPosition(scenario, "col3")).toEqual({ x: 670, y: 440 });
+    expect(finalPosition(scenario, "b1")).toEqual({ x: 510, y: 204 });
+    expect(rectangleGap(scenario, "h1", "col1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "h2", "col2")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Ambush (Anchor)", () => {
+  const scenario = makeAmbushAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "rm1")).toEqual([{ x: 430, y: 90 }, { x: 430, y: 210 }, { x: 430, y: 210 }, { x: 510, y: 210 }]);
+    expect(positions(scenario, "flaminius")).toEqual([{ x: 510, y: 230 }, { x: 510, y: 350 }, { x: 510, y: 350 }, { x: 590, y: 350 }]);
+    expect(positions(scenario, "c1")).toEqual([{ x: 110, y: 150 }, { x: 110, y: 150 }, { x: 358, y: 210 }, { x: 438, y: 210 }]);
+    expect(positions(scenario, "s1")).toEqual([{ x: 190, y: 380 }, { x: 190, y: 380 }, { x: 358, y: 420 }, { x: 438, y: 420 }]);
+    expect(positions(scenario, "k1")).toEqual([{ x: 350, y: 45 }, { x: 350, y: 75 }, { x: 350, y: 175 }, { x: 350, y: 175 }]);
+    expect(positions(scenario, "rm8")).toEqual([{ x: 590, y: 230 }, { x: 590, y: 350 }, { x: 670, y: 350 }, { x: 670, y: 350 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1], ["c1", "c2", "c3", "c4", "c5", "c6", "s1", "s2"], { minX: 240, maxX: 760, minY: 240, maxY: 520 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "c1")).toEqual({ x: 438, y: 210 });
+    expect(finalPosition(scenario, "s1")).toEqual({ x: 438, y: 420 });
+    expect(finalPosition(scenario, "k3")).toEqual({ x: 510, y: 175 });
+    expect(finalPosition(scenario, "rm1")).toEqual({ x: 510, y: 210 });
+    expect(finalPosition(scenario, "rm8")).toEqual({ x: 670, y: 350 });
+    expect(finalPosition(scenario, "flaminius")).toEqual({ x: 590, y: 350 });
+    expect(finalPosition(scenario, "rg1")).toEqual({ x: 190, y: 30 });
+    expect(finalPosition(scenario, "rg2")).toEqual({ x: 830, y: 30 });
+    expect(rectangleGap(scenario, "c1", "rm1")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c2", "rm2")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "c3", "rm3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "s1", "rm4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "s2", "rm5")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "k3", "rm1")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Fire Attack (Minimal)", () => {
+  const scenario = makeFireAttackMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "h1")).toEqual([{ x: 470, y: 420 }, { x: 470, y: 360 }, { x: 400, y: 275 }, { x: 400, y: 275 }]);
+    expect(positions(scenario, "h2")).toEqual([{ x: 538, y: 420 }, { x: 538, y: 360 }, { x: 608, y: 275 }, { x: 688, y: 235 }]);
+    expect(positions(scenario, "f1")).toEqual([{ x: 470, y: 200 }, { x: 470, y: 200 }, { x: 420, y: 170 }, { x: 340, y: 130 }]);
+    expect(positions(scenario, "f3")).toEqual([{ x: 470, y: 268 }, { x: 470, y: 268 }, { x: 400, y: 240 }, { x: 400, y: 240 }]);
+    expect(positions(scenario, "m1")).toEqual([{ x: 480, y: 480 }, { x: 480, y: 480 }, { x: 480, y: 480 }, { x: 472, y: 240 }]);
+    expect(positions(scenario, "m2")).toEqual([{ x: 610, y: 480 }, { x: 610, y: 480 }, { x: 610, y: 480 }, { x: 588, y: 206 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1], ["m1", "m2"], { minX: 380, maxX: 640, minY: 180, maxY: 340 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "h1")).toEqual({ x: 400, y: 275 });
+    expect(finalPosition(scenario, "h2")).toEqual({ x: 688, y: 235 });
+    expect(finalPosition(scenario, "m1")).toEqual({ x: 472, y: 240 });
+    expect(finalPosition(scenario, "m2")).toEqual({ x: 588, y: 206 });
+    expect(finalPosition(scenario, "f1")).toEqual({ x: 340, y: 130 });
+    expect(finalPosition(scenario, "f4")).toEqual({ x: 688, y: 200 });
+    expect(rectangleGap(scenario, "h1", "f3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "h2", "f4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m1", "f3")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m2", "f2")).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("battle flow lanes: Fire Attack (Anchor)", () => {
+  const scenario = makeFireAttackAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("pins the opening and the stroke lanes", () => {
+    expect(positions(scenario, "h1")).toEqual([{ x: 750, y: 450 }, { x: 750, y: 360 }, { x: 662, y: 290 }, { x: 662, y: 290 }]);
+    expect(positions(scenario, "h2")).toEqual([{ x: 910, y: 450 }, { x: 910, y: 360 }, { x: 662, y: 210 }, { x: 662, y: 210 }]);
+    expect(positions(scenario, "g2")).toEqual([{ x: 670, y: 210 }, { x: 870, y: 245 }, { x: 870, y: 245 }, { x: 910, y: 185 }]);
+    expect(positions(scenario, "f1")).toEqual([{ x: 350, y: 210 }, { x: 350, y: 210 }, { x: 280, y: 170 }, { x: 210, y: 130 }]);
+    expect(positions(scenario, "f6")).toEqual([{ x: 430, y: 280 }, { x: 430, y: 280 }, { x: 360, y: 320 }, { x: 430, y: 260 }]);
+    expect(positions(scenario, "m1")).toEqual([{ x: 350, y: 420 }, { x: 350, y: 420 }, { x: 350, y: 420 }, { x: 280, y: 356 }]);
+    expect(positions(scenario, "cao")).toEqual([{ x: 510, y: 70 }, { x: 510, y: 70 }, { x: 510, y: 70 }, { x: 430, y: 30 }]);
+  });
+
+  it("keeps the opportunity lane clear before the stroke", () => {
+    expectOutsideRectangle(scenario, [0, 1], ["m1", "m2", "m3", "m4"], { minX: 240, maxX: 760, minY: 240, maxY: 400 });
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(finalPosition(scenario, "h1")).toEqual({ x: 662, y: 290 });
+    expect(finalPosition(scenario, "h2")).toEqual({ x: 662, y: 210 });
+    expect(finalPosition(scenario, "m1")).toEqual({ x: 280, y: 356 });
+    expect(finalPosition(scenario, "m4")).toEqual({ x: 590, y: 316 });
+    expect(finalPosition(scenario, "f1")).toEqual({ x: 210, y: 130 });
+    expect(finalPosition(scenario, "f6")).toEqual({ x: 430, y: 260 });
+    expect(finalPosition(scenario, "g2")).toEqual({ x: 910, y: 185 });
+    expect(finalPosition(scenario, "cao")).toEqual({ x: 430, y: 30 });
+    expect(rectangleGap(scenario, "h1", "f8")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "h2", "f4")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m1", "f5")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m2", "f6")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m3", "f7")).toBeLessThanOrEqual(13);
+    expect(rectangleGap(scenario, "m4", "f8")).toBeLessThanOrEqual(13);
+  });
 });
 
 // Pass 21 battle-flow protected lanes and victory end states for the delivered versions.

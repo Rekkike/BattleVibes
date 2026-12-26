@@ -219,7 +219,7 @@ export function makeReserveCounterchargeAnchor() {
       a8: m(830, 360, "enemy"),
       l8: m(790, 396, "maneuver", "3"),
       d1: m(898, 363, "charge", "3"),
-      d2: m(960, 500, "maneuver", "3"),
+      d2: m(930, 490, "maneuver", "3"),
     }),
     phase("The Austrian wing collapses", {
       a8: m(910, 250, "enemy"), a6: m(640, 190, "enemy"),
@@ -326,7 +326,7 @@ export function makeCrescentWingAnchor() {
       consuls: m(510, 130, "enemy"),
     }),
     phase("The wings curve inward and the Africans close", {
-      b1: m(350, 310, "charge", "3"), b5: m(670, 310, "charge", "3"),
+      b1: m(320, 310, "charge", "3"), b5: m(700, 310, "charge", "3"),
       af1: m(318, 430, "charge", "3"), af2: m(702, 430, "charge", "3"),
       b2: m(390, 450, "maneuver", "3"), b3: m(510, 465, "maneuver", "3"),
       b4: m(630, 450, "maneuver", "3"),
@@ -494,13 +494,13 @@ export function makeObliqueOrderMinimal() {
       e3: m(310, 380, "maneuver", "2"),
     }),
     phase("The echelon rolls up the line from the left", {
-      e1: m(198, 180, "charge", "3"), e2: m(358, 180, "charge", "3"),
+      e1: m(198, 180, "charge", "3"), e2: m(430, 216, "charge", "3"),
       e3: m(598, 180, "charge", "3"),
       L4: m(910, 180, "enemy"),
     }),
     phase("The rolled-up line collapses", {
       L1: m(190, 100, "enemy"), e1: m(118, 100, "charge", "4"),
-      L2: m(350, 100, "enemy"), e2: m(278, 100, "charge", "4"),
+      L2: m(350, 100, "enemy"), e2: m(350, 136, "charge", "4"),
       L3: m(590, 100, "enemy"), e3: m(518, 100, "charge", "4"),
       L4: m(830, 100, "enemy"), f: m(750, 136, "charge", "4"),
     }),
@@ -719,10 +719,9 @@ export function makeAmbushAnchor() {
       rm1: m(510, 210, "enemy"), c1: m(438, 210, "charge", "3"),
       rm2: m(510, 280, "enemy"), c2: m(438, 280, "charge", "3"),
       rm3: m(510, 350, "enemy"), c3: m(438, 350, "charge", "3"),
-      rm8: m(750, 350, "enemy"),
       rm4: m(510, 420, "enemy"), s1: m(438, 420, "charge", "3"),
       rm5: m(510, 490, "enemy"), s2: m(438, 490, "charge", "3"),
-      rm6: m(670, 210, "enemy"), rm7: m(670, 280, "enemy"), rm8: m(670, 350, "enemy"),
+      rm6: m(670, 210, "enemy"), rm7: m(670, 280, "enemy"),
       rm9: m(670, 420, "enemy"), rm10: m(670, 490, "enemy"),
       flaminius: m(590, 350, "enemy"),
       c4: m(358, 390, "charge", "3"), c5: m(358, 460, "charge", "3"),
@@ -809,7 +808,7 @@ export function makeFireAttackAnchor() {
     }),
     phase("The Huang Gai squadron feigns surrender and closes", {
       h1: m(750, 360, "maneuver", "1"), h2: m(910, 360, "maneuver", "1"),
-      g1: m(270, 245, "enemy"), g2: m(830, 245, "enemy"),
+      g1: m(270, 245, "enemy"), g2: m(870, 245, "enemy"),
     }),
     phase("The fireships strike and the fire spreads through the fleet", {
       h1: m(662, 290, "charge", "2"), h2: m(662, 210, "charge", "2"),
@@ -817,7 +816,7 @@ export function makeFireAttackAnchor() {
       f5: m(280, 320, "enemy"), f6: m(360, 320, "enemy"), f7: m(440, 320, "enemy"),
     }),
     phase("The follow-up assault hits the disordered fleet and the enemy retreats", {
-      m1: m(352, 320, "charge", "3"), m2: m(432, 296, "charge", "3"),
+      m1: m(280, 356, "charge", "3"), m2: m(432, 296, "charge", "3"),
       m3: m(510, 296, "charge", "3"), m4: m(590, 316, "charge", "3"),
       a1: m(270, 450, "maneuver", "3"), a2: m(430, 450, "maneuver", "3"),
       zhouyu: m(350, 450, "maneuver", "3"),

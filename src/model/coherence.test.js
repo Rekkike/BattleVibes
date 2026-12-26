@@ -3,296 +3,16 @@ import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase, unitPos } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
 import { makeHammerAnvilAnchor, makeHammerAnvilMinimal } from "./deepScenarios.js";
+import {
+  makeDoubleEnvelopmentMinimal, makeDoubleEnvelopmentAnchor,
+  makeReserveCounterchargeMinimal, makeReserveCounterchargeAnchor,
+  makeCrescentWingMinimal, makeCrescentWingAnchor,
+  makeFeignedRetreatMinimal, makeFeignedRetreatAnchor,
+  makeObliqueOrderMinimal, makeObliqueOrderAnchor,
+  makeAmbushMinimal, makeAmbushAnchor,
+  makeFireAttackMinimal, makeFireAttackAnchor,
+} from "./doctrineFlows.js";
 
-// Pass 19 formation coherence contract (directive item 1), pinned per legacy doctrine.
-// The Hammer and Anvil entry was replaced in pass 21 by the battle-flow contract
-// below, which pins the four beats, the opening, and the victory end state of the
-// delivered Minimal and Anchor versions. The seven legacy doctrines keep their
-// current scenarios and their station-holding pins unchanged.
-//
-// Each legacy doctrine declares:
-// - strikePhase (1-based) and strokeArrows: the decisive stroke's charge arrows; no other
-//   arrow in the strike phase may be longer than the stroke's longest arrow (item 1f).
-// - bodies: formation bodies that move in step (item 1c). kind "spacing" pins the declared
-//   adjacent pairs within max center-to-center distance at every sampled frame; kind
-//   "in-step" pins that the ids move in exactly the same phases with mirrored (mirror: true)
-//   or equal deltas.
-// - lines: holding lines that stay in line formation (item 1d); per-phase drift on the
-//   declared axis must stay within maxDrift except in the disclosed bendPhases, where the
-//   historical record shows the line bending (the Cannae crescent).
-// - stations: enemy units holding their station (item 1a): no waypoint in any phase at or
-//   after quietFrom (1-based), so the unit holds its station row or file through the final
-//   frame.
-// - pressPairs: [own, enemy, fromPhase] lockstep press pairs whose rectangle gap stays
-//   constant from fromPhase through the final frame; these are the dictated press-yield
-//   contests (the pressing legions at Cannae), disclosed per doctrine in the gate report.
-// - advancing: enemy units still marching to their station under a disclosed record-showed
-//   advance (for example the Roman column at Trasimene before the trap springs).
-// - rearBoundExceptions and lateralExceptions: disclosed record-showed exceptions to the
-//   rear bound (item 1b) and the lateral cap (item 1e), each with its source in the gate
-//   report. Every enemy unit is covered by exactly one of stations, pressPairs, advancing.
-
-const LEGACY_DOCTRINES = DOCTRINES.filter(function (entry) {
-  return entry.versions.every(function (version) { return version.legacy; });
-});
-
-const COHERENCE = {
-  "Reserve Countercharge": {
-    strikePhase: 4,
-    strokeArrows: ["reserve-3-d1", "reserve-3-d2"],
-    bodies: [
-      { kind: "spacing", pairs: [["d1", "d2"]], max: 80 },
-      { kind: "together", ids: ["d1", "d2"] },
-      { kind: "in-step", ids: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"], mirror: false },
-    ],
-    lines: [
-      { ids: ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["sx1", "sx2"], axis: "x", maxDrift: 20, bendPhases: [] },
-      { ids: ["lw1", "lw2"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "a1", quietFrom: 2 },
-      { id: "a2", quietFrom: 2 },
-      { id: "a3", quietFrom: 2 },
-      { id: "a4", quietFrom: 2 },
-      { id: "a5", quietFrom: 2 },
-      { id: "a6", quietFrom: 2 },
-      { id: "a7", quietFrom: 2 },
-      { id: "a8", quietFrom: 2 },
-      { id: "charles", quietFrom: 2 },
-      { id: "sx1", quietFrom: 2 },
-      { id: "sx2", quietFrom: 2 },
-      { id: "wh1", quietFrom: 4 },
-      { id: "wh2", quietFrom: 4 },
-      { id: "wh3", quietFrom: 2 },
-      { id: "wh4", quietFrom: 2 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
-  "Crescent Wing": {
-    strikePhase: 5,
-    strokeArrows: ["crescent-4-w1", "crescent-4-w2", "crescent-4-w3", "crescent-4-w4"],
-    bodies: [
-      { kind: "spacing", pairs: [["w1", "w2"]], max: 80 },
-      { kind: "together", ids: ["w1", "w2"] },
-      { kind: "spacing", pairs: [["w3", "w4"]], max: 80 },
-      { kind: "together", ids: ["w3", "w4"] },
-      { kind: "together", ids: ["b2", "b3", "b4", "b6"] },
-    ],
-    lines: [
-      { ids: ["m1", "m2", "m3", "m4"], axis: "y", maxDrift: 20, bendPhases: [2, 3, 4, 5] },
-      { ids: ["m5", "m6", "m7", "m8"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "m4", quietFrom: 3 },
-      { id: "m5", quietFrom: 5 },
-      { id: "m6", quietFrom: 5 },
-      { id: "m7", quietFrom: 5 },
-      { id: "m8", quietFrom: 5 },
-      { id: "consuls", quietFrom: 2 },
-      { id: "e1", quietFrom: 2 },
-      { id: "e2", quietFrom: 2 },
-      { id: "e3", quietFrom: 2 },
-      { id: "e4", quietFrom: 2 },
-    ],
-    pressPairs: [
-      ["b2", "m1", 2],
-      ["b3", "m2", 2],
-      ["b4", "m3", 2],
-    ],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
-  "Double Envelopment": {
-    strikePhase: 5,
-    strokeArrows: ["double-4-h1", "double-4-h2"],
-    bodies: [
-      { kind: "spacing", pairs: [["h1", "h2"]], max: 80 },
-      { kind: "in-step", ids: ["af1", "af2"], mirror: true },
-    ],
-    lines: [
-      { ids: ["r1", "r2", "r3", "r4", "r5"], axis: "y", maxDrift: 20, bendPhases: [2, 3] },
-      { ids: ["r6", "r7", "r8", "r9", "r10"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "r1", quietFrom: 3 },
-      { id: "r5", quietFrom: 3 },
-      { id: "r6", quietFrom: 5 },
-      { id: "r7", quietFrom: 5 },
-      { id: "r8", quietFrom: 5 },
-      { id: "r9", quietFrom: 5 },
-      { id: "r10", quietFrom: 5 },
-      { id: "consuls", quietFrom: 2 },
-      { id: "rc1", quietFrom: 2 },
-      { id: "rc2", quietFrom: 2 },
-      { id: "rc3", quietFrom: 2 },
-      { id: "rc4", quietFrom: 2 },
-    ],
-    pressPairs: [
-      ["c2", "r2", 2],
-      ["c3", "r3", 2],
-      ["c4", "r4", 2],
-    ],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
-  "Feigned Retreat": {
-    strikePhase: 5,
-    strokeArrows: ["feigned-4-k2", "feigned-4-k3", "feigned-4-k4"],
-    bodies: [
-      { kind: "in-step", ids: ["n1", "n2"], mirror: false },
-      { kind: "in-step", ids: ["n5", "n6"], mirror: false },
-      { kind: "in-step", ids: ["k2", "k3", "k4"], mirror: false },
-    ],
-    lines: [
-      { ids: ["h1", "h2", "h3", "h4", "h5", "h6"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["n3", "n4"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["f2", "f3"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "h1", quietFrom: 2 },
-      { id: "h2", quietFrom: 2 },
-      { id: "h3", quietFrom: 2 },
-      { id: "h4", quietFrom: 2 },
-      { id: "h5", quietFrom: 2 },
-      { id: "h6", quietFrom: 2 },
-      { id: "harold", quietFrom: 2 },
-      { id: "f6", quietFrom: 2 },
-      { id: "f2", quietFrom: 4 },
-      { id: "f3", quietFrom: 4 },
-      { id: "f1", quietFrom: 5 },
-      { id: "f4", quietFrom: 5 },
-      { id: "f5", quietFrom: 5 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: ["f1"],
-    lateralExceptions: [],
-  },
-  "Oblique Order": {
-    strikePhase: 5,
-    strokeArrows: [
-      "oblique-4-o1", "oblique-4-o2", "oblique-4-o3", "oblique-4-o4", "oblique-4-o5",
-      "oblique-4-o6", "oblique-4-o7", "oblique-4-o8", "oblique-4-z1", "oblique-4-z2",
-    ],
-    bodies: [
-      { kind: "in-step", ids: ["o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "z1", "z2"], mirror: false },
-      { kind: "spacing", pairs: [["o1", "o2"], ["o1", "o3"], ["o1", "o4"], ["o2", "o3"], ["o3", "o4"], ["o3", "o5"], ["o4", "o6"], ["o5", "o6"], ["o5", "o7"], ["o6", "o8"], ["o7", "o8"], ["o7", "z2"], ["o8", "z1"], ["z1", "z2"]], max: 80 },
-    ],
-    lines: [
-      { ids: ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["r1", "r2"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["fi1", "fi2"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["wh3", "wh4"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "a1", quietFrom: 2 },
-      { id: "a2", quietFrom: 2 },
-      { id: "a3", quietFrom: 2 },
-      { id: "a4", quietFrom: 2 },
-      { id: "a5", quietFrom: 2 },
-      { id: "a6", quietFrom: 2 },
-      { id: "a7", quietFrom: 2 },
-      { id: "a8", quietFrom: 2 },
-      { id: "a9", quietFrom: 2 },
-      { id: "a10", quietFrom: 2 },
-      { id: "charles", quietFrom: 2 },
-      { id: "wh1", quietFrom: 2 },
-      { id: "wh2", quietFrom: 2 },
-      { id: "r1", quietFrom: 3 },
-      { id: "r2", quietFrom: 3 },
-      { id: "wh3", quietFrom: 3 },
-      { id: "wh4", quietFrom: 3 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
-  Ambush: {
-    strikePhase: 5,
-    strokeArrows: ["ambush-4-k1", "ambush-4-k2", "ambush-4-k3", "ambush-4-k4"],
-    bodies: [
-      { kind: "in-step", ids: ["k1", "k2", "k3", "k4"], mirror: false },
-      { kind: "spacing", pairs: [["k1", "k2"], ["k2", "k3"], ["k3", "k4"]], max: 80 },
-      { kind: "in-step", ids: ["c1", "c2", "c3", "s1"], mirror: false },
-      { kind: "spacing", pairs: [["c1", "c2"], ["c2", "c3"], ["c3", "s1"]], max: 80 },
-      { kind: "in-step", ids: ["c4", "c5", "c6", "s2"], mirror: false },
-      { kind: "spacing", pairs: [["c4", "c5"], ["c5", "c6"], ["c6", "s2"]], max: 80 },
-    ],
-    lines: [
-      { ids: ["rm1", "rm2", "rm3", "rm4", "rm5"], axis: "x", maxDrift: 20, bendPhases: [] },
-      { ids: ["rm6", "rm7", "rm8", "rm9", "rm10"], axis: "x", maxDrift: 20, bendPhases: [] },
-      { ids: ["c1", "c2", "c3", "s1"], axis: "x", maxDrift: 20, bendPhases: [] },
-      { ids: ["c4", "c5", "c6", "s2"], axis: "x", maxDrift: 20, bendPhases: [] },
-      { ids: ["k1", "k2", "k3", "k4"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "rm1", quietFrom: 4 },
-      { id: "rm2", quietFrom: 4 },
-      { id: "rm3", quietFrom: 4 },
-      { id: "rm4", quietFrom: 4 },
-      { id: "rm5", quietFrom: 4 },
-      { id: "rm6", quietFrom: 4 },
-      { id: "rm7", quietFrom: 4 },
-      { id: "rm8", quietFrom: 4 },
-      { id: "rm9", quietFrom: 4 },
-      { id: "rm10", quietFrom: 4 },
-      { id: "flaminius", quietFrom: 4 },
-      { id: "rg1", quietFrom: 2 },
-      { id: "rg2", quietFrom: 2 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: ["rm5", "rm10"],
-    lateralExceptions: [],
-  },
-  "Fire Attack": {
-    strikePhase: 5,
-    strokeArrows: ["fire-4-m1", "fire-4-m2", "fire-4-m3", "fire-4-m4"],
-    bodies: [
-      { kind: "in-step", ids: ["h1", "h2"], mirror: false },
-      { kind: "spacing", pairs: [["h1", "h2"]], max: 80 },
-      { kind: "in-step", ids: ["m1", "m2", "m3", "m4"], mirror: false },
-      { kind: "spacing", pairs: [["m1", "m2"], ["m2", "m3"], ["m3", "m4"]], max: 80 },
-      { kind: "in-step", ids: ["a1", "a2"], mirror: false },
-      { kind: "in-step", ids: ["g1", "g2"], mirror: false },
-    ],
-    lines: [
-      { ids: ["f1", "f2", "f3", "f4"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["f5", "f6", "f7", "f8"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["m1", "m2", "m3", "m4"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["h1", "h2"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["g1", "g2"], axis: "y", maxDrift: 20, bendPhases: [] },
-      { ids: ["b1", "b2"], axis: "y", maxDrift: 20, bendPhases: [] },
-    ],
-    stations: [
-      { id: "f1", quietFrom: 2 },
-      { id: "f2", quietFrom: 2 },
-      { id: "f3", quietFrom: 2 },
-      { id: "f4", quietFrom: 2 },
-      { id: "f5", quietFrom: 2 },
-      { id: "f6", quietFrom: 2 },
-      { id: "f7", quietFrom: 2 },
-      { id: "f8", quietFrom: 2 },
-      { id: "b1", quietFrom: 2 },
-      { id: "b2", quietFrom: 2 },
-      { id: "g1", quietFrom: 3 },
-      { id: "g2", quietFrom: 3 },
-      { id: "cao", quietFrom: 5 },
-    ],
-    pressPairs: [],
-    advancing: [],
-    rearBoundExceptions: [],
-    lateralExceptions: [],
-  },
-};
 
 function rectangleMetric(scenario, aId, bId, phaseIndex) {
   const a = scenario.units.find(function (unit) { return unit.id === aId; });
@@ -326,147 +46,6 @@ function delta(scenario, id, phase) {
   return { dx: after.x - before.x, dy: after.y - before.y };
 }
 
-describe("formation coherence contract", () => {
-  it("declares coherence data for every legacy doctrine", () => {
-    for (const doctrine of LEGACY_DOCTRINES) {
-      expect(COHERENCE[doctrine.name], doctrine.name + " has no coherence contract data").toBeDefined();
-    }
-  });
-
-  for (const doctrine of LEGACY_DOCTRINES) {
-    const contract = COHERENCE[doctrine.name];
-    if (!contract) continue;
-
-    it("pins station holding, the rear bound, and the lateral cap for " + doctrine.name, () => {
-      const scenario = doctrine.make();
-      const enemies = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).map(function (unit) { return unit.id; });
-      const covered = [
-        ...contract.stations.map(function (entry) { return entry.id; }),
-        ...contract.pressPairs.map(function (entry) { return entry[1]; }),
-        ...contract.advancing,
-      ];
-      expect([...covered].sort()).toEqual([...enemies].sort());
-
-      for (const entry of contract.stations) {
-        for (let phase = entry.quietFrom; phase <= scenario.phases.length; phase++) {
-          expect(scenario.phases[phase - 1].units[entry.id], entry.id + " leaves its station in phase " + phase).toBeUndefined();
-        }
-      }
-
-      for (const [ownId, enemyId, fromPhase] of contract.pressPairs) {
-        const gaps = [];
-        for (let phase = fromPhase; phase <= scenario.phases.length; phase++) {
-          gaps.push(rectangleMetric(scenario, ownId, enemyId, phase - 1).gap);
-        }
-        for (const gap of gaps) {
-          expect(gap, ownId + "/" + enemyId + " press gap is not constant").toBeCloseTo(gaps[0], 9);
-        }
-      }
-
-      const ownRow = Math.max.apply(null, scenario.units
-        .filter(function (unit) { return unit.side === "own"; })
-        .map(function (unit) { return posAtPhase(scenario, unit.id, 0).y; }));
-      for (const id of enemies) {
-        if (contract.rearBoundExceptions.includes(id)) continue;
-        for (let phaseIndex = 0; phaseIndex < scenario.phases.length; phaseIndex++) {
-          const position = posAtPhase(scenario, id, phaseIndex);
-          expect(position.y, id + " crosses the rear bound in phase " + (phaseIndex + 1)).toBeLessThanOrEqual(ownRow + 1e-9);
-        }
-      }
-
-      for (const id of enemies) {
-        if (contract.lateralExceptions.includes(id)) continue;
-        let lateral = 0;
-        for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
-          lateral += Math.abs(posAtPhase(scenario, id, phaseIndex).x - posAtPhase(scenario, id, phaseIndex - 1).x);
-        }
-        expect(lateral, id + " exceeds the lateral cap").toBeLessThanOrEqual(80 + 1e-9);
-      }
-    });
-
-    it("pins formation-body strokes and front integrity for " + doctrine.name, () => {
-      const scenario = doctrine.make();
-      for (const body of contract.bodies) {
-        if (body.kind === "spacing") {
-          for (const [aId, bId] of body.pairs) {
-            for (let f = 0; f <= scenario.phases.length - 1; f += 0.02) {
-              const a = unitPos(scenario, aId, f);
-              const b = unitPos(scenario, bId, f);
-              const distance = Math.hypot(a.x - b.x, a.y - b.y);
-              expect(distance, aId + "/" + bId + " body spacing at f=" + f.toFixed(2)).toBeLessThanOrEqual(body.max + 1e-9);
-            }
-          }
-          continue;
-        }
-        const phaseSets = body.ids.map(function (id) { return movePhases(scenario, id).join(","); });
-        for (const set of phaseSets) {
-          expect(set, body.ids.join("/") + " does not move in step").toBe(phaseSets[0]);
-        }
-        if (body.kind === "together") continue;
-        const phases = movePhases(scenario, body.ids[0]);
-        for (const phase of phases) {
-          const first = delta(scenario, body.ids[0], phase);
-          for (const id of body.ids.slice(1)) {
-            const other = delta(scenario, id, phase);
-            if (body.mirror) {
-              expect(other.dx, id + " mirror dx in phase " + phase).toBeCloseTo(-first.dx, 9);
-              expect(other.dy, id + " mirror dy in phase " + phase).toBeCloseTo(first.dy, 9);
-            } else {
-              expect(other.dx, id + " in-step dx in phase " + phase).toBeCloseTo(first.dx, 9);
-              expect(other.dy, id + " in-step dy in phase " + phase).toBeCloseTo(first.dy, 9);
-            }
-          }
-        }
-      }
-
-      for (const line of contract.lines) {
-        for (let phaseIndex = 0; phaseIndex < scenario.phases.length; phaseIndex++) {
-          const phase = phaseIndex + 1;
-          if (line.bendPhases.includes(phase)) continue;
-          const values = line.ids.map(function (id) {
-            const position = posAtPhase(scenario, id, phaseIndex);
-            return line.axis === "y" ? position.y : position.x;
-          });
-          const drift = Math.max.apply(null, values) - Math.min.apply(null, values);
-          expect(drift, line.ids.join("/") + " line drift in phase " + phase).toBeLessThanOrEqual(line.maxDrift + 1e-9);
-        }
-      }
-    });
-
-    it("pins decisive-stroke dominance and the re-stated floors for " + doctrine.name, () => {
-      const scenario = doctrine.make();
-      const strike = scenario.phases[contract.strikePhase - 1];
-      const stroke = contract.strokeArrows.map(function (id) {
-        const arrow = strike.arrows.find(function (entry) { return entry.id === id; });
-        expect(arrow, id + " missing from the strike phase").toBeDefined();
-        expect(arrow.style, id + " is not a charge arrow").toBe("charge");
-        return arrow;
-      });
-      const longest = Math.max.apply(null, stroke.map(arrowLength));
-      for (const arrow of strike.arrows) {
-        expect(arrowLength(arrow), arrow.id + " outstrips the decisive stroke in the strike phase").toBeLessThanOrEqual(longest + 1e-9);
-      }
-
-      const sides = Object.fromEntries(scenario.units.map(function (unit) { return [unit.id, unit.side]; }));
-      const friendlyFloor = Math.min(2, scenario.units.filter(function (unit) { return unit.side === "own"; }).length);
-      let enemyMovements = 0;
-      for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
-        const phase = scenario.phases[phaseIndex];
-        const ids = Object.keys(phase.units);
-        const friendlyIds = ids.filter(function (id) { return sides[id] === "own"; });
-        const enemyIds = ids.filter(function (id) { return sides[id] === "enemy"; });
-        expect(friendlyIds.length, phase.name + " friendly floor").toBeGreaterThanOrEqual(friendlyFloor);
-        expect(ids.length, phase.name + " no static phase").toBeGreaterThanOrEqual(1);
-        enemyMovements += enemyIds.length;
-        for (const arrow of phase.arrows) {
-          if (arrow.style !== "enemy") continue;
-          expect(arrowLength(arrow), arrow.id).toBeGreaterThanOrEqual(30);
-        }
-      }
-      expect(enemyMovements, doctrine.name + " active enemy across the animation").toBeGreaterThanOrEqual(3);
-    });
-  }
-});
 
 // Pass 21 battle-flow contract (directive item 3), pinned for the delivered versions.
 // Station holding, the no-break rule, and the rear bound are retired for these versions:
@@ -526,6 +105,476 @@ function expectStrokeDominance(scenario, strikePhaseIndex, strokeArrowIds) {
   }
   return longest;
 }
+
+
+// Pass 22 battle-flow contract for the fourteen re-founded versions. Station
+// holding, the no-break rule, and the rear bound are retired for these versions:
+// the enemy is free to advance, overextend, break, and flee as the record
+// prescribes. The pins below assert the four visible beats, the opening that
+// creates the opportunity, the amplified decisive stroke, the recorded victory
+// end state, and physical honesty.
+
+describe("battle flow contract: Double Envelopment (Minimal)", () => {
+  const scenario = makeDoubleEnvelopmentMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The enemy presses the yielding center", "The wings ride the outer lanes", "The rear door closes", "The pocket seals and the mass breaks"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "e", 1)).toEqual({ x: 510, y: 300 });
+    expect(posAtPhase(scenario, "c", 1)).toEqual({ x: 510, y: 430 });
+    expect(rectangleMetric(scenario, "wl", "e", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "wr", "e", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["doublemin-3-wl", "doublemin-3-wr"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "e", finalIndex)).toEqual({ x: 510, y: 120 });
+    expect(posAtPhase(scenario, "wl", finalIndex)).toEqual({ x: 460, y: 85 });
+    expect(rectangleMetric(scenario, "wl", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "wr", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "e", finalIndex)).not.toEqual(posAtPhase(scenario, "e", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 1, enemyMovements: 3 });
+  });
+});
+
+describe("battle flow contract: Double Envelopment (Anchor)", () => {
+  const scenario = makeDoubleEnvelopmentAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The Roman mass presses the crescent", "The crescent bends and the citizen horse breaks", "The heavy horse seals the rear and the Africans turn inward", "The pocket closes and the Roman mass collapses"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "r3", 1)).toEqual({ x: 510, y: 260 });
+    expect(posAtPhase(scenario, "c3", 2)).toEqual({ x: 510, y: 445 });
+    expect(posAtPhase(scenario, "rc1", 2)).toEqual({ x: 60, y: 60 });
+    expect(rectangleMetric(scenario, "c2", "r2", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "c3", "r3", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["double-3-h1", "double-3-h2", "double-3-af1", "double-3-af2"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "consuls", finalIndex)).toEqual({ x: 510, y: 40 });
+    expect(posAtPhase(scenario, "r1", finalIndex)).toEqual({ x: 250, y: 330 });
+    expect(posAtPhase(scenario, "h1", finalIndex)).toEqual({ x: 430, y: 275 });
+    expect(rectangleMetric(scenario, "c2", "r2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c3", "r3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c4", "r4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "af1", "r6", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "af2", "r10", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "h1", "r7", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "h2", "r10", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "n1", "rc3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "n1", "rc4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "rc3", finalIndex)).not.toEqual(posAtPhase(scenario, "rc3", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 45 });
+  });
+});
+
+describe("battle flow contract: Reserve Countercharge (Minimal)", () => {
+  const scenario = makeReserveCounterchargeMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The enemy press creates the crisis", "The reserve countercharges the exposed flank", "The enemy wing breaks and flees"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "e", 1)).toEqual({ x: 510, y: 350 });
+    expect(posAtPhase(scenario, "l", 1)).toEqual({ x: 430, y: 440 });
+    expect(rectangleMetric(scenario, "d", "e", 2).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 2, ["reservemin-2-d"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "e", finalIndex)).toEqual({ x: 510, y: 300 });
+    expect(posAtPhase(scenario, "d", finalIndex)).toEqual({ x: 578, y: 300 });
+    expect(rectangleMetric(scenario, "d", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "e", finalIndex)).not.toEqual(posAtPhase(scenario, "e", 2));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 1, enemyMovements: 3 });
+  });
+});
+
+describe("battle flow contract: Reserve Countercharge (Anchor)", () => {
+  const scenario = makeReserveCounterchargeAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The right-wing horse stalls against the Austrian left", "The Austrian infantry advances into the crisis", "The Bayreuth dragoons countercharge the exposed flank", "The Austrian wing collapses"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "rw1", 1)).toEqual({ x: 990, y: 174 });
+    expect(posAtPhase(scenario, "a1", 2)).toEqual({ x: 270, y: 310 });
+    expect(rectangleMetric(scenario, "l1", "a1", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "l2", "a2", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["reserve-3-d1"]);
+    expectInStep(scenario, ["l1", "l2", "l3", "l4", "l5", "l6", "l7"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "charles", finalIndex)).toEqual({ x: 510, y: 40 });
+    expect(posAtPhase(scenario, "a8", finalIndex)).toEqual({ x: 910, y: 250 });
+    expect(posAtPhase(scenario, "d2", finalIndex)).toEqual({ x: 818, y: 303 });
+    expect(rectangleMetric(scenario, "l1", "a1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "l2", "a2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "l3", "a3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "l4", "a4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "l5", "a5", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "l7", "a7", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "rw1", "wh4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "rw2", "wh3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "d1", "a8", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "d2", "a7", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "a8", finalIndex)).not.toEqual(posAtPhase(scenario, "a8", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 26 });
+  });
+});
+
+describe("battle flow contract: Crescent Wing (Minimal)", () => {
+  const scenario = makeCrescentWingMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The enemy charge crashes into the crescent", "The center yields and the bow bends", "The wings curve inward around the mass", "The crescent closes and the mass collapses inside"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "e", 1)).toEqual({ x: 510, y: 329 });
+    expect(posAtPhase(scenario, "c3", 2)).toEqual({ x: 510, y: 425 });
+    expect(rectangleMetric(scenario, "c3", "e", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["crescentmin-3-c1", "crescentmin-3-c5"]);
+    expectInStep(scenario, ["c2", "c4"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "e", finalIndex)).toEqual({ x: 510, y: 359 });
+    expect(posAtPhase(scenario, "c1", finalIndex)).toEqual({ x: 438, y: 359 });
+    expect(rectangleMetric(scenario, "c1", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c3", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c5", "e", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "e", finalIndex)).not.toEqual(posAtPhase(scenario, "e", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 4, openingPhaseIndex: 1 });
+  });
+});
+
+describe("battle flow contract: Crescent Wing (Anchor)", () => {
+  const scenario = makeCrescentWingAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The Roman charge crashes into the crescent", "The crescent bows back into the concave pocket", "The wings curve inward and the Africans close", "The crescent closes and the mass collapses inside"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "m1", 1)).toEqual({ x: 390, y: 354 });
+    expect(posAtPhase(scenario, "b3", 2)).toEqual({ x: 510, y: 435 });
+    expect(rectangleMetric(scenario, "b2", "m1", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "b3", "m2", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["crescent-3-b1", "crescent-3-b5", "crescent-3-af1", "crescent-3-af2"]);
+    expectInStep(scenario, ["m5", "m6", "m7", "m8"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "consuls", finalIndex)).toEqual({ x: 510, y: 60 });
+    expect(posAtPhase(scenario, "e1", finalIndex)).toEqual({ x: 190, y: 120 });
+    expect(posAtPhase(scenario, "m5", finalIndex)).toEqual({ x: 390, y: 260 });
+    expect(rectangleMetric(scenario, "b2", "m1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "b3", "m2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "b3", "m3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "b4", "m4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "af1", "m1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "af2", "m4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "w1", "e2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "w2", "e1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "w3", "e3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "w4", "e4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "e1", finalIndex)).not.toEqual(posAtPhase(scenario, "e1", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 31 });
+  });
+});
+
+describe("battle flow contract: Feigned Retreat (Minimal)", () => {
+  const scenario = makeFeignedRetreatMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The frontal assault breaks against the wall", "The feinting wing flees down the slope", "The wing turns and cuts down the pursuer", "The feint is drawn a second time", "The second turn and the final assault", "The depleted line breaks"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "c", 1)).toEqual({ x: 510, y: 216 });
+    expect(posAtPhase(scenario, "w", 2)).toEqual({ x: 350, y: 500 });
+    expect(rectangleMetric(scenario, "w", "e1", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["feignedmin-3-w"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "e2", finalIndex)).toEqual({ x: 430, y: 240 });
+    expect(posAtPhase(scenario, "w", finalIndex)).toEqual({ x: 270, y: 296 });
+    expect(rectangleMetric(scenario, "w", "e1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c", "e2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "r", "e3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "e1", finalIndex)).not.toEqual(posAtPhase(scenario, "e1", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 1, enemyMovements: 6 });
+  });
+});
+
+describe("battle flow contract: Feigned Retreat (Anchor)", () => {
+  const scenario = makeFeignedRetreatAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The archer and infantry assault breaks against the wall", "The Breton left gives way and flees down the slope", "The fleeing Normans turn and cut down the pursuers", "The feint is drawn a second time", "The second turn and the final assault begins", "The final combined assault breaks the line"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "n3", 1)).toEqual({ x: 350, y: 246 });
+    expect(posAtPhase(scenario, "n1", 2)).toEqual({ x: 190, y: 500 });
+    expect(rectangleMetric(scenario, "n1", "f2", 5).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "n2", "f3", 5).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 5, ["feigned-5-n5", "feigned-5-n6", "feigned-5-k2", "feigned-5-k3", "feigned-5-k4", "feigned-5-n1", "feigned-5-n2"]);
+    expectInStep(scenario, ["n1", "n2"]);
+    expectInStep(scenario, ["n5", "n6"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "harold", finalIndex)).toEqual({ x: 430, y: 120 });
+    expect(posAtPhase(scenario, "h1", finalIndex)).toEqual({ x: 270, y: 130 });
+    expect(posAtPhase(scenario, "k4", finalIndex)).toEqual({ x: 510, y: 156 });
+    expect(rectangleMetric(scenario, "n1", "f2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "n2", "f3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "n5", "f4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "n6", "f5", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "k2", "h4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "k3", "h5", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "k4", "h3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "h1", finalIndex)).not.toEqual(posAtPhase(scenario, "h1", 5));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 18 });
+  });
+});
+
+describe("battle flow contract: Oblique Order (Minimal)", () => {
+  const scenario = makeObliqueOrderMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The demonstration fixes the enemy right", "The weighted wing marches by the flank beyond the weak end", "The echelon rolls up the line from the left", "The rolled-up line collapses"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "f", 1)).toEqual({ x: 830, y: 216 });
+    expect(posAtPhase(scenario, "e1", 2)).toEqual({ x: 150, y: 300 });
+    expect(rectangleMetric(scenario, "e1", "L1", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "e2", "L2", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["obliquemin-3-e1", "obliquemin-3-e2", "obliquemin-3-e3"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "L1", finalIndex)).toEqual({ x: 190, y: 100 });
+    expect(posAtPhase(scenario, "e2", finalIndex)).toEqual({ x: 350, y: 136 });
+    expect(rectangleMetric(scenario, "e1", "L1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "e2", "L2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "e3", "L3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "L1", finalIndex)).not.toEqual(posAtPhase(scenario, "L1", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 7 });
+  });
+});
+
+describe("battle flow contract: Oblique Order (Anchor)", () => {
+  const scenario = makeObliqueOrderAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The demonstration fixes the Austrian right", "The columns pass beyond the Austrian left", "The reinforced wing rolls up the Austrian left", "The roll-up continues along the line", "The line is rolled up and the army breaks"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "fi1", 1)).toEqual({ x: 830, y: 246 });
+    expect(posAtPhase(scenario, "o1", 2)).toEqual({ x: 198, y: 330 });
+    expect(rectangleMetric(scenario, "fi1", "a9", 3).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "fi2", "a10", 3).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 3, ["oblique-3-o1", "oblique-3-o2", "oblique-3-z1", "oblique-3-z2"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "charles", finalIndex)).toEqual({ x: 430, y: 40 });
+    expect(posAtPhase(scenario, "a1", finalIndex)).toEqual({ x: 110, y: 90 });
+    expect(posAtPhase(scenario, "o1", finalIndex)).toEqual({ x: 110, y: 126 });
+    expect(rectangleMetric(scenario, "fi1", "a9", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "fi2", "a10", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "o1", "a1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "o2", "a2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "z1", "a1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "z2", "a4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "a1", finalIndex)).not.toEqual(posAtPhase(scenario, "a1", 3));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 24 });
+  });
+});
+
+describe("battle flow contract: Ambush (Minimal)", () => {
+  const scenario = makeAmbushMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The unscreened column marches deep into the corridor", "The hidden blocks strike the flank and the corridor is sealed", "The column collapses in the corridor"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "col1", 1)).toEqual({ x: 510, y: 240 });
+    expect(posAtPhase(scenario, "col3", 1)).toEqual({ x: 510, y: 400 });
+    expect(rectangleMetric(scenario, "h1", "col1", 2).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "h2", "col2", 2).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 2, ["ambushmin-2-h1", "ambushmin-2-h2", "ambushmin-2-b1"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "col1", finalIndex)).toEqual({ x: 590, y: 240 });
+    expect(posAtPhase(scenario, "h1", finalIndex)).toEqual({ x: 518, y: 240 });
+    expect(rectangleMetric(scenario, "h1", "col1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "h2", "col2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "col2", finalIndex)).not.toEqual(posAtPhase(scenario, "col2", 2));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 7, openingPhaseIndex: 1 });
+  });
+});
+
+describe("battle flow contract: Ambush (Anchor)", () => {
+  const scenario = makeAmbushAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The unscreened column marches fully into the corridor", "The hillside strikes the flank and the cavalry seals the defile", "The column unable to form collapses in the defile"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "rm1", 1)).toEqual({ x: 430, y: 210 });
+    expect(posAtPhase(scenario, "flaminius", 1)).toEqual({ x: 510, y: 350 });
+    expect(rectangleMetric(scenario, "c1", "rm1", 2).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "c2", "rm2", 2).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 2, ["ambush-2-c1", "ambush-2-c2", "ambush-2-c3", "ambush-2-s1", "ambush-2-s2", "ambush-2-k1", "ambush-2-k2", "ambush-2-k3", "ambush-2-k4"]);
+    expectInStep(scenario, ["rm1", "rm2", "rm3", "rm4", "rm5", "rm6", "rm7", "rm9", "rm10"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "flaminius", finalIndex)).toEqual({ x: 590, y: 350 });
+    expect(posAtPhase(scenario, "rm1", finalIndex)).toEqual({ x: 510, y: 210 });
+    expect(posAtPhase(scenario, "rg1", finalIndex)).toEqual({ x: 190, y: 30 });
+    expect(rectangleMetric(scenario, "c1", "rm1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c2", "rm2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "c3", "rm3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "s1", "rm4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "s2", "rm5", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "k3", "rm1", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "rg1", finalIndex)).not.toEqual(posAtPhase(scenario, "rg1", 2));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 24 });
+  });
+});
+
+describe("battle flow contract: Fire Attack (Minimal)", () => {
+  const scenario = makeFireAttackMinimal();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The fire squadron closes under the feigned surrender", "Fire strikes the mass and disorder spreads through it", "The follow-up assault rides in and the mass collapses"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "h1", 1)).toEqual({ x: 470, y: 360 });
+    expect(posAtPhase(scenario, "f1", 1)).toEqual({ x: 470, y: 200 });
+    expect(rectangleMetric(scenario, "h1", "f3", 2).gap).toBeCloseTo(8, 6);
+    expect(rectangleMetric(scenario, "h2", "f4", 2).gap).toBeCloseTo(8, 6);
+    expectStrokeDominance(scenario, 2, ["firemin-2-h1", "firemin-2-h2"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "f1", finalIndex)).toEqual({ x: 340, y: 130 });
+    expect(posAtPhase(scenario, "m2", finalIndex)).toEqual({ x: 588, y: 206 });
+    expect(rectangleMetric(scenario, "h1", "f3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "h2", "f4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m1", "f3", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m2", "f2", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "f1", finalIndex)).not.toEqual(posAtPhase(scenario, "f1", 2));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 6 });
+  });
+});
+
+describe("battle flow contract: Fire Attack (Anchor)", () => {
+  const scenario = makeFireAttackAnchor();
+  const finalIndex = scenario.phases.length - 1;
+
+  it("shows the four beats as visible phases", () => {
+    expect(scenario.phases.map(function (phase) { return phase.name; })).toEqual(["Deployment", "The Huang Gai squadron feigns surrender and closes", "The fireships strike and the fire spreads through the fleet", "The follow-up assault hits the disordered fleet and the enemy retreats"]);
+  });
+
+  it("pins the opening and the amplified decisive stroke", () => {
+    expect(posAtPhase(scenario, "h1", 1)).toEqual({ x: 750, y: 360 });
+    expect(posAtPhase(scenario, "g2", 1)).toEqual({ x: 870, y: 245 });
+    expect(rectangleMetric(scenario, "h1", "f8", 2).gap).toBeCloseTo(12, 6);
+    expect(rectangleMetric(scenario, "h2", "f4", 2).gap).toBeCloseTo(12, 6);
+    expectStrokeDominance(scenario, 2, ["fire-2-h1", "fire-2-h2"]);
+    expectInStep(scenario, ["f1", "f2", "f3"]);
+  });
+
+  it("pins the recorded victory end state", () => {
+    expect(posAtPhase(scenario, "cao", finalIndex)).toEqual({ x: 430, y: 30 });
+    expect(posAtPhase(scenario, "f1", finalIndex)).toEqual({ x: 210, y: 130 });
+    expect(posAtPhase(scenario, "m1", finalIndex)).toEqual({ x: 280, y: 356 });
+    expect(rectangleMetric(scenario, "h1", "f8", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "h2", "f4", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m1", "f5", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m2", "f6", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m3", "f7", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(rectangleMetric(scenario, "m4", "f8", finalIndex).gap).toBeLessThanOrEqual(13);
+    expect(posAtPhase(scenario, "g1", finalIndex)).not.toEqual(posAtPhase(scenario, "g1", 2));
+  });
+
+  it("keeps physical honesty: floors, derived arrows, and no static phase", () => {
+    expectFloors(scenario, { friendlyFloor: 2, enemyMovements: 18 });
+  });
+});
 
 describe("battle flow contract: Hammer and Anvil (Anchor)", () => {
   const scenario = makeHammerAnvilAnchor();

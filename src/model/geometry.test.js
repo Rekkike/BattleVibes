@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { W, H, UNIT_TYPES, unitPos, posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
-import { makeHammerAnvil, makeHammerAnvilMinimal, makeDoubleEnvelopment, makeBlank } from "./presets.js";
+import { makeHammerAnvil, makeHammerAnvilMinimal, makeBlank } from "./presets.js";
+import { DOCTRINES } from "../doctrines/registry.js";
 
 const PRESETS = [
-  ["hammer", makeHammerAnvil],
-  ["hammer-minimal", makeHammerAnvilMinimal],
-  ["double", makeDoubleEnvelopment],
+  ...DOCTRINES.flatMap(function (entry) {
+    return entry.versions.map(function (version) { return [version.id, version.make]; });
+  }),
   ["blank", makeBlank],
 ];
 
