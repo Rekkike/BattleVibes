@@ -60,20 +60,20 @@ export function makeHammerAnvilAnchor() {
       pi7: m(510, 190, "enemy"), pi8: m(590, 190, "enemy"),
       darius: m(510, 100, "enemy"), apple1: m(430, 100, "enemy"),
       apple2: m(590, 100, "enemy"), mar1: m(350, 100, "enemy"), mar2: m(270, 100, "enemy"),
-      ph1: m(430, 380, "maneuver", "2"), ph2: m(510, 380, "maneuver", "2"),
-      ph3: m(590, 380, "maneuver", "2"),
-      ph4: m(430, 450, "maneuver", "2"), ph5: m(510, 450, "maneuver", "2"),
-      ph6: m(590, 450, "maneuver", "2"),
-      hyp1: m(350, 380, "maneuver", "2"), hyp2: m(670, 380, "maneuver", "2"),
+      ph1: m(430, 380, "maneuver", "1"), ph2: m(510, 380, "maneuver", "1"),
+      ph3: m(590, 380, "maneuver", "1"),
+      ph4: m(430, 450, "maneuver", "1"), ph5: m(510, 450, "maneuver", "1"),
+      ph6: m(590, 450, "maneuver", "1"),
+      hyp1: m(350, 380, "maneuver", "1"), hyp2: m(670, 380, "maneuver", "1"),
       sat1: m(880, 280, "enemy"), sat2: m(830, 210, "enemy"),
-      alex: m(960, 333, "maneuver", "2"), comp: m(881, 340, "maneuver", "2"),
+      alex: m(960, 333, "maneuver", "1"), comp: m(881, 340, "maneuver", "1"),
     }),
     phase("The anvil pins and the Persian horse overextends", {
-      ph1: m(430, 334, "charge", "3"), ph2: m(510, 334, "charge", "3"),
-      ph3: m(590, 334, "charge", "3"),
-      hyp1: m(350, 334, "charge", "3"), hyp2: m(670, 334, "charge", "3"),
-      ph4: m(430, 394, "charge", "3"), ph5: m(510, 394, "charge", "3"),
-      ph6: m(590, 394, "charge", "3"),
+      ph1: m(430, 334, "charge", "2"), ph2: m(510, 334, "charge", "2"),
+      ph3: m(590, 334, "charge", "2"),
+      hyp1: m(350, 334, "charge", "2"), hyp2: m(670, 334, "charge", "2"),
+      ph4: m(430, 394, "charge", "2"), ph5: m(510, 394, "charge", "2"),
+      ph6: m(590, 394, "charge", "2"),
       pi1: m(350, 298, "enemy"), pi2: m(430, 298, "enemy"),
       pi3: m(510, 298, "enemy"), pi4: m(590, 298, "enemy"),
       pi5: m(350, 250, "enemy"), pi6: m(430, 250, "enemy"),
@@ -81,10 +81,10 @@ export function makeHammerAnvilAnchor() {
       sat1: m(950, 190, "enemy"), sat2: m(920, 120, "enemy"),
     }),
     phase("The wedge drives through the gap", {
-      comp: m(701, 150, "maneuver", "4"), alex: m(780, 143, "maneuver", "4"),
+      comp: m(701, 150, "maneuver", "3"), alex: m(780, 143, "maneuver", "3"),
     }),
     phase("The wedge strikes the center", {
-      comp: m(511, 215, "charge", "5"), alex: m(590, 208, "charge", "5"),
+      comp: m(511, 215, "charge", "4"), alex: m(590, 208, "charge", "4"),
     }),
     phase("The center collapses and Darius flees", {
       pi1: m(350, 168, "enemy"), pi2: m(430, 168, "enemy"),
@@ -95,7 +95,7 @@ export function makeHammerAnvilAnchor() {
       apple2: m(590, 30, "enemy"), mar1: m(350, 30, "enemy"), mar2: m(270, 30, "enemy"),
       bact1: m(110, 120, "enemy"), bact2: m(190, 120, "enemy"),
       sat1: m(950, 90, "enemy"), sat2: m(920, 40, "enemy"),
-      comp: m(511, 85, "charge", "6"), alex: m(590, 78, "charge", "6"),
+      comp: m(511, 85, "charge", "5"), alex: m(590, 78, "charge", "5"),
     }),
   ]);
 }
@@ -116,16 +116,16 @@ export function makeHammerAnvilMinimal() {
       foe: m(510, 334, "enemy"),
     }),
     phase("The anvil pins", {
-      anvil: m(510, 370, "maneuver", "3"), hammer: m(120, 240, "maneuver", "3"),
+      anvil: m(510, 370, "maneuver", "2"), hammer: m(120, 240, "maneuver", "2"),
     }),
     phase("The hammer sweeps wide", {
-      hammer: m(510, 190, "maneuver", "4"),
+      hammer: m(510, 190, "maneuver", "3"),
     }),
     phase("The hammer charges home", {
-      hammer: m(510, 299, "charge", "5"),
+      hammer: m(510, 299, "charge", "4"),
     }),
     phase("The enemy breaks and flees", {
-      foe: m(250, 90, "enemy"), hammer: m(250, 55, "charge", "6"),
+      foe: m(250, 90, "enemy"), hammer: m(250, 55, "charge", "5"),
     }),
   ]);
 }

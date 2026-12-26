@@ -295,30 +295,48 @@ export function DoctrineLibrary({ onLoad, onExport, exporting = false }) {
   return (
     <section data-doctrine-library className={card + " flex flex-col gap-2"}>
       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctrine library</label>
-      <p className="text-[11px] leading-snug text-slate-500">Load an animated example or export it directly.</p>
+      <p className="text-[11px] leading-snug text-slate-500">Load an animated example or export it directly. Each doctrine presents its versions.</p>
       <div className="flex flex-col gap-2">
         {doctrines.map(function (entry) {
           return (
             <div key={entry.id} className="flex flex-col gap-1 border border-slate-200 rounded-md p-2">
               <span className="text-xs font-medium">{entry.name}</span>
               <span className="text-[11px] leading-snug text-slate-500">{entry.description}</span>
-              <div className="flex gap-1.5">
-                <button
-                  data-doctrine-load={entry.id}
-                  onClick={function () { onLoad(entry); }}
-                  className={btn}
-                >
-                  Load doctrine
-                </button>
-                <button
-                  data-doctrine-export={entry.id}
-                  onClick={function () { onExport(entry); }}
-                  disabled={exporting}
-                  className={btnPrimary}
-                >
-                  Export GIF
-                </button>
-              </div>
+              {entry.versions.map(function (version) {
+                return (
+                  <div
+                    key={version.id}
+                    data-doctrine-version={version.id}
+                    data-legacy={version.legacy ? "true" : "false"}
+                    className="flex flex-col gap-1 border-t border-slate-100 pt-1"
+                  >
+                    <span className="text-[11px] font-medium text-slate-600">{version.label}: {version.name}</span>
+                    <span className="text-[11px] leading-snug text-slate-500">{version.description}</span>
+                    {version.legacy && (
+                      <span data-legacy-marking className="text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                        Legacy version. This scenario is unchanged.
+                      </span>
+                    )}
+                    <div className="flex gap-1.5">
+                      <button
+                        data-doctrine-load={version.id}
+                        onClick={function () { onLoad(version); }}
+                        className={btn}
+                      >
+                        Load doctrine
+                      </button>
+                      <button
+                        data-doctrine-export={version.id}
+                        onClick={function () { onExport(version); }}
+                        disabled={exporting}
+                        className={btnPrimary}
+                      >
+                        Export GIF
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })}
