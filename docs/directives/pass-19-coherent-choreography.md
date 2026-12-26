@@ -54,6 +54,14 @@ Scope (implement exactly this, nothing more):
 
 6. Version ritual and suites. Update SPECIFICATION.md: the current version line to v3.8.0, exactly one appended changelog row; change nothing else in the body. This pass executes the seventh one-time re-baselining of the layout pins and the choreography suites (authorized by the user's corrective decision of 2026-12-26): the geometry, engagement, protected-lane, placement, and new coherence suites are re-authored to the new waypoints, with before-and-after test counts disclosed per suite in the gate report. The GIF encoder, its specification suite, and everything listed in item 3 are untouched.
 
+7. Per-doctrine self-review and retouch loop (binding, added by user amendment of 2026-12-26). After authoring each doctrine's new choreography, and before starting the next doctrine, the builder must:
+
+   a. Render the doctrine's complete animation from the current branch state through the real drawScene path, at minimum the doctrine's final frame at full resolution and a phase-sequence strip of its phases.
+   b. Inspect the render against two references: the dictated staging of item 2 (the formations, the stations, the stroke, the final frame named for that doctrine), and the question this whole pass serves: does this properly showcase the doctrine, the tactic, and the maneuver, so a viewer can understand it and copy it?
+   c. If the answer is no, for any reason the inspection can name (a front that is not visible, a stroke that does not dominate, a formation that has dissolved, units that read as scattered, a phase that is unclear), retouch that doctrine's waypoints, staging, and arrows until the answer is yes, within item 1, item 4, and the clearance valve.
+
+   A doctrine is not complete when its tests are green; a doctrine is complete when its rendered animation shows the tactic. Only then is the doctrine's WIP checkpoint pushed, and the checkpoint message states that the doctrine was rendered and reviewed. The end-of-pass sheets of item 5(d) are then the final confirmation from the finished branch, not the first inspection. The gate report records, per doctrine, the review log: what the inspection found, what was retouched, and why.
+
 Clearance valve: adjustments of at most 30 coordinate units to clear interpolated collisions are permitted, each disclosed in the gate report; larger adjustments or any contract-breaking fix is a stop condition.
 
 Stop conditions (stop and report; never silently shrink):
@@ -61,6 +69,7 @@ Stop conditions (stop and report; never silently shrink):
 - If a coherence rule cannot be met with the frozen roster (a body cannot march in step, a line cannot hold its row within the stated bounds), stop and name the doctrine and the rule; do not cut blocks and do not change rosters.
 - If the engagement contract cannot hold for a dictated decisive stroke, stop and report the pair.
 - If a staging requirement conflicts with the historical record as the builder can source it, stop and ask; the controller amends.
+- If a doctrine cannot be made to properly showcase its tactic after honest retouch, stop and report the doctrine and what the render shows; do not merge a doctrine that fails its own review.
 - On any scope ambiguity, stop and ask.
 
 Out of scope: any roster, id, name, type, count, or unit-geometry change; marker or threshold changes; palette changes; GIF encoder or specification changes; battlefield resize; new doctrines; interface changes; any movement from the controller's guide PDF renderings (standing prohibition); unit block rotation (parked for a future pass).
@@ -69,7 +78,7 @@ Working discipline:
 
 - Branch: vibe/coherent-choreography-v3800 from main (session suffix appended per builder discipline).
 - Close condition: CI green on the branch with all tests passing and the production build green; the checkpoint rule of directive-list execution rule 6 binds throughout.
-- Gate report as the merge pull request body before merging: what was built; the per-doctrine staging as executed with the complete waypoint and arrow appendix; the coherence verification per rule with the measured values; the rear-bound and lateral-cap exceptions with sources; the visual evidence with the Drive folder link; every delegated choice, omission, and deviation with its reason; the before-and-after test counts; and the self-grade against these close conditions.
+- Gate report as the merge pull request body before merging: what was built; the per-doctrine staging as executed with the complete waypoint and arrow appendix; the coherence verification per rule with the measured values; the rear-bound and lateral-cap exceptions with sources; the per-doctrine review log of item 7 (what each inspection found, what was retouched, and why); the visual evidence with the Drive folder link; every delegated choice, omission, and deviation with its reason; the before-and-after test counts; and the self-grade against these close conditions.
 - Merge: one squash commit directly above main, message "Coherent choreography: formation-body strokes, station holding, and the formation coherence gate v3.8.0 (squash of the coherent choreography pass)".
 - After merging, report the merge SHA and stop; the controller audits at source.
 
