@@ -38,7 +38,6 @@ describe("two-sided active engagements", () => {
         const enemyUnitCount = scenario.units.filter(function (unit) { return unit.side === "enemy"; }).length;
         const friendlyFloor = Math.min(2, friendlyUnitCount);
         const enemyFloor = Math.min(1, enemyUnitCount);
-        expect(scenario.units.length).toBeLessThan(12);
         expect(scenario.phases.length).toBeGreaterThanOrEqual(3);
         for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
           const phase = scenario.phases[phaseIndex];
@@ -46,11 +45,7 @@ describe("two-sided active engagements", () => {
           const friendlyIds = ids.filter(function (id) { return sides[id] === "own"; });
           const enemyIds = ids.filter(function (id) { return sides[id] === "enemy"; });
           expect(friendlyIds.length, phase.name + " friendly floor").toBeGreaterThanOrEqual(friendlyFloor);
-          if (doctrine.name === "Fire Attack" && phaseIndex === scenario.phases.length - 1) {
-            expect(enemyIds, phase.name + " disclosed final-phase relaxation").toHaveLength(0);
-          } else {
-            expect(enemyIds.length, phase.name + " enemy floor").toBeGreaterThanOrEqual(enemyFloor);
-          }
+          expect(enemyIds.length, phase.name + " enemy floor").toBeGreaterThanOrEqual(enemyFloor);
           for (const id of ids) {
             expect(phase.units[id], phase.name + " new waypoint for " + id).not.toEqual(posAtPhase(scenario, id, phaseIndex - 1));
           }

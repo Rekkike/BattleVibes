@@ -1,5 +1,6 @@
 import { W, H, COL, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
 import { unitTypeFor } from "./model/genericCards.js";
+import { engagedPairs, ENGAGED_DISC_RADIUS, ENGAGED_SWORD_HALF } from "./model/engagement.js";
 import { drawMapBackground } from "./maps/draw.js";
 
 // Scenario drawing on a 2D canvas context.
@@ -181,6 +182,28 @@ function drawNameplate(ctx, name, x0, y0, w, h, dark) {
   ctx.fillText(name, x0 + w / 2, plateY + plateHeight / 2 + 0.5, maxTextWidth);
 }
 
+export function drawEngagementMarker(ctx, x, y) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, ENGAGED_DISC_RADIUS, 0, Math.PI * 2);
+  ctx.fillStyle = COL.white;
+  ctx.fill();
+  ctx.strokeStyle = COL.ink;
+  ctx.lineWidth = 0.75;
+  ctx.stroke();
+  const h = ENGAGED_SWORD_HALF / Math.SQRT2;
+  ctx.strokeStyle = COL.ink;
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - h, y - h);
+  ctx.lineTo(x + h, y + h);
+  ctx.moveTo(x - h, y + h);
+  ctx.lineTo(x + h, y - h);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawUnit(ctx, u, x, y) {
   const t = unitTypeFor(u.type);
   const w = t.w;
@@ -243,6 +266,14 @@ export function drawScene(ctx, sc, f, opts) {
   ctx.font = "12px " + ATLAS_FONT;
   ctx.fillStyle = COL.ink;
   ctx.fillText("Phase " + (dp + 1) + (ph && ph.name ? " \u00b7 " + ph.name : ""), 12, 40);
+  for (let i = 0; i < sc.units.length; i++) {
+    const u = sc.units[i];
+    const p = unitPos(sc, u.id, f);
+    drawUnit(ctx, u, p.x, p.y);
+  }
+  for (const pair of engagedPairs(sc, f)) {
+    drawEngagementMarker(ctx, pair.x, pair.y);
+  }
   for (let p = 0; p < n; p++) {
     const g = arrowGrowth(f, p);
     if (g <= 0) continue;
@@ -251,11 +282,6 @@ export function drawScene(ctx, sc, f, opts) {
       const geo = arrowGeom(arrows[i], sc, f);
       drawArrow(ctx, geo, arrows[i].style, g, arrows[i].label);
     }
-  }
-  for (let i = 0; i < sc.units.length; i++) {
-    const u = sc.units[i];
-    const p = unitPos(sc, u.id, f);
-    drawUnit(ctx, u, p.x, p.y);
   }
   if (opts.editor) {
     const cp = Math.max(0, Math.min(n - 1, opts.curPhase || 0));

@@ -69,146 +69,133 @@ function expectCommitment(scenario, pairs, unpairedEnemyIds) {
 const CASES = [
   {
     name: "Hammer and Anvil",
-    lane: "single rear approach",
-    contactPairs: [["bi", "ri"], ["cl", "ri"]],
+    lane: "phalanx fix and Companion rear wedge",
+    contactPairs: [["ph1", "pi1"], ["ph2", "pi2"], ["ph3", "pi3"], ["hyp2", "pi4"], ["comp", "pi8"]],
+    unpairedEnemyIds: ["pi5", "pi6", "pi7", "darius", "apple1", "apple2", "bact1", "bact2", "sat1", "sat2", "mar1", "mar2"],
     verify: function (scenario) {
-      expect(scenario.units.map(function (unit) { return unit.id; })).toEqual(["bi", "cl", "ri"]);
-      expectOutsideRectangle(scenario, [2, 3, 4], ["ri"], { minX: 80, maxX: 540, minY: 50, maxY: 180 });
-      expect(positions(scenario, "cl").map(function (point) { return point.x; })).toEqual([180, 180, 140, 300, 510]);
-      expect(posAtPhase(scenario, "cl", 2)).toEqual({ x: 140, y: 240 });
-      expect(posAtPhase(scenario, "cl", 3)).toEqual({ x: 300, y: 110 });
-      expect(finalPosition(scenario, "cl")).toEqual({ x: 510, y: 320 });
-      expect(finalPosition(scenario, "bi")).toEqual({ x: 510, y: 390 });
-      expect(finalPosition(scenario, "ri")).toEqual({ x: 510, y: 360 });
-      expect(finalPosition(scenario, "cl").y).toBeLessThan(finalPosition(scenario, "ri").y - 14);
+      expect(scenario.units).toHaveLength(32);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["bact1", "bact2", "sat1", "sat2"], { minX: 300, maxX: 700, minY: 40, maxY: 460 });
+      expectOutsideRectangle(scenario, [1, 2, 3], ["comp"], { minX: 638, maxX: 702, minY: 126, maxY: 224 });
+      expect(positions(scenario, "comp").map(function (point) { return point.y; })).toEqual([470, 470, 160, 60, 103]);
+      expect(finalPosition(scenario, "comp")).toEqual({ x: 670, y: 103 });
+      expect(finalPosition(scenario, "alex")).toEqual({ x: 750, y: 180 });
+      expect(finalPosition(scenario, "ph1")).toEqual({ x: 430, y: 246 });
+      expect(finalPosition(scenario, "pi1")).toEqual({ x: 430, y: 210 });
+      expect(finalPosition(scenario, "pi8")).toEqual({ x: 670, y: 140 });
     },
   },
   {
     name: "Double Envelopment",
-    lane: "outer wings and rear reserve",
-    contactPairs: [["c", "ec"], ["lw", "el"], ["rw", "er"], ["lc", "ec"]],
+    lane: "crescent yield and heavy horse rear seal",
+    contactPairs: [["c1", "r1"], ["c2", "r2"], ["c3", "r3"], ["c4", "r4"], ["c5", "r5"], ["h1", "r6"], ["h2", "r7"]],
+    unpairedEnemyIds: ["r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 40, maxX: 180, minY: 40, maxY: 320 });
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 840, maxX: 980, minY: 40, maxY: 320 });
-      expect(positions(scenario, "c").map(function (point) { return point.y; })).toEqual([290, 250, 300, 340, 380]);
-      expect(posAtPhase(scenario, "lc", 1)).toEqual({ x: 120, y: 250 });
-      expect(posAtPhase(scenario, "lc", 2)).toEqual({ x: 250, y: 100 });
-      expect(posAtPhase(scenario, "lc", 3)).toEqual({ x: 250, y: 100 });
-      expect(finalPosition(scenario, "lw")).toEqual({ x: 322, y: 350 });
-      expect(finalPosition(scenario, "rw")).toEqual({ x: 698, y: 350 });
-      expect(finalPosition(scenario, "lc")).toEqual({ x: 510, y: 310 });
-      expect(finalPosition(scenario, "c")).toEqual({ x: 510, y: 380 });
+      expect(scenario.units).toHaveLength(28);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["r6", "r7", "r8", "r9", "r10"], { minX: 300, maxX: 720, minY: 340, maxY: 460 });
+      expectOutsideRectangle(scenario, [1, 2, 3], ["h1", "h2"], { minX: 160, maxX: 300, minY: 180, maxY: 240 });
+      expect(positions(scenario, "c3").map(function (point) { return point.y; })).toEqual([365, 365, 395, 395, 395]);
+      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 330, 90, 120, 283]);
+      expect(finalPosition(scenario, "h1")).toEqual({ x: 350, y: 283 });
+      expect(finalPosition(scenario, "h2")).toEqual({ x: 430, y: 283 });
+      expect(finalPosition(scenario, "r6")).toEqual({ x: 350, y: 320 });
+      expect(finalPosition(scenario, "c1")).toEqual({ x: 350, y: 400 });
     },
   },
   {
     name: "Reserve Countercharge",
-    lane: "reserve passing lane",
-    contactPairs: [["own-inf", "enemy-inf"], ["reserve", "enemy-right"]],
+    lane: "line fix and Bayreuth flank countercharge",
+    contactPairs: [["l1", "a1"], ["l2", "a2"], ["l3", "a3"], ["l4", "a4"], ["l5", "a5"], ["l6", "a6"], ["l7", "a7"], ["l8", "a8"], ["d1", "a8"], ["d2", "sx1"]],
+    unpairedEnemyIds: ["charles", "sx2", "wh1", "wh2", "wh3", "wh4"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [2, 3], ids, { minX: 520, maxX: 640, minY: 280, maxY: 380 });
-      expect(posAtPhase(scenario, "own-inf", 2)).toEqual({ x: 510, y: 330 });
-      expect(posAtPhase(scenario, "reserve", 1)).toEqual({ x: 600, y: 470 });
-      expect(posAtPhase(scenario, "reserve", 2)).toEqual({ x: 900, y: 260 });
-      expect(finalPosition(scenario, "own-inf")).toEqual({ x: 510, y: 360 });
-      expect(finalPosition(scenario, "reserve")).toEqual({ x: 778, y: 280 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 710, y: 280 });
+      expect(scenario.units).toHaveLength(30);
+      expectOutsideRectangle(scenario, [1, 2, 3], ["wh1", "wh2"], { minX: 240, maxX: 860, minY: 180, maxY: 400 });
+      expect(positions(scenario, "d1").map(function (point) { return point.x; })).toEqual([590, 990, 990, 902]);
+      expect(finalPosition(scenario, "d1")).toEqual({ x: 902, y: 210 });
+      expect(finalPosition(scenario, "d2")).toEqual({ x: 838, y: 310 });
+      expect(finalPosition(scenario, "l1")).toEqual({ x: 270, y: 246 });
+      expect(finalPosition(scenario, "a8")).toEqual({ x: 830, y: 210 });
+      expect(finalPosition(scenario, "sx1")).toEqual({ x: 910, y: 310 });
     },
   },
   {
     name: "Crescent Wing",
-    lane: "concave closing bow",
-    contactPairs: [["center", "enemy-center"], ["left", "enemy-left"], ["right", "enemy-right"]],
+    lane: "concave bend and closing wings",
+    contactPairs: [["b2", "m1"], ["b3", "m2"], ["b4", "m3"], ["b5", "m4"], ["w1", "e2"], ["w4", "e4"]],
+    unpairedEnemyIds: ["m5", "m6", "m7", "m8", "consuls", "e1", "e3"],
     verify: function (scenario) {
-      for (const id of enemyIds(scenario)) {
-        for (const point of positions(scenario, id)) {
-          expect(point.x).toBeGreaterThan(330);
-          expect(point.x).toBeLessThan(690);
-        }
-      }
-      expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([280, 240, 290, 350]);
-      expect(posAtPhase(scenario, "center", 0).y).toBeLessThan(posAtPhase(scenario, "left", 0).y);
-      expect(finalPosition(scenario, "center").y).toBeGreaterThan(finalPosition(scenario, "left").y);
-      expect(finalPosition(scenario, "center")).toEqual({ x: 510, y: 350 });
-      expect(finalPosition(scenario, "left")).toEqual({ x: 322, y: 320 });
-      expect(finalPosition(scenario, "right")).toEqual({ x: 698, y: 320 });
+      expect(scenario.units).toHaveLength(26);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["e1", "e2", "e3", "e4"], { minX: 300, maxX: 720, minY: 300, maxY: 460 });
+      expect(positions(scenario, "b3").map(function (point) { return point.y; })).toEqual([365, 365, 425, 425, 425]);
+      expect(finalPosition(scenario, "b3")).toEqual({ x: 510, y: 425 });
+      expect(finalPosition(scenario, "b1")).toEqual({ x: 350, y: 400 });
+      expect(finalPosition(scenario, "w1")).toEqual({ x: 122, y: 210 });
+      expect(finalPosition(scenario, "w4")).toEqual({ x: 898, y: 210 });
+      expect(finalPosition(scenario, "e2")).toEqual({ x: 190, y: 210 });
+      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b1").y);
+      expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b5").y);
     },
   },
   {
     name: "Feigned Retreat",
-    lane: "single feint and converging pursuits",
-    contactPairs: [["center", "enemy-left"], ["center", "enemy-right"], ["left", "enemy-left"], ["right", "enemy-right"]],
+    lane: "feigned flight and the turn upon the pursuers",
+    contactPairs: [["n3", "h2"], ["n4", "h3"], ["n5", "h4"], ["n6", "h5"], ["n1", "f3"], ["n2", "h1"]],
+    unpairedEnemyIds: ["h6", "f1", "f2", "f4", "f5", "f6", "harold"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [3, 4], ids, { minX: 240, maxX: 360, minY: 360, maxY: 440 });
-      expectOutsideRectangle(scenario, [3, 4], ids, { minX: 660, maxX: 780, minY: 360, maxY: 440 });
-      expect(positions(scenario, "center").map(function (point) { return point.y; })).toEqual([340, 440, 480, 450, 480]);
-      expect(positions(scenario, "cavalry").map(function (point) { return point.y; })).toEqual([300, 390, 430, 480, 510]);
-      expect(positions(scenario, "enemy-left").map(function (point) { return point.y; })).toEqual([160, 280, 380, 420, 450]);
-      expect(positions(scenario, "enemy-right").map(function (point) { return point.y; })).toEqual([160, 280, 380, 420, 450]);
-      expect(posAtPhase(scenario, "right", 3)).toEqual({ x: 650, y: 430 });
-      expect(finalPosition(scenario, "left")).toEqual({ x: 400, y: 450 });
-      expect(finalPosition(scenario, "right")).toEqual({ x: 620, y: 450 });
-      expect(finalPosition(scenario, "cavalry")).toEqual({ x: 560, y: 510 });
+      expect(scenario.units).toHaveLength(27);
+      expectOutsideRectangle(scenario, [2, 3, 4], ["f1", "f2", "f4", "f5", "f6", "h6"], { minX: 240, maxX: 400, minY: 300, maxY: 460 });
+      expect(positions(scenario, "n1").map(function (point) { return point.y; })).toEqual([420, 330, 430, 346, 346]);
+      expect(positions(scenario, "f3").map(function (point) { return point.y; })).toEqual([210, 210, 310, 310, 310]);
+      expect(finalPosition(scenario, "n1")).toEqual({ x: 270, y: 346 });
+      expect(finalPosition(scenario, "n2")).toEqual({ x: 350, y: 376 });
+      expect(finalPosition(scenario, "n3")).toEqual({ x: 430, y: 276 });
+      expect(finalPosition(scenario, "k1")).toEqual({ x: 110, y: 330 });
     },
   },
   {
     name: "Oblique Order",
-    lane: "refused flank and rolling contact",
-    contactPairs: [["refused", "enemy-left"], ["lead", "enemy-right"]],
-    unpairedEnemyIds: ["enemy-center"],
+    lane: "refused feint and the oblique roll-up",
+    contactPairs: [["fi1", "a9"], ["fi2", "a10"], ["o1", "a1"]],
+    unpairedEnemyIds: ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
     verify: function (scenario) {
-      expect(positions(scenario, "refused").map(function (point) { return point.y; })).toEqual([350, 340, 370, 400, 430]);
-      for (const point of positions(scenario, "enemy-left")) {
-        expect(point.x).toBe(330);
-      }
-      expect(positions(scenario, "lead").map(function (point) { return point.x; })).toEqual([780, 780, 758, 688, 642]);
-      expect(positions(scenario, "support").map(function (point) { return point.y; })).toEqual([430, 340, 290, 300, 330]);
-      expect(finalPosition(scenario, "lead")).toEqual({ x: 642, y: 300 });
-      expect(finalPosition(scenario, "support")).toEqual({ x: 710, y: 330 });
-      expect(finalPosition(scenario, "enemy-center")).toEqual({ x: 510, y: 300 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 574, y: 300 });
-      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-center", 0).x)).toBe(180);
-      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-center").x)).toBe(64);
-      expect(finalPosition(scenario, "enemy-right").y).toBe(finalPosition(scenario, "enemy-center").y);
+      expect(scenario.units).toHaveLength(32);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["a1", "a2", "a3"], { minX: 0, maxX: 160, minY: 240, maxY: 520 });
+      expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
+      expect(finalPosition(scenario, "o1")).toEqual({ x: 116, y: 210 });
+      expect(finalPosition(scenario, "fi1")).toEqual({ x: 830, y: 246 });
+      expect(finalPosition(scenario, "r2")).toEqual({ x: 830, y: 140 });
+      expect(finalPosition(scenario, "a1")).toEqual({ x: 190, y: 210 });
     },
   },
   {
     name: "Ambush",
-    lane: "column kill zone and sealed rear",
-    contactPairs: [["forward", "enemy-lead"], ["hidden-left", "enemy-lead"], ["hidden-right", "enemy-lead"], ["blocker", "enemy-rear"]],
+    lane: "hillside flank charges and the defile seal",
+    contactPairs: [["c3", "rm2"], ["c2", "rm3"], ["c4", "rm7"], ["c5", "rm8"], ["k1", "flaminius"]],
+    unpairedEnemyIds: ["rm1", "rm4", "rm5", "rm6", "rm9", "rm10", "rg1", "rg2"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 120, maxX: 300, minY: 300, maxY: 450 });
-      expectOutsideRectangle(scenario, [1, 2, 3], ids, { minX: 720, maxX: 900, minY: 300, maxY: 450 });
-      for (const id of ids) {
-        expect(positions(scenario, id).every(function (point) { return point.x === 510; })).toBe(true);
-      }
-      expect(positions(scenario, "enemy-lead").map(function (point) { return point.y; })).toEqual([180, 240, 300, 340]);
-      expect(positions(scenario, "enemy-rear").map(function (point) { return point.y; })).toEqual([100, 180, 240, 290]);
-      expect(finalPosition(scenario, "forward")).toEqual({ x: 510, y: 370 });
-      expect(finalPosition(scenario, "hidden-left")).toEqual({ x: 442, y: 340 });
-      expect(finalPosition(scenario, "hidden-right")).toEqual({ x: 578, y: 340 });
-      expect(finalPosition(scenario, "blocker")).toEqual({ x: 510, y: 252 });
+      expect(scenario.units).toHaveLength(26);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["rg1", "rg2"], { minX: 240, maxX: 760, minY: 240, maxY: 520 });
+      expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
+      expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
+      expect(finalPosition(scenario, "c3")).toEqual({ x: 356, y: 250 });
+      expect(finalPosition(scenario, "k1")).toEqual({ x: 510, y: 447 });
+      expect(finalPosition(scenario, "flaminius")).toEqual({ x: 510, y: 490 });
+      expect(finalPosition(scenario, "rm2")).toEqual({ x: 430, y: 250 });
     },
   },
   {
     name: "Fire Attack",
-    lane: "fire corridor and immediate follow-up",
-    contactPairs: [["main-center", "enemy-left"], ["main-center", "enemy-right"], ["exploit", "enemy-left"], ["fire-wing", "enemy-right"]],
+    lane: "fireship strike and the follow-up into the burning fleet",
+    contactPairs: [["h1", "f6"], ["h2", "f5"], ["m1", "f7"], ["m2", "f8"]],
+    unpairedEnemyIds: ["f1", "f2", "f3", "f4", "g1", "g2", "b1", "b2", "cao"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [1, 2], ids, { minX: 680, maxX: 900, minY: 180, maxY: 320 });
-      expect(positions(scenario, "fire-wing").map(function (point) { return point.x; })).toEqual([850, 760, 618]);
-      expect(positions(scenario, "main-center").map(function (point) { return point.y; })).toEqual([430, 340, 260]);
-      expect(finalPosition(scenario, "fire-wing")).toEqual({ x: 618, y: 230 });
-      expect(finalPosition(scenario, "main-center")).toEqual({ x: 510, y: 260 });
-      expect(finalPosition(scenario, "exploit")).toEqual({ x: 402, y: 230 });
-      expect(finalPosition(scenario, "enemy-left")).toEqual({ x: 470, y: 230 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 550, y: 230 });
-      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-left", 0).x)).toBe(100);
-      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-left").x)).toBe(80);
+      expect(scenario.units).toHaveLength(22);
+      expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
+      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+      expect(finalPosition(scenario, "h1")).toEqual({ x: 430, y: 315 });
+      expect(finalPosition(scenario, "f6")).toEqual({ x: 430, y: 280 });
+      expect(finalPosition(scenario, "m1")).toEqual({ x: 510, y: 316 });
+      expect(finalPosition(scenario, "f7")).toEqual({ x: 510, y: 280 });
+      expect(finalPosition(scenario, "cao")).toEqual({ x: 510, y: 70 });
     },
   },
 ];
