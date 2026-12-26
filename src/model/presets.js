@@ -1,1 +1,1 @@
-export { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./deepScenarios.js";
+export { makeHammerAnvil, makeHammerAnvilMinimal, makeDoubleEnvelopment, makeBlank } from "./deepScenarios.js";

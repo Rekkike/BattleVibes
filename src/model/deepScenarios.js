@@ -74,6 +74,34 @@ export function makeHammerAnvil() {
   ]);
 }
 
+export function makeHammerAnvilMinimal() {
+  return buildDeepScenario("Hammer and Anvil (Minimal)", [
+    u("anvil", "Anvil foot", "infantry", "own"),
+    u("hammer", "Hammer horse", "cavalry", "own"),
+    u("foe", "Enemy foot", "infantry", "enemy"),
+  ], "minimal", [
+    phase("Deployment", {
+      anvil: p(510, 410), hammer: p(200, 480),
+      foe: p(510, 130),
+    }),
+    phase("The enemy advances", {
+      foe: m(510, 334, "enemy"),
+    }),
+    phase("The anvil pins", {
+      anvil: m(510, 370, "maneuver", "3"), hammer: m(120, 240, "maneuver", "3"),
+    }),
+    phase("The hammer sweeps wide", {
+      hammer: m(510, 190, "maneuver", "4"),
+    }),
+    phase("The hammer charges home", {
+      hammer: m(510, 299, "charge", "5"),
+    }),
+    phase("The enemy breaks and flees", {
+      foe: m(250, 90, "enemy"), hammer: m(250, 55, "charge", "6"),
+    }),
+  ]);
+}
+
 export function makeDoubleEnvelopment() {
   return buildDeepScenario("Double Envelopment", [
     u("c1", "Gallic foot", "infantry", "own"),
