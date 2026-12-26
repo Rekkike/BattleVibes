@@ -36,12 +36,12 @@ const EXPECTED = {
     maneuvers: 7,
   },
   "Double Envelopment": {
-    units: 7,
-    roster: ["c", "lw", "rw", "lc", "el", "ec", "er"],
-    digest: "66046942e588f1f5eeadf6ae090d4ac1c06da7a93ae973126a0e17588d449a06",
-    phases: ["Deployment", "Clash of centers", "Controlled yield", "Wings wheel inward", "Seal the rear"],
-    arrows: 23,
-    maneuvers: 2,
+    units: 28,
+    roster: ["c1", "c2", "c3", "c4", "c5", "c6", "af1", "af2", "h1", "h2", "n1", "hannibal", "sling", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "consuls", "rc1", "rc2", "rc3", "rc4"],
+    digest: "019ee48451bb2700e4e0fcf2a52b1e27de83f55239393caf65d025da648eb506",
+    phases: ["Deployment", "The legions press the crescent", "The crescent yields", "The horse crosses the rear", "The pocket sealed"],
+    arrows: 36,
+    maneuvers: 8,
   },
   "Reserve Countercharge": {
     units: 4,
@@ -178,14 +178,16 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "pi8", 4)).toEqual({ x: 670, y: 140 });
   });
 
-  it("yields the center while the wings and single cavalry close the pocket", () => {
+  it("yields the crescent center in lockstep while the heavy horse seals the rear", () => {
     const scenario = makeDoubleEnvelopment();
-    expect(posAtPhase(scenario, "c", 4)).toEqual({ x: 510, y: 380 });
-    expect(posAtPhase(scenario, "lc", 2)).toEqual({ x: 250, y: 100 });
-    expect(posAtPhase(scenario, "lc", 3)).toEqual({ x: 250, y: 100 });
-    expect(posAtPhase(scenario, "lc", 4)).toEqual({ x: 510, y: 310 });
-    expect(posAtPhase(scenario, "lw", 4)).toEqual({ x: 322, y: 350 });
-    expect(posAtPhase(scenario, "rw", 4)).toEqual({ x: 698, y: 350 });
+    expect(posAtPhase(scenario, "c3", 1)).toEqual({ x: 510, y: 365 });
+    expect(posAtPhase(scenario, "c3", 2)).toEqual({ x: 510, y: 395 });
+    expect(posAtPhase(scenario, "r3", 2)).toEqual({ x: 510, y: 359 });
+    expect(posAtPhase(scenario, "c2", 3)).toEqual({ x: 430, y: 405 });
+    expect(posAtPhase(scenario, "h1", 3)).toEqual({ x: 350, y: 120 });
+    expect(posAtPhase(scenario, "h1", 4)).toEqual({ x: 350, y: 283 });
+    expect(posAtPhase(scenario, "h2", 4)).toEqual({ x: 430, y: 283 });
+    expect(posAtPhase(scenario, "r6", 4)).toEqual({ x: 350, y: 320 });
   });
 
   it("rides the reserve through the outer lane before its countercharge", () => {
