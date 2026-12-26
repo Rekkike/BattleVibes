@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { makeHammerAnvil, makeDoubleEnvelopment, makeBlank } from "./presets.js";
+import { DOCTRINES } from "../doctrines/registry.js";
 import { createCustomMap, defaultTerrainShape, addTerrainShape, restyleTerrainShape } from "./customMap.js";
 import { serializeScenario, parseScenario } from "./scenarioJson.js";
 import { CURRENT_BATTLEFIELD, LEGACY_BATTLEFIELD } from "./scenario.js";
@@ -72,6 +73,19 @@ describe("scenario JSON with an authored map", () => {
       expect(loaded).toEqual(scenario);
       expect(Object.prototype.hasOwnProperty.call(loaded, "customMap")).toBe(false);
       expect(Object.prototype.hasOwnProperty.call(loaded, "battlefield")).toBe(false);
+    });
+  }
+
+  for (const version of DOCTRINES.flatMap(function (entry) { return entry.versions; })) {
+    it("round-trips the delivered version " + version.id + " through save and load", () => {
+      const scenario = version.make();
+      const loaded = parseScenario(serializeScenario(scenario));
+      expect(loaded).toEqual(scenario);
+      if (scenario.customMap) {
+        expect(loaded.customMap.shapes).toEqual(scenario.customMap.shapes);
+      } else {
+        expect(Object.prototype.hasOwnProperty.call(loaded, "customMap")).toBe(false);
+      }
     });
   }
 

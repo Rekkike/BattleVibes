@@ -41,22 +41,18 @@ describe("doctrine library panel", () => {
     }
   });
 
-  it("marks the seven legacy versions clearly and leaves the pilot versions unmarked", () => {
+  it("marks no version as legacy now that every doctrine carries two battle-flow versions", () => {
     const markup = renderToStaticMarkup(React.createElement(DoctrineLibrary, {
       onLoad: function () {},
       onExport: function () {},
     }));
     const legacyVersions = ALL_VERSIONS.filter(function (version) { return version.legacy; });
-    const pilotVersions = ALL_VERSIONS.filter(function (version) { return !version.legacy; });
-    expect(legacyVersions).toHaveLength(7);
-    expect(pilotVersions.map(function (version) { return version.id; })).toEqual([
-      "hammer-anvil-minimal",
-      "hammer-anvil-anchor",
-    ]);
-    expect(markup.match(/data-legacy-marking/g)).toHaveLength(7);
-    expect(markup.match(/data-legacy="true"/g)).toHaveLength(7);
-    expect(markup.match(/data-legacy="false"/g)).toHaveLength(2);
-    expect(markup).toContain("Legacy version. This scenario is unchanged.");
+    expect(ALL_VERSIONS).toHaveLength(16);
+    expect(legacyVersions).toHaveLength(0);
+    expect(markup.match(/data-legacy-marking/g)).toBeNull();
+    expect(markup.match(/data-legacy="true"/g)).toBeNull();
+    expect(markup.match(/data-legacy="false"/g)).toHaveLength(16);
+    expect(markup).not.toContain("Legacy version. This scenario is unchanged.");
   });
 
   it("does not load on render or direct export, and loads only from the load action", () => {

@@ -94,14 +94,22 @@ function surfaceGap(scenario, aId, bId, f) {
 }
 
 const FINAL_PAIRS = {
-  "Hammer and Anvil": ["alex/pi8", "comp/pi7"],
-  "Double Envelopment": ["c1/r1", "c2/r2", "c3/r3", "c4/r4", "c5/r5", "h1/r6", "h2/r7", "af1/r1", "af2/r5"],
-  "Reserve Countercharge": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l6/a6", "l7/a7", "l8/a8", "d1/sx1", "d2/sx2", "lw1/wh1", "lw2/wh2"],
-  "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/m1", "w2/m5", "w3/m8", "w4/m4"],
-  "Feigned Retreat": ["n3/h1", "n4/h2", "n1/f2", "n2/f3", "n5/f4", "n6/f5", "k4/h3", "k2/h4", "k3/h5", "k1/f1"],
-  "Oblique Order": ["fi1/a9", "fi2/a10", "o1/a1", "o2/a1"],
-  Ambush: ["c1/rm1", "c2/rm2", "c3/rm3", "s1/rm4", "c4/rm6", "c5/rm7", "c6/rm8", "s2/rm9", "k2/rm1", "k4/rm6"],
-  "Fire Attack": ["h1/f6", "h2/f5", "m1/f7", "m2/f8"],
+  "hammer-anvil-minimal": ["hammer/foe"],
+  "hammer-anvil-anchor": ["alex/pi8", "comp/pi7"],
+  "double-envelopment-minimal": ["wl/e", "wr/e"],
+  "double-envelopment-anchor": ["c2/r2", "c3/r3", "c4/r4", "af1/r6", "af2/r10", "h1/r7", "h2/r10", "n1/rc3", "n1/rc4"],
+  "reserve-countercharge-minimal": ["d/e"],
+  "reserve-countercharge-anchor": ["l1/a1", "l2/a2", "l3/a3", "l4/a4", "l5/a5", "l7/a7", "rw1/wh4", "rw2/wh3", "d1/a8", "d2/a7"],
+  "crescent-wing-minimal": ["c1/e", "c3/e", "c5/e"],
+  "crescent-wing-anchor": ["b2/m1", "b3/m2", "b3/m3", "b4/m4", "af1/m1", "af2/m4", "w1/e2", "w2/e1", "w3/e3", "w4/e4"],
+  "feigned-retreat-minimal": ["w/e1", "c/e2", "r/e3"],
+  "feigned-retreat-anchor": ["n1/f2", "n2/f3", "n5/f4", "n6/f5", "k2/h4", "k3/h5", "k4/h3"],
+  "oblique-order-minimal": ["e1/L1", "e2/L2", "e3/L3"],
+  "oblique-order-anchor": ["fi1/a9", "fi2/a10", "o1/a1", "o2/a2", "z1/a1", "z2/a4"],
+  "ambush-minimal": ["h1/col1", "h2/col2"],
+  "ambush-anchor": ["c1/rm1", "c2/rm2", "c3/rm3", "s1/rm4", "s2/rm5", "k3/rm1"],
+  "fire-attack-minimal": ["h1/f3", "h2/f4", "m1/f3", "m2/f2"],
+  "fire-attack-anchor": ["h1/f8", "h2/f4", "m1/f5", "m2/f6", "m3/f7", "m4/f8"],
 };
 
 function expectMarkerContract(scenario, expectedPairs, label) {
@@ -211,13 +219,9 @@ describe("crossed swords engagement marker", () => {
     expect(Math.max.apply(null, strokes)).toBeGreaterThan(arcIndex);
   });
 
-  for (const doctrine of DOCTRINES) {
-    it("marks exactly the contracted pairs and clears every nameplate for " + doctrine.name, () => {
-      expectMarkerContract(doctrine.make(), FINAL_PAIRS[doctrine.name], doctrine.name);
+  for (const version of DOCTRINES.flatMap(function (entry) { return entry.versions; })) {
+    it("marks exactly the contracted pairs and clears every nameplate for " + version.id, () => {
+      expectMarkerContract(version.make(), FINAL_PAIRS[version.id], version.id);
     });
   }
-
-  it("marks exactly the contracted pairs and clears every nameplate for Hammer and Anvil (Minimal)", () => {
-    expectMarkerContract(makeHammerAnvilMinimal(), ["hammer/foe"], "Hammer and Anvil (Minimal)");
-  });
 });

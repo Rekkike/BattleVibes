@@ -3,7 +3,6 @@ import { DOCTRINES } from "../doctrines/registry.js";
 import { drawArrow, drawUnit } from "../draw.js";
 import { COL, posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
-import { makeHammerAnvilMinimal } from "./deepScenarios.js";
 
 function recordingContext() {
   const log = [];
@@ -43,14 +42,22 @@ const LONGEST_NAMES = {
 };
 
 const DECISIVE_UNITS = {
-  "Hammer and Anvil": ["comp", "alex"],
-  "Double Envelopment": ["h1", "h2"],
-  "Reserve Countercharge": ["d1", "d2"],
-  "Crescent Wing": ["b2", "b3", "b4", "b6", "w1", "w4"],
-  "Feigned Retreat": ["n1", "n2"],
-  "Oblique Order": ["o1", "o2"],
-  Ambush: ["k1"],
-  "Fire Attack": ["h1", "h2", "m1", "m2"],
+  "hammer-anvil-minimal": ["hammer"],
+  "hammer-anvil-anchor": ["comp", "alex"],
+  "double-envelopment-minimal": ["wl", "wr"],
+  "double-envelopment-anchor": ["h1", "h2"],
+  "reserve-countercharge-minimal": ["d"],
+  "reserve-countercharge-anchor": ["d1", "d2"],
+  "crescent-wing-minimal": ["c1", "c5"],
+  "crescent-wing-anchor": ["b1", "b5", "af1", "w1"],
+  "feigned-retreat-minimal": ["w", "c", "r"],
+  "feigned-retreat-anchor": ["n1", "n2", "k4"],
+  "oblique-order-minimal": ["e1", "e2", "e3"],
+  "oblique-order-anchor": ["o1", "z1", "fi1"],
+  "ambush-minimal": ["h1", "h2", "b1"],
+  "ambush-anchor": ["c1", "s1", "k1"],
+  "fire-attack-minimal": ["h1", "h2", "m1", "m2"],
+  "fire-attack-anchor": ["h1", "h2", "m1", "m4"],
 };
 
 function arrowsForUnit(scenario, id) {
@@ -104,10 +111,10 @@ describe("pass 18 legibility gate", () => {
     expect(log).toContainEqual(["fillText", "4", 150, 100.5]);
   });
 
-  for (const doctrine of DOCTRINES) {
-    it("keeps a numbered charge or maneuver arrow on every decisive-stroke unit for " + doctrine.name, () => {
-      const scenario = doctrine.make();
-      const ids = DECISIVE_UNITS[doctrine.name];
+  for (const version of DOCTRINES.flatMap(function (entry) { return entry.versions; })) {
+    it("keeps a numbered charge or maneuver arrow on every decisive-stroke unit for " + version.id, () => {
+      const scenario = version.make();
+      const ids = DECISIVE_UNITS[version.id];
       expect(ids).toBeDefined();
       for (const id of ids) {
         const arrows = arrowsForUnit(scenario, id);
@@ -118,13 +125,4 @@ describe("pass 18 legibility gate", () => {
       }
     });
   }
-
-  it("keeps a numbered charge or maneuver arrow on the decisive-stroke unit for Hammer and Anvil (Minimal)", () => {
-    const scenario = makeHammerAnvilMinimal();
-    const arrows = arrowsForUnit(scenario, "hammer");
-    const stroke = arrows.filter(function (arrow) {
-      return (arrow.style === "charge" || arrow.style === "maneuver") && /^\d+$/.test(String(arrow.label));
-    });
-    expect(stroke.length, "hammer has no numbered charge or maneuver arrow").toBeGreaterThanOrEqual(1);
-  });
 });
