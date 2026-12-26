@@ -54,10 +54,10 @@ const EXPECTED = {
   "Crescent Wing": {
     units: 26,
     roster: ["b1", "b2", "b3", "b4", "b5", "b6", "af1", "af2", "w1", "w2", "w3", "w4", "hannibal", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "consuls", "e1", "e2", "e3", "e4"],
-    digest: "5c87ab3f6aaabea4c7c32db00095465208561b4e78c9df4b7c23c4b0a1cce683",
+    digest: "21bee66a3e1ab12f7dbb607dd20d02bd1ecf46d90dfde0a18ebff355b632560f",
     phases: ["Deployment", "The convex bow receives the charge", "The center bends", "The wings wheel inward", "The bow closes"],
-    arrows: 29,
-    maneuvers: 10,
+    arrows: 39,
+    maneuvers: 11,
   },
   "Feigned Retreat": {
     units: 27,
@@ -206,15 +206,18 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "wh1", 3)).toEqual({ x: 110, y: 416 });
   });
 
-  it("bends the convex center concave while the wings close on the Roman horse", () => {
+  it("bends the convex center concave while the wings close on the Roman flanks as bodies", () => {
     const scenario = makeCrescentWing();
     expect(posAtPhase(scenario, "b3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(scenario, "b3", 2)).toEqual({ x: 510, y: 425 });
     expect(posAtPhase(scenario, "m2", 2)).toEqual({ x: 510, y: 389 });
     expect(posAtPhase(scenario, "b1", 4)).toEqual({ x: 350, y: 400 });
     expect(posAtPhase(scenario, "b3", 4).y).toBeGreaterThan(posAtPhase(scenario, "b1", 4).y);
-    expect(posAtPhase(scenario, "w1", 4)).toEqual({ x: 122, y: 210 });
-    expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 898, y: 210 });
+    expect(posAtPhase(scenario, "w1", 4)).toEqual({ x: 362, y: 360 });
+    expect(posAtPhase(scenario, "w2", 4)).toEqual({ x: 362, y: 280 });
+    expect(posAtPhase(scenario, "w3", 4)).toEqual({ x: 738, y: 280 });
+    expect(posAtPhase(scenario, "w4", 4)).toEqual({ x: 738, y: 360 });
+    expect(posAtPhase(scenario, "m5", 4)).toEqual({ x: 430, y: 280 });
   });
 
   it("feigns the Breton flight, draws the pursuit, and turns upon it", () => {

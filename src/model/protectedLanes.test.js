@@ -125,18 +125,21 @@ const CASES = [
   },
   {
     name: "Crescent Wing",
-    lane: "concave bend and closing wings",
-    contactPairs: [["b2", "m1"], ["b3", "m2"], ["b4", "m3"], ["b5", "m4"], ["w1", "e2"], ["w4", "e4"]],
-    unpairedEnemyIds: ["m5", "m6", "m7", "m8", "consuls", "e1", "e3"],
+    lane: "concave bend and wings closing on the Roman flanks",
+    contactPairs: [["b2", "m1"], ["b3", "m2"], ["b4", "m3"], ["b5", "m4"], ["w1", "m1"], ["w2", "m5"], ["w3", "m8"], ["w4", "m4"]],
+    unpairedEnemyIds: ["m6", "m7", "consuls", "e1", "e2", "e3", "e4"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(26);
       expectOutsideRectangle(scenario, [1, 2, 3, 4], ["e1", "e2", "e3", "e4"], { minX: 300, maxX: 720, minY: 300, maxY: 460 });
       expect(positions(scenario, "b3").map(function (point) { return point.y; })).toEqual([365, 365, 425, 425, 425]);
+      expect(positions(scenario, "m5").map(function (point) { return point.y; })).toEqual([140, 180, 230, 280, 280]);
       expect(finalPosition(scenario, "b3")).toEqual({ x: 510, y: 425 });
       expect(finalPosition(scenario, "b1")).toEqual({ x: 350, y: 400 });
-      expect(finalPosition(scenario, "w1")).toEqual({ x: 122, y: 210 });
-      expect(finalPosition(scenario, "w4")).toEqual({ x: 898, y: 210 });
-      expect(finalPosition(scenario, "e2")).toEqual({ x: 190, y: 210 });
+      expect(finalPosition(scenario, "w1")).toEqual({ x: 362, y: 360 });
+      expect(finalPosition(scenario, "w2")).toEqual({ x: 362, y: 280 });
+      expect(finalPosition(scenario, "w3")).toEqual({ x: 738, y: 280 });
+      expect(finalPosition(scenario, "w4")).toEqual({ x: 738, y: 360 });
+      expect(finalPosition(scenario, "m5")).toEqual({ x: 430, y: 280 });
       expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b1").y);
       expect(finalPosition(scenario, "b3").y).toBeGreaterThan(finalPosition(scenario, "b5").y);
     },

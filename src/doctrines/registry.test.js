@@ -104,9 +104,9 @@ describe("single doctrine library", () => {
     ]);
     expect(posAtPhase(crescent, "b3", 0)).toEqual({ x: 510, y: 365 });
     expect(posAtPhase(crescent, "b3", 2)).toEqual({ x: 510, y: 425 });
-    expect(posAtPhase(crescent, "w1", 3)).toEqual({ x: 42, y: 210 });
-    expect(posAtPhase(crescent, "w1", 4)).toEqual({ x: 122, y: 210 });
-    expect(posAtPhase(crescent, "w4", 4)).toEqual({ x: 898, y: 210 });
+    expect(posAtPhase(crescent, "w1", 3)).toEqual({ x: 300, y: 360 });
+    expect(posAtPhase(crescent, "w1", 4)).toEqual({ x: 362, y: 360 });
+    expect(posAtPhase(crescent, "w4", 4)).toEqual({ x: 738, y: 360 });
     expect(makeReserveCountercharge()).not.toBe(reserve);
     expect(makeCrescentWing()).not.toBe(crescent);
   });

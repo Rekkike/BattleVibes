@@ -246,23 +246,26 @@ export function makeCrescentWing() {
     }),
     phase("The convex bow receives the charge", {
       m1: m(430, 339, "enemy"), m2: m(510, 329, "enemy"), m3: m(590, 339, "enemy"), m4: m(670, 364, "enemy"),
+      m5: m(430, 180, "enemy"), m6: m(510, 180, "enemy"), m7: m(590, 180, "enemy"), m8: m(670, 180, "enemy"),
       w1: m(110, 390, "maneuver", "1"), w2: m(190, 390, "maneuver", "1"),
       w3: m(830, 390, "maneuver", "1"), w4: m(910, 390, "maneuver", "1"),
     }),
     phase("The center bends", {
-      b2: m(430, 415, "maneuver", "2"), m1: m(430, 379, "enemy"),
-      b3: m(510, 425, "maneuver", "2"), m2: m(510, 389, "enemy"),
-      b4: m(590, 415, "maneuver", "2"), m3: m(590, 379, "enemy"),
-      b6: m(510, 495, "maneuver", "2"),
+      b2: m(430, 415, "maneuver", "2"), b3: m(510, 425, "maneuver", "2"),
+      b4: m(590, 415, "maneuver", "2"), b6: m(510, 495, "maneuver", "2"),
+      m1: m(430, 379, "enemy"), m2: m(510, 389, "enemy"), m3: m(590, 379, "enemy"),
+      m5: m(430, 230, "enemy"), m6: m(510, 230, "enemy"), m7: m(590, 230, "enemy"), m8: m(670, 230, "enemy"),
+      w1: m(190, 330, "maneuver", "2"), w2: m(260, 300, "maneuver", "2"),
+      w3: m(760, 300, "maneuver", "2"), w4: m(830, 330, "maneuver", "2"),
     }),
     phase("The wings wheel inward", {
-      w1: m(42, 210, "maneuver", "3"), w2: m(150, 330, "maneuver", "3"),
-      w3: m(870, 330, "maneuver", "3"), w4: m(978, 210, "maneuver", "3"),
-      m5: m(430, 180, "enemy"), m6: m(510, 180, "enemy"), m7: m(590, 180, "enemy"), m8: m(670, 180, "enemy"),
+      w1: m(300, 360, "maneuver", "3"), w2: m(300, 280, "maneuver", "3"),
+      w3: m(800, 280, "maneuver", "3"), w4: m(800, 360, "maneuver", "3"),
+      m5: m(430, 280, "enemy"), m6: m(510, 280, "enemy"), m7: m(590, 280, "enemy"), m8: m(670, 280, "enemy"),
     }),
     phase("The bow closes", {
-      w1: m(122, 210, "charge", "4"), w4: m(898, 210, "charge", "4"),
-      m5: m(430, 220, "enemy"), m6: m(510, 220, "enemy"), m7: m(590, 220, "enemy"), m8: m(670, 220, "enemy"),
+      w1: m(362, 360, "charge", "4"), w2: m(362, 280, "charge", "4"),
+      w3: m(738, 280, "charge", "4"), w4: m(738, 360, "charge", "4"),
     }),
   ]);
 }
