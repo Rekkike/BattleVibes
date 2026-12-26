@@ -68,12 +68,12 @@ const EXPECTED = {
     maneuvers: 6,
   },
   "Oblique Order": {
-    units: 6,
-    roster: ["lead", "support", "refused", "enemy-left", "enemy-center", "enemy-right"],
-    digest: "415c08cf877adff003318753fb43029b7047e03b4950de55a300a33dd9734473",
-    phases: ["Deployment", "Echelon advance", "Oblique strike", "Roll in detail", "Fold complete"],
-    arrows: 24,
-    maneuvers: 4,
+    units: 32,
+    roster: ["fi1", "fi2", "fh1", "fh2", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "frederick", "z1", "z2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
+    digest: "282335c3e21f5f39741a0ea64e6f8edb7fc0f8500d0cccceb1983c6ba897c50f",
+    phases: ["Deployment", "The feint fixes the right", "The oblique march", "The mass forms on the flank", "The roll-up"],
+    arrows: 20,
+    maneuvers: 9,
   },
   Ambush: {
     units: 6,
@@ -222,14 +222,13 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 110, y: 330 });
   });
 
-  it("yields the refused flank while the weighted wing rolls up the line", () => {
+  it("refuses the flank with the feint while the oblique mass rolls up the line end", () => {
     const scenario = makeObliqueOrder();
-    expect(positions(scenario, "refused").map(function (point) { return point.y; })).toEqual([350, 340, 370, 400, 430]);
-    expect(positions(scenario, "refused").every(function (point) { return point.x === 330; })).toBe(true);
-    expect(posAtPhase(scenario, "lead", 4)).toEqual({ x: 642, y: 300 });
-    expect(posAtPhase(scenario, "enemy-center", 4)).toEqual({ x: 510, y: 300 });
-    expect(posAtPhase(scenario, "enemy-right", 4)).toEqual({ x: 574, y: 300 });
-    expect(Math.abs(posAtPhase(scenario, "enemy-right", 4).x - posAtPhase(scenario, "enemy-center", 4).x)).toBe(64);
+    expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
+    expect(posAtPhase(scenario, "fi1", 4)).toEqual({ x: 830, y: 246 });
+    expect(posAtPhase(scenario, "r2", 4)).toEqual({ x: 830, y: 140 });
+    expect(posAtPhase(scenario, "o1", 4)).toEqual({ x: 116, y: 210 });
+    expect(posAtPhase(scenario, "a1", 4)).toEqual({ x: 190, y: 210 });
   });
 
   it("closes both concealed flanks and seals the column rear in Ambush", () => {

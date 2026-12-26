@@ -153,23 +153,17 @@ const CASES = [
   },
   {
     name: "Oblique Order",
-    lane: "refused flank and rolling contact",
-    contactPairs: [["refused", "enemy-left"], ["lead", "enemy-right"]],
-    unpairedEnemyIds: ["enemy-center"],
+    lane: "refused feint and the oblique roll-up",
+    contactPairs: [["fi1", "a9"], ["fi2", "a10"], ["o1", "a1"]],
+    unpairedEnemyIds: ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
     verify: function (scenario) {
-      expect(positions(scenario, "refused").map(function (point) { return point.y; })).toEqual([350, 340, 370, 400, 430]);
-      for (const point of positions(scenario, "enemy-left")) {
-        expect(point.x).toBe(330);
-      }
-      expect(positions(scenario, "lead").map(function (point) { return point.x; })).toEqual([780, 780, 758, 688, 642]);
-      expect(positions(scenario, "support").map(function (point) { return point.y; })).toEqual([430, 340, 290, 300, 330]);
-      expect(finalPosition(scenario, "lead")).toEqual({ x: 642, y: 300 });
-      expect(finalPosition(scenario, "support")).toEqual({ x: 710, y: 330 });
-      expect(finalPosition(scenario, "enemy-center")).toEqual({ x: 510, y: 300 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 574, y: 300 });
-      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-center", 0).x)).toBe(180);
-      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-center").x)).toBe(64);
-      expect(finalPosition(scenario, "enemy-right").y).toBe(finalPosition(scenario, "enemy-center").y);
+      expect(scenario.units).toHaveLength(32);
+      expectOutsideRectangle(scenario, [1, 2, 3, 4], ["a1", "a2", "a3"], { minX: 0, maxX: 160, minY: 240, maxY: 520 });
+      expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
+      expect(finalPosition(scenario, "o1")).toEqual({ x: 116, y: 210 });
+      expect(finalPosition(scenario, "fi1")).toEqual({ x: 830, y: 246 });
+      expect(finalPosition(scenario, "r2")).toEqual({ x: 830, y: 140 });
+      expect(finalPosition(scenario, "a1")).toEqual({ x: 190, y: 210 });
     },
   },
   {

@@ -77,20 +77,17 @@ const CONTRACTS = {
     lateral: { kind: "none" },
   },
   "Oblique Order": {
-    strikePhase: 3,
-    strikeName: "Oblique strike",
+    strikePhase: 5,
+    strikeName: "The roll-up",
     pairs: [
-      { own: "refused", enemy: "enemy-left", type: "frontal", establishPhase: 2, gap: 2 },
-      { own: "lead", enemy: "enemy-right", type: "flank", establishPhase: 3, gap: 4 },
+      { own: "fi1", enemy: "a9", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "fi2", enemy: "a10", type: "frontal", establishPhase: 2, gap: 8 },
+      { own: "o1", enemy: "a1", type: "flank", establishPhase: 5, gap: 10 },
     ],
-    fromStrike: [
-      {
-        pair: ["enemy-left", "enemy-center"],
-        gaps: [136.5283853270081, 136.5283853270081, 136.5283853270081],
-      },
-      { pair: ["enemy-center", "enemy-right"], gaps: [116, 46, 0] },
-    ],
-    lateral: { kind: "fold", pairs: [["enemy-right", "lead"]], fromPhase: 3 },
+    lateral: {
+      kind: "convergence",
+      pairs: [["r1", "fi1"], ["r2", "fi1"]],
+    },
   },
   "Ambush": {
     strikePhase: 4,
