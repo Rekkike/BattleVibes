@@ -183,17 +183,17 @@ const CASES = [
   {
     name: "Ambush",
     lane: "hillside flank charges and the defile seal",
-    contactPairs: [["c3", "rm2"], ["c2", "rm3"], ["c4", "rm7"], ["c5", "rm8"], ["k1", "flaminius"]],
-    unpairedEnemyIds: ["rm1", "rm4", "rm5", "rm6", "rm9", "rm10", "rg1", "rg2"],
+    contactPairs: [["c1", "rm1"], ["c2", "rm2"], ["c3", "rm3"], ["s1", "rm4"], ["c4", "rm6"], ["c5", "rm7"], ["c6", "rm8"], ["s2", "rm9"], ["k2", "rm1"], ["k4", "rm6"]],
+    unpairedEnemyIds: ["rm5", "rm10", "flaminius", "rg1", "rg2"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(26);
       expectOutsideRectangle(scenario, [1, 2, 3, 4], ["rg1", "rg2"], { minX: 240, maxX: 760, minY: 240, maxY: 520 });
-      expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
-      expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
-      expect(finalPosition(scenario, "c3")).toEqual({ x: 356, y: 250 });
-      expect(finalPosition(scenario, "k1")).toEqual({ x: 510, y: 447 });
-      expect(finalPosition(scenario, "flaminius")).toEqual({ x: 510, y: 490 });
-      expect(finalPosition(scenario, "rm2")).toEqual({ x: 430, y: 250 });
+      expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 130, 170, 170, 170]);
+      expect(positions(scenario, "c1").map(function (point) { return point.x; })).toEqual([110, 110, 110, 358, 358]);
+      expect(finalPosition(scenario, "c1")).toEqual({ x: 358, y: 170 });
+      expect(finalPosition(scenario, "k2")).toEqual({ x: 430, y: 135 });
+      expect(finalPosition(scenario, "rm1")).toEqual({ x: 430, y: 170 });
+      expect(finalPosition(scenario, "rg1")).toEqual({ x: 270, y: 90 });
     },
   },
   {

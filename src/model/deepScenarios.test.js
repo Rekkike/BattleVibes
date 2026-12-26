@@ -78,10 +78,10 @@ const EXPECTED = {
   Ambush: {
     units: 26,
     roster: ["c1", "c2", "c3", "c4", "c5", "c6", "s1", "s2", "k1", "k2", "k3", "k4", "hannibal", "rm1", "rm2", "rm3", "rm4", "rm5", "rm6", "rm7", "rm8", "rm9", "rm10", "flaminius", "rg1", "rg2"],
-    digest: "b7316d177a1508158b69a35d56cf9d196be4387e9ddcf77ad82463b9f80d1695",
-    phases: ["Deployment", "The column enters the defile", "The hillside line closes", "The trap springs", "The box closes"],
-    arrows: 52,
-    maneuvers: 3,
+    digest: "16bda70ef769586bfb950a12e10ac2b0cd2d0108e9b89bf90039c2976fcb5452",
+    phases: ["Deployment", "The column enters the defile", "The column fills the corridor", "The trap springs", "The box closes"],
+    arrows: 42,
+    maneuvers: 0,
   },
   "Fire Attack": {
     units: 22,
@@ -242,14 +242,14 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "z1", 4)).toEqual({ x: 48, y: 367 });
   });
 
-  it("closes the hillside flanks and seals the defile behind the column", () => {
+  it("springs the trap on the marching column and seals the defile behind its rear", () => {
     const scenario = makeAmbush();
-    expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 120, 150, 180, 180]);
-    expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 400, 430, 460, 490]);
-    expect(posAtPhase(scenario, "c3", 4)).toEqual({ x: 356, y: 250 });
-    expect(posAtPhase(scenario, "c2", 4)).toEqual({ x: 356, y: 320 });
-    expect(posAtPhase(scenario, "k1", 4)).toEqual({ x: 510, y: 447 });
-    expect(posAtPhase(scenario, "flaminius", 4)).toEqual({ x: 510, y: 490 });
+    expect(positions(scenario, "rm1").map(function (point) { return point.y; })).toEqual([90, 130, 170, 170, 170]);
+    expect(positions(scenario, "rm5").map(function (point) { return point.y; })).toEqual([370, 410, 450, 450, 450]);
+    expect(positions(scenario, "c1").map(function (point) { return point.x; })).toEqual([110, 110, 110, 358, 358]);
+    expect(posAtPhase(scenario, "k2", 4)).toEqual({ x: 430, y: 135 });
+    expect(posAtPhase(scenario, "s2", 4)).toEqual({ x: 662, y: 380 });
+    expect(posAtPhase(scenario, "rg1", 4)).toEqual({ x: 270, y: 90 });
   });
 
   it("lands the fireship strike and follows up into the burning fleet", () => {

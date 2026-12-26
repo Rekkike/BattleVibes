@@ -99,7 +99,7 @@ const FINAL_PAIRS = {
   "Crescent Wing": ["b2/m1", "b3/m2", "b4/m3", "b5/m4", "w1/m1", "w2/m5", "w3/m8", "w4/m4"],
   "Feigned Retreat": ["n3/h1", "n4/h2", "n1/f2", "n2/f3", "n5/f4", "n6/f5", "k4/h3", "k2/h4", "k3/h5", "k1/f1"],
   "Oblique Order": ["fi1/a9", "fi2/a10", "o1/a1", "o2/a1"],
-  Ambush: ["c2/rm3", "c3/rm2", "c4/rm7", "c5/rm8", "k1/flaminius"],
+  Ambush: ["c1/rm1", "c2/rm2", "c3/rm3", "s1/rm4", "c4/rm6", "c5/rm7", "c6/rm8", "s2/rm9", "k2/rm1", "k4/rm6"],
   "Fire Attack": ["h1/f6", "h2/f5", "m1/f7", "m2/f8"],
 };
 
