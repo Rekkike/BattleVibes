@@ -488,24 +488,59 @@ export function makeAmbush() {
 
 export function makeFireAttack() {
   return buildDeepScenario("Fire Attack", [
-    u("fire-wing", "Fire Assault", "cavalry", "own"),
-    u("main-center", "Main Line", "spearmen", "own"),
-    u("exploit", "Exploitation Element", "infantry", "own"),
-    u("enemy-left", "Disordered Left", "infantry", "enemy"),
-    u("enemy-right", "Disordered Right", "infantry", "enemy"),
+    u("h1", "Fireships", "cavalry", "own"),
+    u("h2", "Fireships", "cavalry", "own"),
+    u("m1", "Marines", "infantry", "own"),
+    u("m2", "Marines", "infantry", "own"),
+    u("m3", "Marines", "infantry", "own"),
+    u("m4", "Marines", "infantry", "own"),
+    u("a1", "Fire archers", "archers", "own"),
+    u("a2", "Fire archers", "archers", "own"),
+    u("zhouyu", "Zhou Yu", "general", "own"),
+    u("f1", "Cao fleet", "infantry", "enemy"),
+    u("f2", "Cao fleet", "infantry", "enemy"),
+    u("f3", "Cao fleet", "infantry", "enemy"),
+    u("f4", "Cao fleet", "infantry", "enemy"),
+    u("f5", "Cao fleet", "infantry", "enemy"),
+    u("f6", "Cao fleet", "infantry", "enemy"),
+    u("f7", "Cao fleet", "infantry", "enemy"),
+    u("f8", "Cao fleet", "infantry", "enemy"),
+    u("g1", "Guard ships", "guard", "enemy"),
+    u("g2", "Guard ships", "guard", "enemy"),
+    u("b1", "Fleet bows", "archers", "enemy"),
+    u("b2", "Fleet bows", "archers", "enemy"),
+    u("cao", "Cao Cao", "general", "enemy"),
   ], "fire", [
     phase("Deployment", {
-      "fire-wing": p(850, 430), "main-center": p(510, 430), exploit: p(350, 460),
-      "enemy-left": p(460, 190), "enemy-right": p(560, 190),
+      h1: p(270, 450), h2: p(190, 450),
+      m1: p(510, 420), m2: p(590, 420), m3: p(750, 420), m4: p(830, 420),
+      a1: p(430, 490), a2: p(590, 490),
+      zhouyu: p(510, 490),
+      f1: p(350, 210), f2: p(430, 210), f3: p(510, 210), f4: p(590, 210),
+      f5: p(350, 280), f6: p(430, 280), f7: p(510, 280), f8: p(590, 280),
+      g1: p(270, 210), g2: p(670, 210),
+      b1: p(430, 140), b2: p(510, 140),
+      cao: p(510, 70),
     }),
-    phase("Fire assault lands", {
-      "fire-wing": m(760, 300, "charge", "1"), "main-center": m(510, 340, "maneuver", "1"),
-      exploit: m(420, 380, "maneuver", "1"),
-      "enemy-left": m(470, 230, "enemy"), "enemy-right": m(550, 230, "enemy"),
+    phase("The feigned surrender", {
+      h1: m(430, 390, "maneuver", "1"), h2: m(350, 390, "maneuver", "1"),
+      g1: m(270, 240, "enemy"), g2: m(670, 240, "enemy"),
     }),
-    phase("Follow up at the height of confusion", {
-      "main-center": m(510, 260, "charge", "2"), exploit: m(402, 230, "charge", "2"),
-      "fire-wing": m(618, 230, "charge", "2"),
+    phase("The fireships strike", {
+      h1: m(430, 315, "charge", "2"), h2: m(350, 315, "charge", "2"),
+      g1: m(270, 270, "enemy"), g2: m(670, 270, "enemy"),
+    }),
+    phase("The fleet in flames", {
+      m1: m(510, 356, "maneuver", "3"), m2: m(590, 356, "maneuver", "3"),
+      m3: m(750, 350, "maneuver", "3"), m4: m(830, 350, "maneuver", "3"),
+      a1: m(430, 450, "maneuver", "3"),
+      g1: m(270, 300, "enemy"), g2: m(670, 300, "enemy"),
+    }),
+    phase("The follow-up attack", {
+      m1: m(510, 316, "charge", "4"), m2: m(590, 316, "charge", "4"),
+      m3: m(750, 280, "maneuver", "4"), m4: m(830, 280, "maneuver", "4"),
+      a2: m(590, 450, "maneuver", "4"),
+      g1: m(270, 330, "enemy"), g2: m(670, 330, "enemy"),
     }),
   ]);
 }

@@ -102,19 +102,15 @@ const CONTRACTS = {
     lateral: { kind: "none" },
   },
   "Fire Attack": {
-    strikePhase: 3,
-    strikeName: "Follow up at the height of confusion",
+    strikePhase: 5,
+    strikeName: "The follow-up attack",
     pairs: [
-      { own: "main-center", enemy: "enemy-left", type: "frontal", establishPhase: 3, gap: 2 },
-      { own: "main-center", enemy: "enemy-right", type: "frontal", establishPhase: 3, gap: 2 },
-      { own: "exploit", enemy: "enemy-left", type: "flank", establishPhase: 3, gap: 4 },
-      { own: "fire-wing", enemy: "enemy-right", type: "flank", establishPhase: 3, gap: 8 },
+      { own: "h1", enemy: "f6", type: "frontal", establishPhase: 3, gap: 8 },
+      { own: "h2", enemy: "f5", type: "frontal", establishPhase: 3, gap: 8 },
+      { own: "m1", enemy: "f7", type: "frontal", establishPhase: 5, gap: 8 },
+      { own: "m2", enemy: "f8", type: "frontal", establishPhase: 5, gap: 8 },
     ],
-    lateral: {
-      kind: "condensation",
-      enemies: ["enemy-left", "enemy-right"],
-      opposite: "main-center",
-    },
+    lateral: { kind: "none" },
   },
 };
 

@@ -84,12 +84,12 @@ const EXPECTED = {
     maneuvers: 3,
   },
   "Fire Attack": {
-    units: 5,
-    roster: ["fire-wing", "main-center", "exploit", "enemy-left", "enemy-right"],
-    digest: "655a2cfc046c3dc9f7f5e708405e9a5f550d5aa7bb5d54e34a0a55729720ec82",
-    phases: ["Deployment", "Fire assault lands", "Follow up at the height of confusion"],
-    arrows: 8,
-    maneuvers: 2,
+    units: 22,
+    roster: ["h1", "h2", "m1", "m2", "m3", "m4", "a1", "a2", "zhouyu", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "g1", "g2", "b1", "b2", "cao"],
+    digest: "c88bda30fee5825aa8dd5852fda998ddf59da25c9718b6f10daa2b11b6229e87",
+    phases: ["Deployment", "The feigned surrender", "The fireships strike", "The fleet in flames", "The follow-up attack"],
+    arrows: 22,
+    maneuvers: 8,
   },
 };
 
@@ -241,16 +241,16 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "flaminius", 4)).toEqual({ x: 510, y: 490 });
   });
 
-  it("follows the fire assault immediately into the condensed line", () => {
+  it("lands the fireship strike and follows up into the burning fleet", () => {
     const scenario = makeFireAttack();
-    expect(posAtPhase(scenario, "enemy-left", 0)).toEqual({ x: 460, y: 190 });
-    expect(posAtPhase(scenario, "enemy-left", 1)).toEqual({ x: 470, y: 230 });
-    expect(posAtPhase(scenario, "enemy-left", 2)).toEqual({ x: 470, y: 230 });
-    expect(posAtPhase(scenario, "main-center", 1)).toEqual({ x: 510, y: 340 });
-    expect(posAtPhase(scenario, "main-center", 2)).toEqual({ x: 510, y: 260 });
-    expect(posAtPhase(scenario, "exploit", 2)).toEqual({ x: 402, y: 230 });
-    expect(posAtPhase(scenario, "fire-wing", 2)).toEqual({ x: 618, y: 230 });
-    expect(posAtPhase(scenario, "enemy-right", 2)).toEqual({ x: 550, y: 230 });
+    expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+    expect(posAtPhase(scenario, "h1", 2)).toEqual({ x: 430, y: 315 });
+    expect(posAtPhase(scenario, "f6", 2)).toEqual({ x: 430, y: 280 });
+    expect(posAtPhase(scenario, "m1", 3)).toEqual({ x: 510, y: 356 });
+    expect(posAtPhase(scenario, "m1", 4)).toEqual({ x: 510, y: 316 });
+    expect(posAtPhase(scenario, "f7", 4)).toEqual({ x: 510, y: 280 });
+    expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
+    expect(posAtPhase(scenario, "cao", 4)).toEqual({ x: 510, y: 70 });
   });
 });
 

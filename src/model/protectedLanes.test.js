@@ -184,20 +184,18 @@ const CASES = [
   },
   {
     name: "Fire Attack",
-    lane: "fire corridor and immediate follow-up",
-    contactPairs: [["main-center", "enemy-left"], ["main-center", "enemy-right"], ["exploit", "enemy-left"], ["fire-wing", "enemy-right"]],
+    lane: "fireship strike and the follow-up into the burning fleet",
+    contactPairs: [["h1", "f6"], ["h2", "f5"], ["m1", "f7"], ["m2", "f8"]],
+    unpairedEnemyIds: ["f1", "f2", "f3", "f4", "g1", "g2", "b1", "b2", "cao"],
     verify: function (scenario) {
-      const ids = enemyIds(scenario);
-      expectOutsideRectangle(scenario, [1, 2], ids, { minX: 680, maxX: 900, minY: 180, maxY: 320 });
-      expect(positions(scenario, "fire-wing").map(function (point) { return point.x; })).toEqual([850, 760, 618]);
-      expect(positions(scenario, "main-center").map(function (point) { return point.y; })).toEqual([430, 340, 260]);
-      expect(finalPosition(scenario, "fire-wing")).toEqual({ x: 618, y: 230 });
-      expect(finalPosition(scenario, "main-center")).toEqual({ x: 510, y: 260 });
-      expect(finalPosition(scenario, "exploit")).toEqual({ x: 402, y: 230 });
-      expect(finalPosition(scenario, "enemy-left")).toEqual({ x: 470, y: 230 });
-      expect(finalPosition(scenario, "enemy-right")).toEqual({ x: 550, y: 230 });
-      expect(Math.abs(posAtPhase(scenario, "enemy-right", 0).x - posAtPhase(scenario, "enemy-left", 0).x)).toBe(100);
-      expect(Math.abs(finalPosition(scenario, "enemy-right").x - finalPosition(scenario, "enemy-left").x)).toBe(80);
+      expect(scenario.units).toHaveLength(22);
+      expect(positions(scenario, "g1").map(function (point) { return point.y; })).toEqual([210, 240, 270, 300, 330]);
+      expect(positions(scenario, "h1").map(function (point) { return point.y; })).toEqual([450, 390, 315, 315, 315]);
+      expect(finalPosition(scenario, "h1")).toEqual({ x: 430, y: 315 });
+      expect(finalPosition(scenario, "f6")).toEqual({ x: 430, y: 280 });
+      expect(finalPosition(scenario, "m1")).toEqual({ x: 510, y: 316 });
+      expect(finalPosition(scenario, "f7")).toEqual({ x: 510, y: 280 });
+      expect(finalPosition(scenario, "cao")).toEqual({ x: 510, y: 70 });
     },
   },
 ];
