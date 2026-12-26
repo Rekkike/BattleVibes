@@ -4,8 +4,8 @@ function phase(name, moves) {
   return { name: name, moves: moves };
 }
 
-export function makeHammerAnvil() {
-  return buildDeepScenario("Hammer and Anvil", [
+export function makeHammerAnvilAnchor() {
+  return buildDeepScenario("Hammer and Anvil (Anchor)", [
     u("ph1", "Phalanx 1", "spearmen", "own"),
     u("ph2", "Phalanx 2", "spearmen", "own"),
     u("ph3", "Phalanx 3", "spearmen", "own"),
@@ -44,7 +44,7 @@ export function makeHammerAnvil() {
       ph4: p(430, 490), ph5: p(510, 490), ph6: p(590, 490),
       hyp1: p(350, 420), hyp2: p(670, 420),
       ally1: p(350, 490), ally2: p(190, 490),
-      alex: p(990, 470), comp: p(910, 470),
+      alex: p(990, 463), comp: p(911, 470),
       thess: p(270, 390), agr: p(270, 450), gar: p(270, 510),
       pi1: p(350, 210), pi2: p(430, 210), pi3: p(510, 210), pi4: p(590, 210),
       pi5: p(350, 140), pi6: p(430, 140), pi7: p(510, 140), pi8: p(590, 140),
@@ -53,26 +53,54 @@ export function makeHammerAnvil() {
       bact1: p(110, 210), bact2: p(190, 210),
       sat1: p(800, 210), sat2: p(740, 140),
     }),
-    phase("The phalanx fixes the center", {
-      hyp1: m(350, 246, "charge", "1"), ph1: m(430, 246, "charge", "1"),
-      ph2: m(510, 246, "charge", "1"), ph3: m(590, 246, "charge", "1"),
-      hyp2: m(670, 246, "charge", "1"),
-      ph4: m(430, 316, "charge", "1"), ph5: m(510, 316, "charge", "1"), ph6: m(590, 316, "charge", "1"),
-      bact1: m(150, 330, "enemy"), bact2: m(230, 280, "enemy"),
-      sat1: m(738, 246, "enemy"), sat2: m(670, 211, "enemy"),
+    phase("The Persian line advances", {
+      pi1: m(350, 260, "enemy"), pi2: m(430, 260, "enemy"),
+      pi3: m(510, 260, "enemy"), pi4: m(590, 260, "enemy"),
+      pi5: m(350, 190, "enemy"), pi6: m(430, 190, "enemy"),
+      pi7: m(510, 190, "enemy"), pi8: m(590, 190, "enemy"),
+      darius: m(510, 100, "enemy"), apple1: m(430, 100, "enemy"),
+      apple2: m(590, 100, "enemy"), mar1: m(350, 100, "enemy"), mar2: m(270, 100, "enemy"),
+      ph1: m(430, 380, "maneuver", "2"), ph2: m(510, 380, "maneuver", "2"),
+      ph3: m(590, 380, "maneuver", "2"),
+      ph4: m(430, 450, "maneuver", "2"), ph5: m(510, 450, "maneuver", "2"),
+      ph6: m(590, 450, "maneuver", "2"),
+      hyp1: m(350, 380, "maneuver", "2"), hyp2: m(670, 380, "maneuver", "2"),
+      sat1: m(880, 280, "enemy"), sat2: m(830, 210, "enemy"),
+      alex: m(960, 333, "maneuver", "2"), comp: m(881, 340, "maneuver", "2"),
     }),
-    phase("Alexander draws the Persian left", {
-      alex: m(990, 150, "maneuver", "2"), comp: m(910, 150, "maneuver", "2"),
-      bact1: m(190, 455, "enemy"), bact2: m(270, 356, "enemy"),
+    phase("The anvil pins and the Persian horse overextends", {
+      ph1: m(430, 334, "charge", "3"), ph2: m(510, 334, "charge", "3"),
+      ph3: m(590, 334, "charge", "3"),
+      hyp1: m(350, 334, "charge", "3"), hyp2: m(670, 334, "charge", "3"),
+      ph4: m(430, 394, "charge", "3"), ph5: m(510, 394, "charge", "3"),
+      ph6: m(590, 394, "charge", "3"),
+      pi1: m(350, 298, "enemy"), pi2: m(430, 298, "enemy"),
+      pi3: m(510, 298, "enemy"), pi4: m(590, 298, "enemy"),
+      pi5: m(350, 250, "enemy"), pi6: m(430, 250, "enemy"),
+      pi7: m(510, 250, "enemy"), pi8: m(590, 250, "enemy"),
+      sat1: m(950, 190, "enemy"), sat2: m(920, 120, "enemy"),
     }),
-    phase("The wedge forms", {
-      alex: m(830, 105, "maneuver", "3"), comp: m(750, 105, "maneuver", "3"),
+    phase("The wedge drives through the gap", {
+      comp: m(701, 150, "maneuver", "4"), alex: m(780, 143, "maneuver", "4"),
     }),
-    phase("The Companion wedge charge", {
-      comp: m(590, 105, "charge", "4"), alex: m(670, 105, "charge", "4"),
+    phase("The wedge strikes the center", {
+      comp: m(511, 215, "charge", "5"), alex: m(590, 208, "charge", "5"),
+    }),
+    phase("The center collapses and Darius flees", {
+      pi1: m(350, 168, "enemy"), pi2: m(430, 168, "enemy"),
+      pi3: m(510, 168, "enemy"), pi4: m(590, 168, "enemy"),
+      pi5: m(350, 120, "enemy"), pi6: m(430, 120, "enemy"),
+      pi7: m(510, 120, "enemy"), pi8: m(590, 120, "enemy"),
+      darius: m(510, 30, "enemy"), apple1: m(430, 30, "enemy"),
+      apple2: m(590, 30, "enemy"), mar1: m(350, 30, "enemy"), mar2: m(270, 30, "enemy"),
+      bact1: m(110, 120, "enemy"), bact2: m(190, 120, "enemy"),
+      sat1: m(950, 90, "enemy"), sat2: m(920, 40, "enemy"),
+      comp: m(511, 85, "charge", "6"), alex: m(590, 78, "charge", "6"),
     }),
   ]);
 }
+
+export const makeHammerAnvil = makeHammerAnvilAnchor;
 
 export function makeHammerAnvilMinimal() {
   return buildDeepScenario("Hammer and Anvil (Minimal)", [
