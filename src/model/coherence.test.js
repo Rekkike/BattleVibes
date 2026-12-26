@@ -205,6 +205,46 @@ const COHERENCE = {
     rearBoundExceptions: ["f1"],
     lateralExceptions: [],
   },
+  "Oblique Order": {
+    strikePhase: 5,
+    strokeArrows: [
+      "oblique-4-o1", "oblique-4-o2", "oblique-4-o3", "oblique-4-o4", "oblique-4-o5",
+      "oblique-4-o6", "oblique-4-o7", "oblique-4-o8", "oblique-4-z1", "oblique-4-z2",
+    ],
+    bodies: [
+      { kind: "in-step", ids: ["o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "z1", "z2"], mirror: false },
+      { kind: "spacing", pairs: [["o1", "o2"], ["o1", "o3"], ["o1", "o4"], ["o2", "o3"], ["o3", "o4"], ["o3", "o5"], ["o4", "o6"], ["o5", "o6"], ["o5", "o7"], ["o6", "o8"], ["o7", "o8"], ["o7", "z2"], ["o8", "z1"], ["z1", "z2"]], max: 80 },
+    ],
+    lines: [
+      { ids: ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["r1", "r2"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["fi1", "fi2"], axis: "y", maxDrift: 20, bendPhases: [] },
+      { ids: ["wh3", "wh4"], axis: "y", maxDrift: 20, bendPhases: [] },
+    ],
+    stations: [
+      { id: "a1", quietFrom: 2 },
+      { id: "a2", quietFrom: 2 },
+      { id: "a3", quietFrom: 2 },
+      { id: "a4", quietFrom: 2 },
+      { id: "a5", quietFrom: 2 },
+      { id: "a6", quietFrom: 2 },
+      { id: "a7", quietFrom: 2 },
+      { id: "a8", quietFrom: 2 },
+      { id: "a9", quietFrom: 2 },
+      { id: "a10", quietFrom: 2 },
+      { id: "charles", quietFrom: 2 },
+      { id: "wh1", quietFrom: 2 },
+      { id: "wh2", quietFrom: 2 },
+      { id: "r1", quietFrom: 3 },
+      { id: "r2", quietFrom: 3 },
+      { id: "wh3", quietFrom: 3 },
+      { id: "wh4", quietFrom: 3 },
+    ],
+    pressPairs: [],
+    advancing: [],
+    rearBoundExceptions: [],
+    lateralExceptions: [],
+  },
 };
 
 function rectangleMetric(scenario, aId, bId, phaseIndex) {

@@ -97,7 +97,8 @@ const CONTRACTS = {
     pairs: [
       { own: "fi1", enemy: "a9", type: "frontal", establishPhase: 2, gap: 8 },
       { own: "fi2", enemy: "a10", type: "frontal", establishPhase: 2, gap: 8 },
-      { own: "o1", enemy: "a1", type: "flank", establishPhase: 5, gap: 10 },
+      { own: "o1", enemy: "a1", type: "flank", establishPhase: 5, gap: 8 },
+      { own: "o2", enemy: "a1", type: "frontal", establishPhase: 5, gap: 8 },
     ],
     lateral: {
       kind: "convergence",

@@ -166,15 +166,17 @@ const CASES = [
   {
     name: "Oblique Order",
     lane: "refused feint and the oblique roll-up",
-    contactPairs: [["fi1", "a9"], ["fi2", "a10"], ["o1", "a1"]],
+    contactPairs: [["fi1", "a9"], ["fi2", "a10"], ["o1", "a1"], ["o2", "a1"]],
     unpairedEnemyIds: ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
     verify: function (scenario) {
       expect(scenario.units).toHaveLength(32);
       expectOutsideRectangle(scenario, [1, 2, 3, 4], ["a1", "a2", "a3"], { minX: 0, maxX: 160, minY: 240, maxY: 520 });
-      expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
-      expect(finalPosition(scenario, "o1")).toEqual({ x: 116, y: 210 });
+      expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([430, 318, 198, 118, 118]);
+      expect(positions(scenario, "a1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+      expect(finalPosition(scenario, "o1")).toEqual({ x: 118, y: 210 });
+      expect(finalPosition(scenario, "o2")).toEqual({ x: 188, y: 246 });
       expect(finalPosition(scenario, "fi1")).toEqual({ x: 830, y: 246 });
-      expect(finalPosition(scenario, "r2")).toEqual({ x: 830, y: 140 });
+      expect(finalPosition(scenario, "r2")).toEqual({ x: 590, y: 140 });
       expect(finalPosition(scenario, "a1")).toEqual({ x: 190, y: 210 });
     },
   },

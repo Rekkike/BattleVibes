@@ -70,10 +70,10 @@ const EXPECTED = {
   "Oblique Order": {
     units: 32,
     roster: ["fi1", "fi2", "fh1", "fh2", "o1", "o2", "o3", "o4", "o5", "o6", "o7", "o8", "frederick", "z1", "z2", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "charles", "r1", "r2", "wh1", "wh2", "wh3", "wh4"],
-    digest: "282335c3e21f5f39741a0ea64e6f8edb7fc0f8500d0cccceb1983c6ba897c50f",
+    digest: "6ff0e93948b47c7c200346a038804162497696c88e1207e9169087981445bcb7",
     phases: ["Deployment", "The feint fixes the right", "The oblique march", "The mass forms on the flank", "The roll-up"],
-    arrows: 20,
-    maneuvers: 9,
+    arrows: 48,
+    maneuvers: 32,
   },
   Ambush: {
     units: 26,
@@ -231,13 +231,15 @@ describe("deep doctrine tactical intent", () => {
     expect(posAtPhase(scenario, "n3", 4)).toEqual({ x: 350, y: 246 });
   });
 
-  it("refuses the flank with the feint while the oblique mass rolls up the line end", () => {
+  it("marches all eight oblique blocks in stepped echelon and rolls up the line end as a body", () => {
     const scenario = makeObliqueOrder();
-    expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([270, 270, 42, 42, 116]);
-    expect(posAtPhase(scenario, "fi1", 4)).toEqual({ x: 830, y: 246 });
-    expect(posAtPhase(scenario, "r2", 4)).toEqual({ x: 830, y: 140 });
-    expect(posAtPhase(scenario, "o1", 4)).toEqual({ x: 116, y: 210 });
-    expect(posAtPhase(scenario, "a1", 4)).toEqual({ x: 190, y: 210 });
+    expect(positions(scenario, "o1").map(function (point) { return point.x; })).toEqual([430, 318, 198, 118, 118]);
+    expect(positions(scenario, "o8").map(function (point) { return point.x; })).toEqual([360, 248, 128, 48, 48]);
+    expect(positions(scenario, "a1").map(function (point) { return point.y; })).toEqual([210, 210, 210, 210, 210]);
+    expect(posAtPhase(scenario, "r1", 4)).toEqual({ x: 510, y: 140 });
+    expect(posAtPhase(scenario, "o1", 4)).toEqual({ x: 118, y: 210 });
+    expect(posAtPhase(scenario, "o2", 4)).toEqual({ x: 188, y: 246 });
+    expect(posAtPhase(scenario, "z1", 4)).toEqual({ x: 48, y: 367 });
   });
 
   it("closes the hillside flanks and seals the defile behind the column", () => {
