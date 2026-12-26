@@ -1,6 +1,12 @@
 # Environment Discipline (Standing Rules)
 
-These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them. Amended 2026-12-25 by user decision: batch directive release and controller document commits. Amended 2026-12-26 by user decision: the checkpoint discipline, added after a builder session died and lost its work.
+These are the standing working rules for the BattleVibes repository. Every controller and builder session is bound by them. Amended 2026-12-25 by user decision: batch directive release and controller document commits. Amended 2026-12-26 by user decision: the checkpoint discipline, added after a builder session died and lost its work. Amended 2026-12-26 by user decision: the purpose of the application stated, showcasing the maneuvers, as the standing priority of every pass.
+
+## Purpose
+
+- The purpose of the whole application (added 2026-12-26 by user decision): showcasing the maneuvers. Everything else in the application, the unit blocks, their movements, the rosters, the anchor battles, the maps, the contracts, the suites, and the passes that build them, is a tool in service of that purpose, never the deliverable itself.
+- Every pass is graded against the showcase first: a change is correct when the rendered animation shows the tactic so that a viewer can understand and copy it; the metrics and the suites exist as evidence of the showcase, not as a substitute for it.
+- Wherever the letter of a rule and the clarity of the tactic as rendered conflict, the showcase wins, within the frozen ground truths and the stop conditions. A rule whose letter defeats the showcase is amended; the showcase is not.
 
 ## Conduct
 
