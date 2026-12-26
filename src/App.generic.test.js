@@ -1,10 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
-import { ArmyPanel, GameRoot, GenericCardPanel } from "./App.jsx";
-import { GAMES, getGameById } from "./games/registry.js";
+import { ArmyPanel, Animator, SINGLE_GAME, GenericCardPanel } from "./App.jsx";
 import { GENERIC_CARDS } from "./model/genericCards.js";
-import { FACTIONS } from "./armies/registry.js";
 
 function findAll(node, predicate, results) {
   results = results || [];
@@ -18,46 +16,36 @@ function findAll(node, predicate, results) {
   return results;
 }
 
-describe("universal generic card panel", () => {
-  for (const game of GAMES) {
-    it("is available with every card and export path under " + game.name, () => {
-      const markup = renderToStaticMarkup(React.createElement(GameRoot, {
-        selection: { screen: "animator", activeGameId: game.id },
-        onSelect: function () {},
-      }));
-      expect(markup).toContain("data-generic-cards");
-      expect(markup.match(/data-generic-card=/g)).toHaveLength(GENERIC_CARDS.length);
-      for (const card of GENERIC_CARDS) expect(markup).toContain(card.name);
-      for (const control of ["Export GIF", "Export PNG", "Save JSON", "Load JSON"]) {
-        expect(markup).toContain(control);
-      }
-    });
-  }
+describe("universal generic card panel in the single game", () => {
+  it("is available with every card and export path", () => {
+    const markup = renderToStaticMarkup(React.createElement(Animator, { game: SINGLE_GAME }));
+    expect(markup).toContain("data-generic-cards");
+    expect(markup.match(/data-generic-card=/g)).toHaveLength(GENERIC_CARDS.length);
+    for (const card of GENERIC_CARDS) expect(markup).toContain(card.name);
+    for (const control of ["Export GIF", "Export PNG", "Save JSON", "Load JSON"]) {
+      expect(markup).toContain(control);
+    }
+  });
 
-  it("remains independent of a loaded faction roster", () => {
-    const faction = FACTIONS[0];
+  it("remains independent of the loaded custom army roster", () => {
     const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
       React.createElement(ArmyPanel, {
-        game: getGameById("three-kingdoms"),
-        selection: { "three-kingdoms": { factionId: faction.id } },
-        factionChoice: faction.id,
-        onFactionChoice: function () {},
+        game: SINGLE_GAME,
+        selection: { "custom-battle": { factionId: null } },
         onLoad: function () {},
         onAddUnit: function () {},
       }),
       React.createElement(GenericCardPanel, { onAddUnit: function () {} })
     ));
-    expect(markup).toContain(faction.name + " roster");
+    expect(markup).toContain("Custom battle roster");
     for (const card of GENERIC_CARDS) expect(markup).toContain(card.name);
   });
 
   it("offers enemy and own sides in the army panel", () => {
     const onSideChange = vi.fn();
     const element = ArmyPanel({
-      game: getGameById("three-kingdoms"),
-      selection: { "three-kingdoms": { factionId: "wei" } },
-      factionChoice: "wei",
-      onFactionChoice: function () {},
+      game: SINGLE_GAME,
+      selection: { "custom-battle": { factionId: null } },
       onLoad: function () {},
       onAddUnit: function () {},
       side: "enemy",

@@ -1,10 +1,11 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
-import { GameRoot, MapAuthoringPanel, MapSelectionOptions } from "../App.jsx";
-import { GAMES } from "../games/registry.js";
+import { Animator, SINGLE_GAME, MapAuthoringPanel, MapSelectionOptions } from "../App.jsx";
 import { CUSTOM_MAP_ID, TERRAIN_TYPES } from "../model/customMap.js";
 import { getMapsForGame } from "./registry.js";
+
+const GAMES = [SINGLE_GAME];
 
 function renderPanel(customMap, selectedShapeId) {
   return renderToStaticMarkup(React.createElement(MapAuthoringPanel, {
@@ -153,10 +154,7 @@ describe("map authoring interface", () => {
     });
 
     it("opens in animate mode with the authoring action available under " + game.name, () => {
-      const markup = renderToStaticMarkup(React.createElement(GameRoot, {
-        selection: { screen: "animator", activeGameId: game.id },
-        onSelect: function () {},
-      }));
+      const markup = renderToStaticMarkup(React.createElement(Animator, { game: SINGLE_GAME }));
       expect(markup).toContain("data-mode=\"animate\"");
       expect(markup).toContain("data-mode=\"author\"");
       expect(markup).toContain("Author map");

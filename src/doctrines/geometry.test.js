@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { validateDoctrineGeometry } from "./geometry.js";
-import { getDoctrinesForGame } from "./registry.js";
-import { GAMES } from "../games/registry.js";
+import { DOCTRINES } from "./registry.js";
 import { W, H, unitPos } from "../model/scenario.js";
 import { unitTypeFor } from "../model/genericCards.js";
 import { makeBlank } from "../model/presets.js";
+
+const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
+function getDoctrinesForGame() { return DOCTRINES; }
 
 function expectSampledGeometry(scenario) {
   const phaseCount = scenario.phases.length;

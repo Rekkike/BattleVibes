@@ -1,35 +1,18 @@
-import { CUSTOM_ROSTER, getFactionById } from "./registry.js";
+import { CUSTOM_ROSTER } from "./registry.js";
 
 export const initialArmySelection = Object.freeze({});
 
 export function armySelectionReducer(state, action) {
-  if (action.type !== "load-army") return state;
-  let factionId = null;
-  if (action.gameId === "three-kingdoms") {
-    const faction = getFactionById(action.factionId);
-    if (!faction) return state;
-    factionId = faction.id;
-  } else if (action.gameId !== "custom-battle") {
-    return state;
-  }
+  if (action.type !== "load-army" || action.gameId !== "custom-battle") return state;
   const current = state[action.gameId];
-  if (current && current.factionId === factionId) return state;
+  if (current && current.factionId === null) return state;
   return {
     ...state,
-    [action.gameId]: { factionId: factionId },
+    [action.gameId]: { factionId: null },
   };
 }
 
-export function getLoadedFaction(gameId, state) {
-  const loaded = state[gameId];
-  if (!loaded || gameId !== "three-kingdoms") return null;
-  return getFactionById(loaded.factionId);
-}
-
 export function getLoadedRoster(gameId, state) {
-  const loaded = state[gameId];
-  if (!loaded) return [];
-  if (gameId === "custom-battle") return CUSTOM_ROSTER;
-  const faction = getLoadedFaction(gameId, state);
-  return faction ? faction.roster : [];
+  if (gameId !== "custom-battle" || !state[gameId]) return [];
+  return CUSTOM_ROSTER;
 }

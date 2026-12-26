@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { appendRosterUnitToScenario } from "./placement.js";
 import { GENERIC_CARDS } from "./genericCards.js";
-import { FACTIONS } from "../armies/registry.js";
 import { makeHammerAnvil } from "./presets.js";
 import { unitPos, posAtPhase, arrowGeom } from "./scenario.js";
 import { buildFrameList } from "./timeline.js";
@@ -55,13 +54,6 @@ function expectOrdinaryEnemyUnit(entry) {
 describe("enemy-side placement", () => {
   it("supports every generic card as an ordinary animated enemy unit", () => {
     for (const card of GENERIC_CARDS) expectOrdinaryEnemyUnit(card);
-  });
-
-  it("supports faction roster units as enemies without changing the roster", () => {
-    for (const faction of FACTIONS) {
-      expectOrdinaryEnemyUnit(faction.roster[0]);
-      expect(faction.roster[0].side).toBeUndefined();
-    }
   });
 
   it("keeps an implied-enemy scenario valid without placing enemy units", () => {

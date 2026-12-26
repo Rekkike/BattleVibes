@@ -40,7 +40,7 @@ function rasterizeAuthoredMap(customMap) {
       }
     },
   };
-  drawMapBackground(ctx, "three-kingdoms", CUSTOM_MAP_ID, null, customMap);
+  drawMapBackground(ctx, "custom-battle", CUSTOM_MAP_ID, customMap);
   return data;
 }
 
@@ -110,12 +110,12 @@ describe("authored map export", () => {
       editor: true,
       curPhase: 0,
       selectedId: "bi",
-      gameId: "three-kingdoms",
+      gameId: "custom-battle",
       mapId: CUSTOM_MAP_ID,
     });
     drawScene(exported.ctx, scenario, 0, {
       editor: false,
-      gameId: "three-kingdoms",
+      gameId: "custom-battle",
       mapId: CUSTOM_MAP_ID,
     });
     const interactiveTitle = interactive.log.findIndex(function (entry) {

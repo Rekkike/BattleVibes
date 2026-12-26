@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { DOCTRINES_BY_GAME, getDoctrineById, getDoctrinesForGame } from "./registry.js";
+import { DOCTRINES, getDoctrineById } from "./registry.js";
 import { makeHammerAnvil, makeDoubleEnvelopment } from "../model/presets.js";
 import { makeReserveCountercharge, makeCrescentWing } from "./scenarios.js";
-import { GAMES } from "../games/registry.js";
 import { posAtPhase } from "../model/scenario.js";
 
 const NAMES = [
@@ -27,66 +26,61 @@ const DESCRIPTIONS = [
   "Break the enemy formation with fire, then assault the disordered line.",
 ];
 
-describe("per-game doctrine library", () => {
-  for (const game of GAMES) {
-    it("pins eight ids, names, and unchanged descriptions under " + game.name, () => {
-      const prefix = game.id === "three-kingdoms" ? "tk" : "custom";
-      const doctrines = getDoctrinesForGame(game.id);
-      expect(doctrines).toHaveLength(8);
-      expect(doctrines.map(function (entry) { return entry.id; })).toEqual([
-        prefix + "-hammer-anvil",
-        prefix + "-double-envelopment",
-        prefix + "-reserve-countercharge",
-        prefix + "-crescent-wing",
-        prefix + "-feigned-retreat",
-        prefix + "-oblique-order",
-        prefix + "-ambush",
-        prefix + "-fire-attack",
-      ]);
-      expect(doctrines.map(function (entry) { return entry.name; })).toEqual(NAMES);
-      expect(doctrines.map(function (entry) { return entry.description; })).toEqual(DESCRIPTIONS);
-      for (const entry of doctrines) {
-        expect(getDoctrineById(game.id, entry.id)).toBe(entry);
-      }
-      expect(getDoctrineById(game.id, "missing-doctrine")).toBeNull();
-    });
+describe("single doctrine library", () => {
+  it("pins eight unprefixed ids, names, and unchanged descriptions", () => {
+    expect(DOCTRINES).toHaveLength(8);
+    expect(DOCTRINES.map(function (entry) { return entry.id; })).toEqual([
+      "hammer-anvil",
+      "double-envelopment",
+      "reserve-countercharge",
+      "crescent-wing",
+      "feigned-retreat",
+      "oblique-order",
+      "ambush",
+      "fire-attack",
+    ]);
+    expect(DOCTRINES.map(function (entry) { return entry.name; })).toEqual(NAMES);
+    expect(DOCTRINES.map(function (entry) { return entry.description; })).toEqual(DESCRIPTIONS);
+    for (const entry of DOCTRINES) {
+      expect(getDoctrineById(entry.id)).toBe(entry);
+    }
+    expect(getDoctrineById("missing-doctrine")).toBeNull();
+  });
 
-    it("preserves the focused deep preset operations under " + game.name, () => {
-      const doctrines = getDoctrinesForGame(game.id);
-      const hammer = doctrines[0].make();
-      const double = doctrines[1].make();
-      expect(doctrines[0].make).toBe(makeHammerAnvil);
-      expect(doctrines[1].make).toBe(makeDoubleEnvelopment);
-      expect(doctrines[2].make).toBe(makeReserveCountercharge);
-      expect(doctrines[3].make).toBe(makeCrescentWing);
-      expect(hammer).toEqual(makeHammerAnvil());
-      expect(double).toEqual(makeDoubleEnvelopment());
-      expect(hammer.units).toHaveLength(3);
-      expect(posAtPhase(hammer, "bi", 0)).toEqual({ x: 510, y: 420 });
-      expect(posAtPhase(hammer, "cl", 0)).toEqual({ x: 180, y: 440 });
-      expect(posAtPhase(hammer, "cl", 2)).toEqual({ x: 140, y: 240 });
-      expect(posAtPhase(hammer, "cl", 3)).toEqual({ x: 300, y: 110 });
-      expect(posAtPhase(hammer, "cl", 4)).toEqual({ x: 510, y: 320 });
-      expect(posAtPhase(hammer, "bi", 4)).toEqual({ x: 510, y: 390 });
-      expect(posAtPhase(double, "lc", 0)).toEqual({ x: 150, y: 450 });
-      expect(posAtPhase(double, "lw", 1)).toEqual({ x: 330, y: 340 });
-      expect(posAtPhase(double, "rw", 1)).toEqual({ x: 690, y: 340 });
-      expect(posAtPhase(double, "lw", 2)).toEqual({ x: 330, y: 340 });
-      expect(posAtPhase(double, "rw", 2)).toEqual({ x: 690, y: 340 });
-      expect(posAtPhase(double, "lc", 2)).toEqual({ x: 250, y: 100 });
-      expect(posAtPhase(double, "lc", 3)).toEqual({ x: 250, y: 100 });
-      expect(posAtPhase(double, "lw", 4)).toEqual({ x: 322, y: 350 });
-      expect(posAtPhase(double, "rw", 4)).toEqual({ x: 698, y: 350 });
-      expect(posAtPhase(double, "lc", 4)).toEqual({ x: 510, y: 310 });
-      for (const scenario of [hammer, double]) {
-        for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
-          expect(scenario.phases[phaseIndex].arrows.filter(function (arrow) {
-            return arrow.style !== "enemy";
-          }).every(function (arrow) { return arrow.label === String(phaseIndex); })).toBe(true);
-        }
+  it("preserves the focused deep preset operations", () => {
+    const hammer = DOCTRINES[0].make();
+    const double = DOCTRINES[1].make();
+    expect(DOCTRINES[0].make).toBe(makeHammerAnvil);
+    expect(DOCTRINES[1].make).toBe(makeDoubleEnvelopment);
+    expect(DOCTRINES[2].make).toBe(makeReserveCountercharge);
+    expect(DOCTRINES[3].make).toBe(makeCrescentWing);
+    expect(hammer).toEqual(makeHammerAnvil());
+    expect(double).toEqual(makeDoubleEnvelopment());
+    expect(hammer.units).toHaveLength(3);
+    expect(posAtPhase(hammer, "bi", 0)).toEqual({ x: 510, y: 420 });
+    expect(posAtPhase(hammer, "cl", 0)).toEqual({ x: 180, y: 440 });
+    expect(posAtPhase(hammer, "cl", 2)).toEqual({ x: 140, y: 240 });
+    expect(posAtPhase(hammer, "cl", 3)).toEqual({ x: 300, y: 110 });
+    expect(posAtPhase(hammer, "cl", 4)).toEqual({ x: 510, y: 320 });
+    expect(posAtPhase(hammer, "bi", 4)).toEqual({ x: 510, y: 390 });
+    expect(posAtPhase(double, "lc", 0)).toEqual({ x: 150, y: 450 });
+    expect(posAtPhase(double, "lw", 1)).toEqual({ x: 330, y: 340 });
+    expect(posAtPhase(double, "rw", 1)).toEqual({ x: 690, y: 340 });
+    expect(posAtPhase(double, "lw", 2)).toEqual({ x: 330, y: 340 });
+    expect(posAtPhase(double, "rw", 2)).toEqual({ x: 690, y: 340 });
+    expect(posAtPhase(double, "lc", 2)).toEqual({ x: 250, y: 100 });
+    expect(posAtPhase(double, "lc", 3)).toEqual({ x: 250, y: 100 });
+    expect(posAtPhase(double, "lw", 4)).toEqual({ x: 322, y: 350 });
+    expect(posAtPhase(double, "rw", 4)).toEqual({ x: 698, y: 350 });
+    expect(posAtPhase(double, "lc", 4)).toEqual({ x: 510, y: 310 });
+    for (const scenario of [hammer, double]) {
+      for (let phaseIndex = 1; phaseIndex < scenario.phases.length; phaseIndex++) {
+        expect(scenario.phases[phaseIndex].arrows.filter(function (arrow) {
+          return arrow.style !== "enemy";
+        }).every(function (arrow) { return arrow.label === String(phaseIndex); })).toBe(true);
       }
-    });
-  }
+    }
+  });
 
   it("pins the additional focused doctrine phase sequences and key waypoints", () => {
     const reserve = makeReserveCountercharge();
@@ -117,10 +111,5 @@ describe("per-game doctrine library", () => {
     expect(posAtPhase(crescent, "center", 3)).toEqual({ x: 510, y: 350 });
     expect(makeReserveCountercharge()).not.toBe(reserve);
     expect(makeCrescentWing()).not.toBe(crescent);
-  });
-
-  it("contains no libraries for unknown games", () => {
-    expect(getDoctrinesForGame("missing-game")).toEqual([]);
-    expect(Object.keys(DOCTRINES_BY_GAME).sort()).toEqual(["custom-battle", "three-kingdoms"]);
   });
 });

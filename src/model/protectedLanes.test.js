@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GAMES } from "../games/registry.js";
-import { getDoctrinesForGame } from "../doctrines/registry.js";
+import { DOCTRINES } from "../doctrines/registry.js";
 import { posAtPhase } from "./scenario.js";
 import { unitTypeFor } from "./genericCards.js";
+
+const GAMES = [{ id: "custom-battle", name: "Custom battle" }];
+function getDoctrinesForGame() { return DOCTRINES; }
 
 function positions(scenario, id) {
   return scenario.phases.map(function (_, phaseIndex) {

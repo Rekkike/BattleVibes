@@ -1,6 +1,5 @@
 import { W, H, COL, ARROW_STYLES, unitPos, arrowGrowth, arrowGeom } from "./model/scenario.js";
 import { unitTypeFor } from "./model/genericCards.js";
-import { tintForUnit } from "./armies/tints.js";
 import { drawMapBackground } from "./maps/draw.js";
 
 // Scenario drawing on a 2D canvas context.
@@ -102,14 +101,94 @@ export function drawStar(ctx, cx, cy, R, color) {
   ctx.fill();
 }
 
-export function drawUnit(ctx, u, x, y, tint) {
+export const ATLAS_FONT = "Georgia, 'Times New Roman', serif";
+
+export function atlasPatternFor(type) {
+  if (type === "archers") return "stipple";
+  if (type === "cavalry") return "diagonal";
+  if (type === "guard" || type === "general") return "solid";
+  return "cross-hatch";
+}
+
+function measureName(ctx, text, size) {
+  if (typeof ctx.measureText === "function") {
+    const measured = ctx.measureText(text);
+    if (measured && Number.isFinite(measured.width)) return measured.width;
+  }
+  return String(text).length * size * 0.6;
+}
+
+export function fitNameplateFont(ctx, text, maxWidth) {
+  const value = String(text || "");
+  let size = 9;
+  ctx.font = "600 " + size + "px " + ATLAS_FONT;
+  let width = measureName(ctx, value, size);
+  for (let attempt = 0; attempt < 4 && width > maxWidth && width > 0; attempt++) {
+    size *= maxWidth / width;
+    ctx.font = "600 " + size + "px " + ATLAS_FONT;
+    width = measureName(ctx, value, size);
+  }
+  return size;
+}
+
+function drawCrossHatch(ctx, x0, y0, w, h, spacing, width) {
+  ctx.beginPath();
+  for (let i = -h; i < w + h; i += spacing) {
+    ctx.moveTo(x0 + i, y0 + h);
+    ctx.lineTo(x0 + i + h, y0);
+    ctx.moveTo(x0 + i, y0);
+    ctx.lineTo(x0 + i + h, y0 + h);
+  }
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawDiagonal(ctx, x0, y0, w, h) {
+  ctx.beginPath();
+  for (let i = -h; i < w + h; i += 10) {
+    ctx.moveTo(x0 + i, y0 + h);
+    ctx.lineTo(x0 + i + h, y0);
+  }
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function drawStipple(ctx, x0, y0, w, h) {
+  for (let py = y0 + 4; py < y0 + h - 2; py += 7) {
+    for (let px = x0 + 4; px < x0 + w - 2; px += 7) {
+      ctx.beginPath();
+      ctx.arc(px, py, 1.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawNameplate(ctx, name, x0, y0, w, h, dark) {
+  const plateHeight = Math.min(12, h - 4);
+  const plateX = x0 + 2;
+  const plateY = y0 + h - plateHeight - 2;
+  const plateWidth = w - 4;
+  ctx.fillStyle = COL.white;
+  ctx.fillRect(plateX, plateY, plateWidth, plateHeight);
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 0.75;
+  ctx.strokeRect(plateX, plateY, plateWidth, plateHeight);
+  const maxTextWidth = plateWidth - 4;
+  fitNameplateFont(ctx, name, maxTextWidth);
+  ctx.fillStyle = COL.ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(name, x0 + w / 2, plateY + plateHeight / 2 + 0.5, maxTextWidth);
+}
+
+export function drawUnit(ctx, u, x, y) {
   const t = unitTypeFor(u.type);
   const w = t.w;
   const h = t.h;
   const own = u.side === "own";
-  const fill = own ? (tint ? tint.fill : COL.blue) : COL.red;
-  const dark = own ? (tint ? tint.dark : COL.blueDark) : COL.redDark;
-  const light = own ? (tint ? tint.light : COL.blueLight) : COL.redLight;
+  const fill = own ? COL.blue : COL.red;
+  const dark = own ? COL.blueDark : COL.redDark;
+  const light = own ? COL.blueLight : COL.redLight;
   const x0 = x - w / 2;
   const y0 = y - h / 2;
   ctx.fillStyle = fill;
@@ -120,78 +199,48 @@ export function drawUnit(ctx, u, x, y, tint) {
   ctx.clip();
   ctx.strokeStyle = light;
   ctx.fillStyle = light;
-  ctx.lineWidth = 2;
-  if (u.type === "spearmen") {
-    ctx.beginPath();
-    for (let i = -h; i < w + h; i += 9) {
-      ctx.moveTo(x0 + i, y0 + h);
-      ctx.lineTo(x0 + i + h, y0);
-    }
-    ctx.stroke();
-  } else if (u.type === "archers") {
-    for (let r = 0; r < 2; r++) {
-      for (let c = 0; c < 3; c++) {
-        ctx.beginPath();
-        ctx.arc(x - 16 + c * 16, y - 5 + r * 10, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  } else if (u.type === "cavalry") {
-    const dir = own ? -1 : 1;
-    ctx.beginPath();
-    for (let c = 0; c < 3; c++) {
-      const cx = x - 16 + c * 16;
-      ctx.moveTo(cx - 5, y - dir * 6);
-      ctx.lineTo(cx + 5, y);
-      ctx.lineTo(cx - 5, y + dir * 6);
-    }
-    ctx.stroke();
-  } else if (t.pattern === "crossed") {
-    ctx.beginPath();
-    for (let c = 0; c < 3; c++) {
-      const cx = x - 16 + c * 16;
-      ctx.moveTo(cx - 5, y - 6);
-      ctx.lineTo(cx + 5, y + 6);
-      ctx.moveTo(cx + 5, y - 6);
-      ctx.lineTo(cx - 5, y + 6);
-    }
-    ctx.stroke();
-  } else if (t.pattern === "shields") {
-    for (let c = 0; c < 3; c++) {
-      const cx = x - 16 + c * 16;
-      ctx.strokeRect(cx - 5, y - 6, 10, 12);
-    }
+  const pattern = atlasPatternFor(u.type);
+  if (pattern === "cross-hatch") {
+    drawCrossHatch(ctx, x0, y0, w, h, 8, 1.25);
+  } else if (pattern === "diagonal") {
+    drawDiagonal(ctx, x0, y0, w, h);
+  } else if (pattern === "stipple") {
+    drawStipple(ctx, x0, y0, w, h);
   } else if (u.type === "general") {
-    drawStar(ctx, x, y, 11, light);
+    drawStar(ctx, x, y0 + 11, 8, light);
   }
   ctx.restore();
   ctx.strokeStyle = dark;
   ctx.lineWidth = 2;
   ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
-  ctx.fillStyle = COL.ink;
-  ctx.font = "10px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  ctx.fillText(u.name, x, y + h / 2 + 3);
+  drawNameplate(ctx, u.name, x0, y0, w, h, dark);
+}
+
+export function drawNeatline(ctx) {
+  ctx.save();
+  ctx.strokeStyle = COL.ink;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(4, 4, W - 8, H - 8);
+  ctx.lineWidth = 0.75;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  ctx.restore();
 }
 
 export function drawScene(ctx, sc, f, opts) {
   opts = opts || {};
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawMapBackground(ctx, opts.gameId, opts.mapId, {
-    id: opts.onlineMapId,
-    image: opts.mapImage,
-  }, sc.customMap);
+  drawMapBackground(ctx, opts.gameId, opts.mapId, sc.customMap);
+  drawNeatline(ctx);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COL.ink;
-  ctx.font = "bold 14px sans-serif";
+  ctx.font = "bold 16px " + ATLAS_FONT;
   if (sc.title) ctx.fillText(sc.title, W / 2, 18);
   const n = sc.phases.length;
   const dp = Math.max(0, Math.min(n - 1, Math.round(f)));
   const ph = sc.phases[dp];
   ctx.textAlign = "left";
-  ctx.font = "12px sans-serif";
+  ctx.font = "12px " + ATLAS_FONT;
   ctx.fillStyle = COL.ink;
   ctx.fillText("Phase " + (dp + 1) + (ph && ph.name ? " \u00b7 " + ph.name : ""), 12, 40);
   for (let p = 0; p < n; p++) {
@@ -206,7 +255,7 @@ export function drawScene(ctx, sc, f, opts) {
   for (let i = 0; i < sc.units.length; i++) {
     const u = sc.units[i];
     const p = unitPos(sc, u.id, f);
-    drawUnit(ctx, u, p.x, p.y, tintForUnit(opts.gameId, u, opts.unitTints));
+    drawUnit(ctx, u, p.x, p.y);
   }
   if (opts.editor) {
     const cp = Math.max(0, Math.min(n - 1, opts.curPhase || 0));

@@ -1,15 +1,11 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
-import { GameRoot } from "../App.jsx";
-import { GAMES } from "../games/registry.js";
+import { Animator, SINGLE_GAME } from "../App.jsx";
 import { getMapsForGame } from "./registry.js";
 
-function renderAnimator(gameId) {
-  return renderToStaticMarkup(React.createElement(GameRoot, {
-    selection: { screen: "animator", activeGameId: gameId },
-    onSelect: function () {},
-  }));
+function renderAnimator() {
+  return renderToStaticMarkup(React.createElement(Animator, { game: SINGLE_GAME }));
 }
 
 function mapControl(markup) {
@@ -18,21 +14,23 @@ function mapControl(markup) {
   return match[1];
 }
 
-describe("map loader interface", () => {
-  for (const game of GAMES) {
-    it("offers exactly the active game's maps under " + game.name, () => {
-      const markup = renderAnimator(game.id);
-      const control = mapControl(markup);
-      const options = control.match(/<option[^>]*>[^<]*<\/option>/g) || [];
-      expect(options).toHaveLength(getMapsForGame(game.id).length);
-      for (const map of getMapsForGame(game.id)) {
-        expect(control).toContain("value=\"" + map.id + "\"");
-        expect(control).toContain(map.name);
-      }
-      expect(control).toContain("value=\"parchment\" selected=\"\"");
-      for (const controlName of ["Export GIF", "Export PNG", "Save JSON", "Load JSON"]) {
-        expect(markup).toContain(controlName);
-      }
-    });
-  }
+describe("single-game map loader interface", () => {
+  it("offers exactly the shared custom-battle maps", () => {
+    const markup = renderAnimator();
+    const control = mapControl(markup);
+    const options = control.match(/<option[^>]*>[^<]*<\/option>/g) || [];
+    const maps = getMapsForGame("custom-battle");
+    expect(options).toHaveLength(maps.length);
+    for (const map of maps) {
+      expect(control).toContain("value=\"" + map.id + "\"");
+      expect(control).toContain(map.name);
+    }
+    expect(control).toContain("value=\"parchment\" selected=\"\"");
+    expect(control).not.toContain("guandu-plain");
+    expect(control).not.toContain("chi-bi-river");
+    expect(markup).not.toContain("id=\"online-map\"");
+    for (const controlName of ["Export GIF", "Export PNG", "Save JSON", "Load JSON"]) {
+      expect(markup).toContain(controlName);
+    }
+  });
 });

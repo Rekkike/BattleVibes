@@ -1,13 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { drawUnit } from "../draw.js";
-import { COL, PALETTE } from "./scenario.js";
+import { ATLAS_FONT, atlasPatternFor, drawNeatline, drawScene, drawUnit } from "../draw.js";
+import { COL, PALETTE, W, H } from "./scenario.js";
 import { ALL_UNIT_TYPES } from "./genericCards.js";
+import { makeHammerAnvil } from "./presets.js";
 
 function recordingContext() {
   const log = [];
   const target = {};
   const ctx = new Proxy(target, {
     get: function (object, key) {
+      if (key === "measureText") {
+        return function (text) {
+          const match = String(object.font || "").match(/([\d.]+)px/);
+          const size = match ? Number(match[1]) : 9;
+          return { width: String(text).length * size * 0.6 };
+        };
+      }
       if (!(key in object)) {
         object[key] = function (...args) {
           log.push([key, ...args]);
@@ -24,46 +32,114 @@ function recordingContext() {
   return { ctx, log };
 }
 
-function render(type, side) {
+function render(type, side, name) {
   const { ctx, log } = recordingContext();
-  drawUnit(ctx, { id: type, name: type, type: type, side: side }, 340, 180);
-  return log;
+  const unitName = name || type;
+  drawUnit(ctx, { id: type, name: unitName, type: type, side: side }, 340, 180);
+  return { log: log, name: unitName };
 }
 
 function geometry(log) {
   return log.filter(function (entry) { return entry[0] !== "set"; });
 }
 
-describe("generic unit rendering", () => {
-  for (const side of ["own", "enemy"]) {
-    it("renders Axe infantry with crossed strokes and correct " + side + " colors", () => {
-      const log = render("axe", side);
-      const type = ALL_UNIT_TYPES.axe;
-      expect(log).toContainEqual(["fillRect", 340 - type.w / 2, 180 - type.h / 2, type.w, type.h]);
-      expect(log).toContainEqual(["set", "fillStyle", side === "own" ? COL.blue : COL.red]);
-      expect(log).toContainEqual(["set", "strokeStyle", side === "own" ? COL.blueLight : COL.redLight]);
-      expect(log.filter(function (entry) { return entry[0] === "moveTo"; })).toHaveLength(6);
-      expect(log.filter(function (entry) { return entry[0] === "lineTo"; })).toHaveLength(6);
-      expect(log).toContainEqual(["moveTo", 319, 174]);
-      expect(log).toContainEqual(["lineTo", 329, 186]);
-      expect(log).toContainEqual(["moveTo", 329, 174]);
-      expect(log).toContainEqual(["lineTo", 319, 186]);
-    });
+function finalFontSize(log) {
+  const fonts = log.filter(function (entry) {
+    return entry[0] === "set" && entry[1] === "font";
+  });
+  const font = fonts[fonts.length - 1][2];
+  expect(font).toContain(ATLAS_FONT);
+  const match = font.match(/([\d.]+)px/);
+  return Number(match[1]);
+}
 
-    it("renders Guard infantry with three shields and correct " + side + " colors", () => {
-      const log = render("guard", side);
-      const rectangles = log.filter(function (entry) { return entry[0] === "strokeRect"; });
-      expect(rectangles).toHaveLength(4);
-      expect(rectangles.slice(0, 3)).toEqual([
-        ["strokeRect", 319, 174, 10, 12],
-        ["strokeRect", 335, 174, 10, 12],
-        ["strokeRect", 351, 174, 10, 12],
-      ]);
-      expect(rectangles[3]).toEqual(["strokeRect", 309, 167, 62, 26]);
-      expect(log).toContainEqual(["set", "fillStyle", side === "own" ? COL.blue : COL.red]);
-      expect(log).toContainEqual(["set", "strokeStyle", side === "own" ? COL.blueDark : COL.redDark]);
-    });
+function expectBlockAndNameplate(result, type) {
+  const definition = ALL_UNIT_TYPES[type];
+  const x0 = 340 - definition.w / 2;
+  const y0 = 180 - definition.h / 2;
+  const plateY = y0 + definition.h - 14;
+  const log = result.log;
+  expect(log).toContainEqual(["fillRect", x0, y0, definition.w, definition.h]);
+  expect(log).toContainEqual(["rect", x0, y0, definition.w, definition.h]);
+  expect(log).toContainEqual(["clip"]);
+  expect(log).toContainEqual(["set", "fillStyle", COL.white]);
+  expect(log).toContainEqual(["fillRect", x0 + 2, plateY, definition.w - 4, 12]);
+  const text = log.find(function (entry) {
+    return entry[0] === "fillText" && entry[1] === result.name;
+  });
+  expect(text).toBeDefined();
+  expect(text[2]).toBe(340);
+  expect(text[3]).toBe(plateY + 6.5);
+  expect(text[4]).toBe(definition.w - 8);
+  expect(text[3]).toBeGreaterThanOrEqual(y0);
+  expect(text[3]).toBeLessThanOrEqual(y0 + definition.h);
+  const size = finalFontSize(log);
+  expect(result.name.length * size * 0.6).toBeLessThanOrEqual(definition.w - 8 + 1e-9);
+}
+
+describe("atlas unit rendering", () => {
+  it("pins the prescribed pattern for every unit category", () => {
+    expect(atlasPatternFor("infantry")).toBe("cross-hatch");
+    expect(atlasPatternFor("spearmen")).toBe("cross-hatch");
+    expect(atlasPatternFor("axe")).toBe("cross-hatch");
+    expect(atlasPatternFor("cavalry")).toBe("diagonal");
+    expect(atlasPatternFor("archers")).toBe("stipple");
+    expect(atlasPatternFor("guard")).toBe("solid");
+    expect(atlasPatternFor("general")).toBe("solid");
+  });
+
+  for (const type of Object.keys(ALL_UNIT_TYPES)) {
+    for (const side of ["own", "enemy"]) {
+      it("renders " + type + " with its block geometry, atlas pattern, and internal nameplate for " + side, () => {
+        const result = render(type, side);
+        const definition = ALL_UNIT_TYPES[type];
+        const log = result.log;
+        expectBlockAndNameplate(result, type);
+        expect(log).toContainEqual(["set", "fillStyle", side === "own" ? COL.blue : COL.red]);
+        expect(log).toContainEqual(["set", "strokeStyle", side === "own" ? COL.blueLight : COL.redLight]);
+        const pattern = atlasPatternFor(type);
+        const moves = log.filter(function (entry) { return entry[0] === "moveTo"; });
+        const lines = log.filter(function (entry) { return entry[0] === "lineTo"; });
+        const arcs = log.filter(function (entry) { return entry[0] === "arc"; });
+        if (pattern === "cross-hatch") {
+          expect(moves.length).toBeGreaterThan(6);
+          expect(moves.length).toBe(lines.length);
+          expect(log).toContainEqual(["set", "lineWidth", 1.25]);
+        } else if (pattern === "diagonal") {
+          expect(moves).toHaveLength(11);
+          expect(lines).toHaveLength(11);
+          expect(log).toContainEqual(["set", "lineWidth", 1.5]);
+        } else if (pattern === "stipple") {
+          expect(arcs.length).toBeGreaterThan(6);
+          for (const arc of arcs) expect(arc[3]).toBe(1.25);
+          expect(moves).toHaveLength(0);
+          expect(lines).toHaveLength(0);
+        } else if (type === "general") {
+          expect(moves).toHaveLength(1);
+          expect(lines).toHaveLength(9);
+          expect(arcs).toHaveLength(0);
+        } else {
+          expect(moves).toHaveLength(0);
+          expect(lines).toHaveLength(0);
+          expect(arcs).toHaveLength(0);
+        }
+        expect(definition.w).toBeGreaterThan(0);
+        expect(definition.h).toBeGreaterThan(0);
+      });
+    }
   }
+
+  it("shrinks long nameplate text without truncating it or changing the block", () => {
+    const longName = "An exceptionally long veteran formation name";
+    for (const type of Object.keys(ALL_UNIT_TYPES)) {
+      for (const side of ["own", "enemy"]) {
+        const result = render(type, side, longName);
+        expectBlockAndNameplate(result, type);
+        expect(finalFontSize(result.log)).toBeLessThan(9);
+        expect(result.log).toContainEqual(["fillText", longName, 340, 180 + ALL_UNIT_TYPES[type].h / 2 - 7.5, ALL_UNIT_TYPES[type].w - 8]);
+      }
+    }
+  });
 
   it("uses only colors from the original flat palette", () => {
     const paletteHex = PALETTE.map(function (rgb) {
@@ -71,9 +147,9 @@ describe("generic unit rendering", () => {
         return channel.toString(16).padStart(2, "0");
       }).join("");
     });
-    for (const type of ["axe", "guard"]) {
+    for (const type of Object.keys(ALL_UNIT_TYPES)) {
       for (const side of ["own", "enemy"]) {
-        for (const entry of render(type, side)) {
+        for (const entry of render(type, side).log) {
           if (entry[0] === "set" && typeof entry[2] === "string" && entry[2].startsWith("#")) {
             expect(paletteHex).toContain(entry[2]);
           }
@@ -82,34 +158,36 @@ describe("generic unit rendering", () => {
     }
   });
 
-  it("uses identical geometry for own and enemy generic units", () => {
-    for (const type of ["axe", "guard"]) {
-      expect(geometry(render(type, "enemy"))).toEqual(geometry(render(type, "own")));
+  it("uses identical geometry for own and enemy units", () => {
+    for (const type of Object.keys(ALL_UNIT_TYPES)) {
+      expect(geometry(render(type, "enemy").log)).toEqual(geometry(render(type, "own").log));
     }
   });
+});
 
-  it("keeps all new pattern geometry inside the unit block", () => {
-    for (const type of ["axe", "guard"]) {
-      const definition = ALL_UNIT_TYPES[type];
-      const log = render(type, "own");
-      const x0 = 340 - definition.w / 2;
-      const x1 = 340 + definition.w / 2;
-      const y0 = 180 - definition.h / 2;
-      const y1 = 180 + definition.h / 2;
-      for (const entry of log) {
-        if (entry[0] === "moveTo" || entry[0] === "lineTo") {
-          expect(entry[1]).toBeGreaterThanOrEqual(x0);
-          expect(entry[1]).toBeLessThanOrEqual(x1);
-          expect(entry[2]).toBeGreaterThanOrEqual(y0);
-          expect(entry[2]).toBeLessThanOrEqual(y1);
-        }
-        if (entry[0] === "strokeRect" && entry[3] === 10) {
-          expect(entry[1]).toBeGreaterThanOrEqual(x0);
-          expect(entry[2]).toBeGreaterThanOrEqual(y0);
-          expect(entry[1] + entry[3]).toBeLessThanOrEqual(x1);
-          expect(entry[2] + entry[4]).toBeLessThanOrEqual(y1);
-        }
-      }
+describe("atlas canvas frame and typography", () => {
+  it("draws a double neatline around the unchanged battlefield", () => {
+    const { ctx, log } = recordingContext();
+    drawNeatline(ctx);
+    expect(log).toContainEqual(["strokeRect", 4, 4, W - 8, H - 8]);
+    expect(log).toContainEqual(["strokeRect", 8, 8, W - 16, H - 16]);
+    expect(log).toContainEqual(["set", "lineWidth", 1.5]);
+    expect(log).toContainEqual(["set", "lineWidth", 0.75]);
+  });
+
+  it("uses serif typography for the scenario title and phase label", () => {
+    const scenario = makeHammerAnvil();
+    const { ctx, log } = recordingContext();
+    drawScene(ctx, scenario, 0, { editor: false, gameId: "custom-battle", mapId: "parchment" });
+    for (const text of [scenario.title, "Phase 1 \u00b7 Deployment"]) {
+      const index = log.findIndex(function (entry) {
+        return entry[0] === "fillText" && entry[1] === text;
+      });
+      expect(index).toBeGreaterThan(0);
+      const fonts = log.slice(0, index).filter(function (entry) {
+        return entry[0] === "set" && entry[1] === "font";
+      });
+      expect(fonts[fonts.length - 1][2]).toContain(ATLAS_FONT);
     }
   });
 });

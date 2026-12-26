@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { UNIT_TYPES } from "./scenario.js";
 import { ALL_UNIT_TYPES, GENERIC_CARDS, unitTypeFor } from "./genericCards.js";
-import { CUSTOM_ROSTER, FACTIONS } from "../armies/registry.js";
+import { CUSTOM_ROSTER } from "../armies/registry.js";
 
 describe("generic unit cards", () => {
-  it("pins the universal card set independently of faction rosters", () => {
+  it("pins the universal card set independently of the custom army roster", () => {
     expect(GENERIC_CARDS.map(function (card) {
       return { id: card.id, name: card.name, type: card.type };
     })).toEqual([
@@ -14,11 +14,6 @@ describe("generic unit cards", () => {
       { id: "cavalry", name: "Cavalry", type: "cavalry" },
       { id: "general", name: "General", type: "general" },
     ]);
-    for (const faction of FACTIONS) {
-      expect(faction.roster.some(function (entry) {
-        return entry.type === "axe" || entry.type === "guard";
-      })).toBe(false);
-    }
     expect(CUSTOM_ROSTER.some(function (entry) {
       return entry.type === "axe" || entry.type === "guard";
     })).toBe(false);
